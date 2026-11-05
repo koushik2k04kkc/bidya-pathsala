@@ -1,0 +1,55 @@
+{{define "header"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{if .title}}{{.title}}{{else}}Bidya Pathsala - School Management System{{end}}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/auth.js"></script>
+</head>
+<body>
+{{end}}
+
+{{define "nav"}}
+<header class="header">
+  <div class="header-container">
+    <a href="/dashboard" class="brand">
+      <span>🎓 Bidya Pathsala</span>
+      <span class="brand-badge">v1.0</span>
+    </a>
+    <nav aria-label="Main Navigation">
+      <ul class="nav-menu">
+        <!-- 14 Modules Navigation -->
+        <li><a href="/dashboard" class="nav-link active">Dashboard</a></li>
+        <li><a href="#students" class="nav-link placeholder" title="Core: Student Enrollment & Profiles">Students</a></li>
+        <li><a href="#teachers" class="nav-link placeholder" title="Core: Teacher Profiles & Subjects">Teachers</a></li>
+        <li><a href="#results" class="nav-link placeholder" title="Core: Exam Marks & Results">Results</a></li>
+        <li><a href="#fees" class="nav-link placeholder" title="Core: Fee Tracking & Payments">Fees</a></li>
+        <li><a href="#forecast" class="nav-link placeholder" title="Koushik: Grade Forecaster & What-If GPA">Forecaster</a></li>
+        <li><a href="#seating-plan" class="nav-link placeholder" title="Koushik: Exam Seating Plan Generator">Seating</a></li>
+        <li><a href="#transcripts" class="nav-link placeholder" title="Koushik: Auto Transcript & Certificates">Transcripts</a></li>
+        <li><a href="#alerts" class="nav-link placeholder" title="Koushik: Parent Alert Engine">Alerts</a></li>
+        <li><a href="#gate" class="nav-link placeholder" title="Koushik: Smart Gate QR Check-In">Gate QR</a></li>
+        <li><a href="#margin" class="nav-link placeholder" title="Badhon: Safe Bunk Margin Calculator">Bunk Margin</a></li>
+        <li><a href="#calendar" class="nav-link placeholder" title="Badhon: Unified Academic Calendar">Calendar</a></li>
+        <li><a href="#proxy" class="nav-link placeholder" title="Badhon: Smart Teacher Proxy Engine">Proxy</a></li>
+        <li><a href="#clubs" class="nav-link placeholder" title="Badhon: Clubs & Extracurricular Events">Clubs</a></li>
+        <li><a href="#question-bank" class="nav-link placeholder" title="Badhon: Question Bank & Suggestion Vault">Vault</a></li>
+      </ul>
+    </nav>
+    <div class="user-nav">
+      <span class="user-pill" id="nav-user-info">Logged in</span>
+      <button type="button" class="btn-logout" onclick="Auth.logout()">Logout</button>
+    </div>
+  </div>
+</header>
+{{end}}
+
+{{define "footer"}}
+<footer class="footer">
+  <p>&copy; 2026 Bidya Pathsala. All rights reserved. A modern school management foundation.</p>
+</footer>
+</body>
+</html>
+{{end}}

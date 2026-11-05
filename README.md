@@ -1,110 +1,232 @@
-# Vidya Pathsala
+# Bidya Pathsala
 
 > A complete school management system built with Go.
 
-**Vidya Pathsala** is a full-stack web application that simplifies the daily operations of a school — from student enrollment and attendance to exams, results, and fee management.
+**Bidya Pathsala** is a full-stack web application that simplifies the daily operations of a school — from student enrollment and attendance to exams, results, and fee management.
 
 ## Features
 
-### Core
+### Core (Foundation)
 
-- [ ] **Authentication & Roles** — JWT-based login with Admin, Teacher, and Student roles
-- [ ] **Dashboard** — key statistics at a glance (students, attendance %, due fees)
+- [x] **Authentication & Roles** — JWT-based login with Admin, Teacher, Student, and Gate Staff roles
+- [x] **Model Registry & Auto-Migration** — Self-registering models for zero-merge-conflict parallel development
+- [x] **Dashboard Shell** — Responsive interface with overview cards and navigation for all modules
+- [ ] **Student Management** — Enrollment, profiles, class/section assignment (`/api/students`)
+- [ ] **Teacher Management** — Profiles and subject assignment (`/api/teachers`)
+- [ ] **Exam & Result Management** — Marks entry, grade sheets, GPA calculation on 5.0 scale (`/api/results`)
+- [ ] **Fee Management** — Monthly fees, due tracking, payment history (`/api/fees`)
 
-### Academic
+### Koushik's Modules
 
-- [ ] **Student Management** — enrollment, profiles, class/section assignment
-- [ ] **Teacher Management** — profiles and subject assignment
-- [ ] **Attendance System** — daily attendance, reports, percentage tracking
-- [ ] **Exam & Result Management** — marks entry, grade sheets, GPA calculation
-- [ ] **Class Routine** — weekly schedule management
+- [ ] **Grade Forecaster (What-If GPA Simulator)** — Predict final GPA from current & expected marks; run what-if scenarios
+- [ ] **Exam Seating Plan Generator** — Auto hall allocation with shuffled roll numbers, printable seating charts
+- [ ] **Auto Transcript & Certificate Generator** — One-click official transcript/testimonial PDFs
+- [ ] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
+- [ ] **Smart Gate Check-In (QR Attendance)** — Students scan their ID-card QR at the gate; attendance auto-marked, parents get instant arrival alerts
 
-### Administration
+### Badhon's Modules
 
-- [ ] **Fee Management** — monthly fees, due tracking, payment history
-- [ ] **Notice Board** — announcements with date-based expiry
-- [ ] **Leave Applications** — student request → teacher approval workflow
-- [ ] **Library Management** — book catalog with issue/return tracking
+- [ ] **Attendance Margin Calculator (Safe Bunk Tracker)** — Live calculation of classes needed to keep 75%, or safely missable classes
+- [ ] **Unified Academic Calendar** — Assignments, class tests, and term finals in one calendar view
+- [ ] **Smart Proxy Engine** — Auto-assign free teachers as substitutes and notify them when a teacher is absent
+- [ ] **Clubs & Extracurricular Events Hub** — Club registration, member history, event feed sorted by date
+- [ ] **Question Bank & Suggestion Vault** — Past exam papers (PDF/Image) filterable by subject, session, and exam type
 
 ## Tech Stack
 
 | Layer | Technology |
 | --- | --- |
-| Backend | Go (Gin framework) |
+| Backend | Go 1.22+ (Gin framework) |
 | Database | PostgreSQL |
 | ORM | GORM |
-| Auth | JWT |
-| Frontend | HTML, CSS, JavaScript |
+| Auth | JWT (`golang-jwt/jwt/v5`), bcrypt (`golang.org/x/crypto`) |
+| Frontend | HTML5, CSS3, JavaScript (Vanilla ES6) |
 
 ## Project Structure
 
-```javascript
-vidya-pathsala/
+```text
+bidya-pathsala/
 ├── cmd/
 │   └── server/
-│       └── main.go        # application entry point
+│       └── main.go          # Application entry point, CLI flags, graceful shutdown
 ├── internal/
-│   ├── database/          # DB connection & migrations
-│   ├── models/            # data models
-│   ├── handlers/          # HTTP handlers
-│   ├── middleware/        # JWT auth, role checks
-│   └── services/          # business logic
+│   ├── config/              # Environment config loader with godotenv
+│   ├── database/            # PostgreSQL connection & self-registering model registry
+│   ├── models/              # Base data models (User, Class, Student, Result, etc.)
+│   ├── handlers/            # HTTP handlers (Auth, etc.)
+│   ├── middleware/          # JWT AuthRequired and RequireRole middleware
+│   ├── services/            # Business logic (AuthService, etc.)
+│   ├── routes/              # Modular route groups for all 14 features
+│   └── utils/               # JWT helper, bcrypt password hashing, 5.0 grade calculator
 ├── web/
-│   ├── static/            # CSS, JS
-│   └── templates/         # HTML pages
-├── .env.example
+│   ├── static/              # Clean responsive CSS and auth JS client helper
+│   │   ├── css/style.css
+│   │   └── js/auth.js
+│   └── templates/           # Shared layout, login page, and dashboard shell
+│       ├── layout.html
+│       ├── login.html
+│       └── dashboard.html
+├── .env.example             # Example environment variables
+├── .gitignore
 ├── go.mod
 └── README.md
 ```
 
 ## Getting Started
 
-**Prerequisites:** Go 1.22+, PostgreSQL
+### Prerequisites
+
+- **Go 1.22+**
+- **PostgreSQL 14+**
+
+### 1. Clone the repository
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/koushik2k04kkc/bidya-pathsala.git
 cd bidya-pathsala
+```
 
-# 2. Install dependencies
+### 2. Install dependencies
+
+```bash
 go mod download
+```
 
-# 3. Configure environment
+### 3. Create PostgreSQL Database
+
+Create the database in your local PostgreSQL instance:
+
+```bash
+createdb bidya_pathsala
+# Or via psql:
+# psql -U postgres -c "CREATE DATABASE bidya_pathsala;"
+```
+
+### 4. Configure environment
+
+Copy the example environment file and customize values:
+
+```bash
 cp .env.example .env
-# fill in DATABASE_URL and JWT_SECRET
+```
 
-# 4. Run database migrations
+Ensure `.env` contains your database connection string and secret keys:
+
+```env
+PORT=8080
+APP_ENV=development
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/bidya_pathsala?sslmode=disable
+JWT_SECRET=supersecretkey_change_in_production_bidyapathsala
+JWT_EXPIRY_HOURS=72
+ADMIN_EMAIL=admin@bidyapathsala.com
+ADMIN_PASSWORD=Admin123456!
+```
+
+### 5. Run Database Migrations
+
+Run database migrations to auto-create all tables:
+
+```bash
 go run cmd/server/main.go -migrate
+```
 
-# 5. Start the server
+### 6. Seed Default Administrator (Optional)
+
+The application automatically seeds the default administrator on startup if none exists. You can also seed explicitly via CLI flag:
+
+```bash
+go run cmd/server/main.go -seed
+```
+
+Default credentials:
+- **Email:** `admin@bidyapathsala.com`
+- **Password:** `Admin123456!`
+
+### 7. Start the Server
+
+```bash
 go run cmd/server/main.go
 ```
 
-Server runs at `http://localhost:8080`.
+The server starts at `http://localhost:8080`:
+- **Web UI:** `http://localhost:8080/login`
+- **Dashboard:** `http://localhost:8080/dashboard`
+- **Health Check:** `http://localhost:8080/health`
+
+---
+
+## Branching & Git Workflow
+
+To support parallel development across 10+ modules by multiple developers without merge conflicts, adhere to the following workflow:
+
+### Zero-Shared-File Architecture
+
+- **Models:** Each feature adds its models in `internal/models/<feature>.go` and registers them via `database.RegisterModel(&MyModel{})` in `init()`. Never edit a shared migration file.
+- **Routes:** Each feature owns its pre-wired route file in `internal/routes/<feature>.go`. The router group is already wired under `/api` with `AuthRequired()`. Never edit `internal/routes/routes.go`.
+- **Services & Handlers:** Create separate feature files in `internal/services/<feature>.go` and `internal/handlers/<feature>.go`.
+
+### Workflow Rules
+
+1. **One branch per feature:**
+   Branch off latest `main`:
+   ```bash
+   git checkout main
+   git pull origin main
+   git checkout -b feature/<module-name>
+   ```
+
+2. **Commit discipline:**
+   Follow conventional commits:
+   - `feat(<scope>): ...`
+   - `fix(<scope>): ...`
+   - `test(<scope>): ...`
+   - `docs(<scope>): ...`
+
+3. **Rebase before push:**
+   Always rebase onto latest `origin/main` before opening a pull request:
+   ```bash
+   git fetch origin
+   git rebase origin/main
+   ```
+
+4. **Pull Request (PR) to main:**
+   Push your feature branch and open a PR targeting `main`.
+
+5. **Pre-PR Verification Checklist:**
+   ```bash
+   go build ./...
+   go vet ./...
+   go test -v ./...
+   ```
+
+---
 
 ## API Overview (Planned)
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | /api/auth/login | Login, returns JWT |
+| GET | /api/auth/me | Authenticated user profile |
 | GET | /api/students | List students |
 | POST | /api/students | Enroll a student |
-| GET | /api/attendance | Attendance records |
-| POST | /api/attendance | Mark attendance |
 | GET | /api/results | Exam results |
 | POST | /api/results | Submit marks |
 | GET | /api/fees | Fee status & dues |
+| GET | /api/forecast | Predicted GPA |
+| POST | /api/seating-plan | Generate seating plan |
+| GET | /api/alerts | Parent notifications |
+| GET | /api/attendance/margin | Safe bunk margin |
+| POST | /api/attendance/scan | Scan QR, mark gate attendance |
+| POST | /api/proxy/assign | Assign substitute teacher |
+| GET | /api/events | Club & event feed |
+| GET | /api/question-bank | Past question papers |
 
-## Roadmap
-
-- [ ] **Week 1** — Project setup, database schema, JWT authentication
-- [ ] **Week 2** — Core features (students, attendance, results, routine)
-- [ ] **Week 3** — Remaining features, frontend, testing, deployment
+---
 
 ## Authors
 
-- **Koushik** — Backend & core modules
-- **Badhon** — Backend & administrative modules
+- **Koushik** — Foundation & smart analytics modules (Grade Forecaster, Seating Planner, Transcript Generator, Parent Alert Engine, QR Gate Check-In)
+- **Badhon** — Foundation & smart operations modules (Bunk Tracker, Unified Calendar, Proxy Engine, Clubs Hub, Question Vault)
 
 ---
 

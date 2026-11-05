@@ -1,0 +1,256 @@
+{{template "header" .}}
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="dashboard-header">
+    <h1 id="welcome-title">Welcome to Bidya Pathsala</h1>
+    <p id="welcome-subtitle">School Management Platform Foundation &bull; Two-Developer Architecture Ready</p>
+  </div>
+
+  <!-- Core Foundation Modules -->
+  <section>
+    <h2 class="section-title">
+      <span>Core Foundation Modules</span>
+      <span class="badge-tag badge-core">Shared Base</span>
+    </h2>
+    <div class="modules-grid">
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Student Management</h3>
+            <span class="status-placeholder">Base Schema</span>
+          </div>
+          <p class="module-card-desc">Enrollment, student profiles, class/section allocation, and guardian directory.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Target: <code>/api/students</code></span>
+          <span class="status-placeholder">Skeleton Ready</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Teacher Directory</h3>
+            <span class="status-placeholder">Base Schema</span>
+          </div>
+          <p class="module-card-desc">Teacher profiles, qualifications, and subject-class assignments.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Target: <code>/api/teachers</code></span>
+          <span class="status-placeholder">Skeleton Ready</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Exams & Results</h3>
+            <span class="status-placeholder">Base Schema</span>
+          </div>
+          <p class="module-card-desc">Term exams, class tests, marks entry, and GPA calculations on 5.0 scale.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Target: <code>/api/results</code></span>
+          <span class="status-placeholder">Skeleton Ready</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Fee Management</h3>
+            <span class="status-placeholder">Base Schema</span>
+          </div>
+          <p class="module-card-desc">Monthly fees tracking, paid status, dues, and payment recording.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Target: <code>/api/fees</code></span>
+          <span class="status-placeholder">Skeleton Ready</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Koushik's Modules -->
+  <section>
+    <h2 class="section-title">
+      <span>Koushik's Flagship Modules</span>
+      <span class="badge-tag badge-koushik">Analytics & Security</span>
+    </h2>
+    <div class="modules-grid">
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Grade Forecaster</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">What-if GPA simulator: predict final GPA from current & expected marks.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/grade-forecaster</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Exam Seating Planner</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">Auto hall allocation with shuffled roll numbers and printable seating charts.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/seating-planner</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Auto Transcript & Certificate</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">One-click official transcript and testimonial PDF generator.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/transcripts</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Parent Alert Engine</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">Automated alerts to parents on low attendance (&lt;75%) or overdue fees.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/parent-alerts</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Smart Gate QR Check-In</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">Student ID card QR scanning at gate with instant arrival alerts for parents.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/smart-gate</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Badhon's Modules -->
+  <section>
+    <h2 class="section-title">
+      <span>Badhon's Flagship Modules</span>
+      <span class="badge-tag badge-badhon">Smart Operations</span>
+    </h2>
+    <div class="modules-grid">
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Attendance Margin Calculator</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">Safe bunk tracker: classes needed to keep 75% or safely missable classes.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/attendance-margin</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Unified Academic Calendar</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">Assignments, class tests, and term finals aggregated in one calendar view.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/academic-calendar</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Smart Proxy Engine</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">Auto-assign free teachers as substitutes and notify when a teacher is absent.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/smart-proxy</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Clubs & Events Hub</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">Club registration, member history, and extracurricular events feed.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/clubs-hub</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title">Question Bank Vault</h3>
+            <span class="status-placeholder">Pending Feature</span>
+          </div>
+          <p class="module-card-desc">Past exam papers (PDF/Image) filterable by subject, session, and exam type.</p>
+        </div>
+        <div class="module-card-footer">
+          <span>Branch: <code>feature/question-vault</code></span>
+          <span class="status-placeholder">Pre-wired</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    // Check authentication
+    const user = await Auth.verifyAuth();
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
+
+    // Display user profile in UI
+    const navUserInfo = document.getElementById("nav-user-info");
+    if (navUserInfo) {
+      navUserInfo.textContent = `${user.name} (${user.role})`;
+    }
+
+    const titleEl = document.getElementById("welcome-title");
+    if (titleEl) {
+      titleEl.textContent = `Welcome back, ${user.name}`;
+    }
+  });
+</script>
+
+{{template "footer" .}}

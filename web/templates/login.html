@@ -1,0 +1,102 @@
+{{template "header" .}}
+
+<main class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>🎓 Bidya Pathsala</h1>
+      <p>Sign in to your school management account</p>
+    </div>
+
+    <div id="alert-box" class="alert-box alert-error" role="alert"></div>
+
+    <form id="login-form" method="POST" novalidate>
+      <div class="form-group">
+        <label for="email" class="form-label">Email address</label>
+        <input 
+          type="email" 
+          id="email" 
+          name="email" 
+          class="form-input" 
+          autocomplete="username" 
+          spellcheck="false" 
+          placeholder="admin@bidyapathsala.com" 
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <div class="password-wrapper">
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            class="form-input" 
+            autocomplete="current-password" 
+            placeholder="••••••••" 
+            required
+          >
+          <button type="button" id="toggle-pwd-btn" class="password-toggle" aria-label="Toggle password visibility">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary">Sign In</button>
+    </form>
+  </div>
+</main>
+
+<script>
+  // Redirect to dashboard if already authenticated
+  document.addEventListener("DOMContentLoaded", async () => {
+    const user = await Auth.verifyAuth();
+    if (user) {
+      window.location.href = "/dashboard";
+      return;
+    }
+
+    const loginForm = document.getElementById("login-form");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const togglePwdBtn = document.getElementById("toggle-pwd-btn");
+    const alertBox = document.getElementById("alert-box");
+    const submitBtn = document.getElementById("submit-btn");
+
+    // Toggle password visibility
+    togglePwdBtn.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      togglePwdBtn.textContent = isPassword ? "Hide" : "Show";
+    });
+
+    // Form submission handler
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.style.display = "none";
+      alertBox.textContent = "";
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        alertBox.textContent = "Please fill in all required fields.";
+        alertBox.style.display = "block";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing In...";
+
+      try {
+        await Auth.login(email, password);
+        window.location.href = "/dashboard";
+      } catch (err) {
+        alertBox.textContent = err.message || "Invalid email or password.";
+        alertBox.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In";
+      }
+    });
+  });
+</script>
+
+{{template "footer" .}}
