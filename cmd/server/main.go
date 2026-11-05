@@ -15,6 +15,7 @@ import (
 	"github.com/user/vidya-pathsala/internal/config"
 	"github.com/user/vidya-pathsala/internal/database"
 	_ "github.com/user/vidya-pathsala/internal/models"
+	"github.com/user/vidya-pathsala/internal/routes"
 	"github.com/user/vidya-pathsala/internal/services"
 )
 
@@ -64,14 +65,8 @@ func main() {
 
 	router := gin.Default()
 
-	// Base health check endpoint
-	router.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"status":  "ok",
-			"app":     "Bidya Pathsala",
-			"version": "1.0.0",
-		})
-	})
+	// Register all web and API routes
+	routes.Register(router, db)
 
 	srv := &http.Server{
 		Addr:    ":" + cfg.Port,
