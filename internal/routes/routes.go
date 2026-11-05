@@ -25,13 +25,25 @@ func Register(r *gin.Engine, db *gorm.DB) {
 	}
 
 	// 1. Static files
-	if _, err := os.Stat("web/static"); err == nil {
-		r.Static("/static", "./web/static")
+	staticDirs := []string{"web/static", "../../web/static", "../web/static"}
+	for _, dir := range staticDirs {
+		if _, err := os.Stat(dir); err == nil {
+			r.Static("/static", dir)
+			break
+		}
 	}
 
 	// 2. HTML Templates
-	if matches, err := filepath.Glob("web/templates/*.html"); err == nil && len(matches) > 0 {
-		r.LoadHTMLFiles(matches...)
+	templatePatterns := []string{
+		"web/templates/*.html",
+		"../../web/templates/*.html",
+		"../web/templates/*.html",
+	}
+	for _, pattern := range templatePatterns {
+		if matches, err := filepath.Glob(pattern); err == nil && len(matches) > 0 {
+			r.LoadHTMLFiles(matches...)
+			break
+		}
 	}
 
 	// 3. Public Web Pages
