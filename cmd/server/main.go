@@ -15,10 +15,12 @@ import (
 	"github.com/user/vidya-pathsala/internal/config"
 	"github.com/user/vidya-pathsala/internal/database"
 	_ "github.com/user/vidya-pathsala/internal/models"
+	"github.com/user/vidya-pathsala/internal/services"
 )
 
 func main() {
 	migrateFlag := flag.Bool("migrate", false, "Run database migrations and exit")
+	seedFlag := flag.Bool("seed", false, "Seed initial admin user and exit")
 	flag.Parse()
 
 	cfg, err := config.Load()
@@ -31,6 +33,8 @@ func main() {
 		log.Fatalf("Database connection failed: %v", err)
 	}
 
+	authService := services.NewAuthService(db, cfg)
+
 	if *migrateFlag {
 		log.Println("Running database migrations...")
 		if err := database.Migrate(db); err != nil {
@@ -38,6 +42,20 @@ func main() {
 		}
 		log.Println("Database migrations completed successfully.")
 		return
+	}
+
+	if *seedFlag {
+		log.Println("Running database seed...")
+		if err := authService.SeedAdmin(cfg.AdminEmail, cfg.AdminPassword); err != nil {
+			log.Fatalf("Seeding failed: %v", err)
+		}
+		log.Println("Seeding completed successfully.")
+		return
+	}
+
+	// Seed default admin on startup if none exists
+	if err := authService.SeedAdmin(cfg.AdminEmail, cfg.AdminPassword); err != nil {
+		log.Printf("Warning: failed to seed default admin on startup: %v", err)
 	}
 
 	if cfg.AppEnv == "production" {
