@@ -14,6 +14,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/user/vidya-pathsala/internal/config"
 	"github.com/user/vidya-pathsala/internal/database"
+	_ "github.com/user/vidya-pathsala/internal/models"
 )
 
 func main() {

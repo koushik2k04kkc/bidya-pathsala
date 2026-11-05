@@ -1,6 +1,7 @@
 package database
 
 import (
+	"errors"
 	"sync"
 
 	"gorm.io/gorm"
@@ -20,10 +21,22 @@ func RegisterModel(m ...interface{}) {
 	registered = append(registered, m...)
 }
 
+// GetRegisteredModels returns a copy of the currently registered models.
+func GetRegisteredModels() []interface{} {
+	mu.Lock()
+	defer mu.Unlock()
+	copied := make([]interface{}, len(registered))
+	copy(copied, registered)
+	return copied
+}
+
 // Migrate executes AutoMigrate on all registered models.
 func Migrate(db *gorm.DB) error {
 	mu.Lock()
 	defer mu.Unlock()
+	if db == nil {
+		return errors.New("database connection is nil")
+	}
 	if len(registered) == 0 {
 		return nil
 	}
