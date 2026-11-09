@@ -1,0 +1,189 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/forecast.css">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="forecast-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+      <h1>🎯 Grade Forecaster &bull; What-If GPA Simulator</h1>
+      <p>Simulate expected exam marks, preview final GPA impact in real time, and calculate target thresholds.</p>
+    </div>
+
+    <!-- Error Alert Banner -->
+    <div id="forecast-error" class="alert-box alert-error" style="display: none;"></div>
+
+    <!-- Top Controls: Student Picker (Teacher/Admin) & Session Selector -->
+    <div class="forecast-controls">
+      <div class="controls-left">
+        <!-- Student Picker for Teachers/Admins -->
+        <div id="student-picker-container" class="student-picker-wrapper" style="display: none;">
+          <label for="student-search-input" class="control-label">Select Student:</label>
+          <input 
+            type="text" 
+            id="student-search-input" 
+            class="control-input student-search-input" 
+            placeholder="Search by student name or roll..."
+            autocomplete="off"
+          >
+          <ul id="student-dropdown" class="student-dropdown"></ul>
+        </div>
+
+        <!-- Student Display Badge -->
+        <div id="student-info-badge" class="selected-student-pill" style="display: none;">
+          <span id="student-info-text">Student Profile</span>
+        </div>
+      </div>
+
+      <div class="controls-right">
+        <label for="session-select" class="control-label">Academic Session:</label>
+        <select id="session-select" class="control-select">
+          <option value="2026" selected>Session 2026</option>
+          <option value="2025">Session 2025</option>
+        </select>
+        <button type="button" id="btn-refresh" class="btn-secondary" title="Reload forecast">
+          🔄 Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="forecast-loading" style="display: none; text-align: center; padding: 2rem;">
+      <div class="loading-spinner"></div>
+      <p style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.875rem;">Loading academic results...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="forecast-empty" class="card-section empty-state" style="display: none;">
+      <span class="empty-state-icon">📋</span>
+      <h2 class="empty-state-title">No Academic Records Found</h2>
+      <p>There are no exam results recorded for this student in the selected session yet.</p>
+    </div>
+
+    <!-- Main Content Area -->
+    <div id="forecast-content" style="display: none; display: flex; flex-direction: column; gap: 1.5rem;">
+      <!-- Summary Metrics Row -->
+      <div class="metrics-row">
+        <div class="metric-card card-current">
+          <span class="metric-label">Current GPA</span>
+          <div class="metric-value-box">
+            <span id="val-current-gpa" class="metric-number">0.00</span>
+            <span class="metric-scale">/ 5.0</span>
+          </div>
+          <span id="sub-current-gpa" class="metric-subtext">Based on graded exams so far</span>
+        </div>
+
+        <div class="metric-card card-predicted">
+          <span class="metric-label">Predicted GPA</span>
+          <div class="metric-value-box">
+            <span id="val-predicted-gpa" class="metric-number">0.00</span>
+            <span class="metric-scale">/ 5.0</span>
+          </div>
+          <span id="sub-predicted-gpa" class="metric-subtext">Includes what-if expected marks</span>
+        </div>
+
+        <div class="metric-card card-diff">
+          <span class="metric-label">Projected Change</span>
+          <div class="metric-value-box">
+            <span id="badge-diff" class="diff-badge diff-neutral">0.00</span>
+          </div>
+          <span class="metric-subtext">Difference from current standing</span>
+        </div>
+      </div>
+
+      <!-- Live Simulator Table -->
+      <div class="card-section">
+        <div class="section-toolbar">
+          <div class="section-heading">
+            <span>Subject Marks & Scenario Inputs</span>
+            <span class="live-badge">&bull; Live What-If Active</span>
+          </div>
+          <button type="button" id="btn-reset-scenarios" class="btn-secondary">
+            ↺ Reset Scenarios
+          </button>
+        </div>
+
+        <div class="forecast-table-wrapper">
+          <table class="forecast-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Class Test (20%)</th>
+                <th>Term Exam (30%)</th>
+                <th>Final Exam (50%)</th>
+                <th>Current %</th>
+                <th>Predicted %</th>
+                <th>Predicted Grade</th>
+                <th>GP Change</th>
+              </tr>
+            </thead>
+            <tbody id="subjects-table-body">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Visual Analytics: Chart.js Bar Chart -->
+      <div class="card-section">
+        <div class="section-toolbar">
+          <h2 class="section-heading">📊 Subject Grade Point Simulation</h2>
+        </div>
+        <div class="chart-container">
+          <canvas id="forecastChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Target GPA Calculator -->
+      <div class="target-box">
+        <h2 class="section-heading" style="margin-bottom: 0.5rem;">🎯 Target GPA Calculator</h2>
+        <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Specify a desired final GPA to estimate the minimum marks needed across remaining final exams.
+        </p>
+
+        <form id="target-form" class="target-form">
+          <label for="input-target-gpa" class="control-label">Target GPA (0.0 - 5.0):</label>
+          <input 
+            type="number" 
+            id="input-target-gpa" 
+            class="target-input" 
+            min="0.0" 
+            max="5.0" 
+            step="0.05" 
+            placeholder="e.g. 4.50"
+            required
+          >
+          <button type="submit" id="btn-calc-target" class="btn-target">Calculate Required Marks</button>
+          <button type="button" id="btn-apply-target" class="btn-secondary" style="display: none;">
+            ✨ Apply to Simulator
+          </button>
+        </form>
+
+        <div id="target-status" class="target-status-banner"></div>
+
+        <div id="target-details-table-wrapper" style="display: none; margin-top: 1rem;" class="forecast-table-wrapper">
+          <table class="forecast-table" style="background: #fff; border-radius: var(--radius);">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Current %</th>
+                <th>Final Exam Status</th>
+                <th>Required Final %</th>
+                <th>Projected Grade</th>
+                <th>Projected GP</th>
+              </tr>
+            </thead>
+            <tbody id="target-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Forecast Logic -->
+<script src="/static/js/forecast.js"></script>
+
+{{template "footer" .}}

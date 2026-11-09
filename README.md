@@ -18,7 +18,7 @@
 
 ### Koushik's Modules
 
-- [ ] **Grade Forecaster (What-If GPA Simulator)** — Predict final GPA from current & expected marks; run what-if scenarios
+- [x] **Grade Forecaster (What-If GPA Simulator)** — Predict final GPA from current & expected marks; run what-if scenarios
 - [ ] **Exam Seating Plan Generator** — Auto hall allocation with shuffled roll numbers, printable seating charts
 - [ ] **Auto Transcript & Certificate Generator** — One-click official transcript/testimonial PDFs
 - [ ] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
@@ -212,7 +212,10 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/results | Exam results |
 | POST | /api/results | Submit marks |
 | GET | /api/fees | Fee status & dues |
-| GET | /api/forecast | Predicted GPA |
+| GET | /api/forecast | Current GPA + subject breakdown + predicted GPA |
+| POST | /api/forecast/simulate | Simulate what-if expected marks and GPA changes |
+| GET | /api/forecast/target | Calculate minimum final exam marks needed for target GPA |
+| GET | /api/forecast/students | Search students for picker (teacher/admin only, max 20) |
 | POST | /api/seating-plan | Generate seating plan |
 | GET | /api/alerts | Parent notifications |
 | GET | /api/attendance/margin | Safe bunk margin |
