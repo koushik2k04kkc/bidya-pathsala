@@ -52,4 +52,16 @@ func TestRoutesRegistration(t *testing.T) {
 	if !strings.Contains(w.Body.String(), "Dashboard") {
 		t.Errorf("expected dashboard page to contain 'Dashboard'")
 	}
+
+	// 4. Forecast page
+	req, _ = http.NewRequest(http.MethodGet, "/forecast", nil)
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 from /forecast, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Grade Forecaster") {
+		t.Errorf("expected forecast page to contain 'Grade Forecaster'")
+	}
 }
