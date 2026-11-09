@@ -70,12 +70,29 @@ function setupStudentPicker() {
   const dropdown = document.getElementById("student-dropdown");
   let searchDebounce = null;
 
-  async function fetchStudents(q = "") {
+  function selectStudent(s) {
+    currentStudentID = s.id;
+    searchInput.value = `${s.name} (Roll: ${s.roll_number})`;
+    dropdown.style.display = "none";
+
+    const badge = document.getElementById("student-info-badge");
+    badge.style.display = "inline-flex";
+    document.getElementById("student-info-text").textContent = `${s.name} (${s.class_name || "Class"} - Roll ${s.roll_number})`;
+
+    loadForecast(currentStudentID, currentSession);
+  }
+
+  async function fetchStudents(q = "", autoSelectFirst = false) {
     try {
       const res = await Auth.fetchWithAuth(`/api/forecast/students?search=${encodeURIComponent(q)}`);
       if (!res.ok) return;
       const data = await res.json();
-      renderDropdown(data.students || []);
+      const students = data.students || [];
+      renderDropdown(students);
+
+      if (autoSelectFirst && !currentStudentID && students.length > 0) {
+        selectStudent(students[0]);
+      }
     } catch {
       // Ignore background fetch error
     }
@@ -95,15 +112,7 @@ function setupStudentPicker() {
       li.innerHTML = `<span><strong>${escapeHTML(s.name)}</strong> (Roll: ${escapeHTML(s.roll_number)})</span>
                       <span style="color: var(--text-muted); font-size: 0.75rem;">${escapeHTML(s.class_name || "")}</span>`;
       li.addEventListener("click", () => {
-        currentStudentID = s.id;
-        searchInput.value = `${s.name} (Roll: ${s.roll_number})`;
-        dropdown.style.display = "none";
-
-        const badge = document.getElementById("student-info-badge");
-        badge.style.display = "inline-flex";
-        document.getElementById("student-info-text").textContent = `${s.name} (${s.class_name || "Class"} - Roll ${s.roll_number})`;
-
-        loadForecast(currentStudentID, currentSession);
+        selectStudent(s);
       });
       dropdown.appendChild(li);
     });
@@ -111,13 +120,13 @@ function setupStudentPicker() {
   }
 
   searchInput.addEventListener("focus", () => {
-    fetchStudents(searchInput.value.trim());
+    fetchStudents(searchInput.value.trim(), false);
   });
 
   searchInput.addEventListener("input", (e) => {
     clearTimeout(searchDebounce);
     searchDebounce = setTimeout(() => {
-      fetchStudents(e.target.value.trim());
+      fetchStudents(e.target.value.trim(), false);
     }, 250);
   });
 
@@ -127,13 +136,19 @@ function setupStudentPicker() {
     }
   });
 
-  // Pre-load initial students
-  fetchStudents("");
+  // Pre-load initial students and auto-select first student
+  fetchStudents("", true);
 }
 
 // Load current forecast from API
 async function loadForecast(studentID, session) {
   showError("");
+
+  if ((currentUserRole === "teacher" || currentUserRole === "admin") && !studentID) {
+    showError("Please select a student from the dropdown above to view the GPA forecast.");
+    return;
+  }
+
   setLoading(true);
 
   let url = `/api/forecast?session=${encodeURIComponent(session)}`;
