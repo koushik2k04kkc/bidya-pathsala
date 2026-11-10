@@ -105,6 +105,7 @@ type SeatingRepository interface {
 	DeletePlan(planID uint) error
 	PublishPlan(planID uint) error
 	GetLookups() ([]ExamLookupInfo, []ClassLookupInfo, error)
+	GetStudentByUserID(userID uint) (*models.Student, error)
 }
 
 // GORMSeatingRepository implements SeatingRepository using GORM.
@@ -336,6 +337,14 @@ func (r *GORMSeatingRepository) GetLookups() ([]ExamLookupInfo, []ClassLookupInf
 	}
 
 	return examLookups, classLookups, nil
+}
+
+func (r *GORMSeatingRepository) GetStudentByUserID(userID uint) (*models.Student, error) {
+	var student models.Student
+	if err := r.db.Preload("User").Preload("Class").Where("user_id = ?", userID).First(&student).Error; err != nil {
+		return nil, err
+	}
+	return &student, nil
 }
 
 // AllocateSeats is a pure function that calculates seat assignments given students, halls, config, and seed.
@@ -902,4 +911,9 @@ func (s *SeatingService) DeleteHall(id uint) error {
 // GetLookups retrieves lightweight exams and classes for UI controls.
 func (s *SeatingService) GetLookups() ([]ExamLookupInfo, []ClassLookupInfo, error) {
 	return s.repo.GetLookups()
+}
+
+// GetStudentByUserID resolves a student by their user ID.
+func (s *SeatingService) GetStudentByUserID(userID uint) (*models.Student, error) {
+	return s.repo.GetStudentByUserID(userID)
 }
