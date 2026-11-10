@@ -19,7 +19,7 @@
 ### Koushik's Modules
 
 - [x] **Grade Forecaster (What-If GPA Simulator)** — Predict final GPA from current & expected marks; run what-if scenarios
-- [ ] **Exam Seating Plan Generator** — Auto hall allocation with shuffled roll numbers, printable seating charts
+- [x] **Exam Seating Plan Generator** — Auto hall allocation with shuffled roll numbers, printable seating charts
 - [ ] **Auto Transcript & Certificate Generator** — One-click official transcript/testimonial PDFs
 - [ ] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
 - [ ] **Smart Gate Check-In (QR Attendance)** — Students scan their ID-card QR at the gate; attendance auto-marked, parents get instant arrival alerts
@@ -216,7 +216,18 @@ To support parallel development across 10+ modules by multiple developers withou
 | POST | /api/forecast/simulate | Simulate what-if expected marks and GPA changes |
 | GET | /api/forecast/target | Calculate minimum final exam marks needed for target GPA |
 | GET | /api/forecast/students | Search students for picker (teacher/admin only, max 20) |
-| POST | /api/seating-plan | Generate seating plan |
+| GET | /api/exam-halls | List all exam halls (admin only) |
+| POST | /api/exam-halls | Create exam hall with rows & columns (admin only) |
+| PUT | /api/exam-halls/:id | Update exam hall dimensions/status (admin only) |
+| DELETE | /api/exam-halls/:id | Delete exam hall (admin only) |
+| GET | /api/seating-plan/lookups | Exams & classes options with student counts (admin only) |
+| POST | /api/seating-plan | Generate seating plan with snake interleaving (admin only) |
+| GET | /api/seating-plan?exam_id= | Find seating plan by exam (admin only) |
+| GET | /api/seating-plan/:id | Full plan with hall seat grids (admin & teacher) |
+| DELETE | /api/seating-plan/:id | Delete seating plan and seat assignments (admin only) |
+| POST | /api/seating-plan/:id/publish | Publish plan to students (admin only) |
+| GET | /api/seating-plan/mine?exam_id= | Student view of own assigned seat |
+| GET | /api/seating-plan/:id/export.csv | Export seating arrangement to CSV (admin only) |
 | GET | /api/alerts | Parent notifications |
 | GET | /api/attendance/margin | Safe bunk margin |
 | POST | /api/attendance/scan | Scan QR, mark gate attendance |

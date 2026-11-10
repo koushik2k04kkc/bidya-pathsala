@@ -64,4 +64,28 @@ func TestRoutesRegistration(t *testing.T) {
 	if !strings.Contains(w.Body.String(), "Grade Forecaster") {
 		t.Errorf("expected forecast page to contain 'Grade Forecaster'")
 	}
+
+	// 5. Seating page
+	req, _ = http.NewRequest(http.MethodGet, "/seating", nil)
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 from /seating, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Exam Seating Plan Generator") {
+		t.Errorf("expected seating page to contain 'Exam Seating Plan Generator'")
+	}
+
+	// 6. Seating Halls page
+	req, _ = http.NewRequest(http.MethodGet, "/seating/halls", nil)
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 from /seating/halls, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Exam Hall Management") {
+		t.Errorf("expected seating halls page to contain 'Exam Hall Management'")
+	}
 }

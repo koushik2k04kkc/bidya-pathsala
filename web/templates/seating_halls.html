@@ -1,0 +1,93 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/seating.css">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="seating-container">
+    <div class="seating-header-bar">
+      <div>
+        <h1>🏛️ Exam Hall Management</h1>
+        <p>Configure examination halls, rows, columns, and seat capacities.</p>
+      </div>
+      <div>
+        <a href="/seating" class="btn-secondary">📋 Back to Seating Plans</a>
+      </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div id="hall-error" class="alert-box alert-error" style="display: none;"></div>
+    <div id="hall-success" class="alert-box" style="display: none; background: #ecfdf5; border-color: #a7f3d0; color: #065f46;"></div>
+
+    <!-- Add / Edit Hall Card -->
+    <div class="seating-card">
+      <h2 id="form-title" class="section-heading" style="font-size: 1.1rem; margin-bottom: 1rem;">➕ Add New Exam Hall</h2>
+      <form id="hall-form">
+        <input type="hidden" id="hall-id" value="">
+        <div class="generator-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+          <div class="form-group">
+            <label for="hall-name" class="form-label">Hall Name / Room Number:</label>
+            <input type="text" id="hall-name" class="form-control" placeholder="e.g. Science Auditorium 101" required>
+          </div>
+
+          <div class="form-group">
+            <label for="hall-rows" class="form-label">Number of Rows (1 - 30):</label>
+            <input type="number" id="hall-rows" class="form-control" min="1" max="30" value="5" required>
+          </div>
+
+          <div class="form-group">
+            <label for="hall-cols" class="form-label">Number of Columns (1 - 30):</label>
+            <input type="number" id="hall-cols" class="form-control" min="1" max="30" value="6" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Calculated Capacity:</label>
+            <div id="capacity-preview" class="capacity-indicator capacity-sufficient" style="height: 38px; padding: 0.4rem 0.8rem;">
+              <span>Total: <strong>30 seats</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer;">
+            <input type="checkbox" id="hall-active" checked>
+            <strong>Active (available for exam allocations)</strong>
+          </label>
+
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" id="btn-cancel-edit" class="btn-secondary" style="display: none;">Cancel</button>
+            <button type="submit" id="btn-save-hall" class="btn-primary">💾 Save Hall</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Halls Table Card -->
+    <div class="seating-card">
+      <div class="seating-header-bar" style="margin-bottom: 1rem;">
+        <h2 class="section-heading" style="font-size: 1.1rem;">Existing Exam Halls</h2>
+        <span id="hall-count-badge" class="badge-tag">0 Halls</span>
+      </div>
+
+      <div class="forecast-table-wrapper">
+        <table class="seating-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Hall Name</th>
+              <th>Rows &times; Columns</th>
+              <th>Capacity</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="halls-tbody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/seating_halls.js"></script>
+{{template "footer" .}}
