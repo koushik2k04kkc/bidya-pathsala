@@ -1,0 +1,199 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/seating.css">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="seating-container">
+    <div class="seating-header-bar">
+      <div>
+        <h1>🪑 Exam Seating Plan Generator</h1>
+        <p>Intelligent seat allocation with roll shuffling, same-class separation, and printable hall charts.</p>
+      </div>
+      <div id="admin-hall-nav" style="display: none;">
+        <a href="/seating/halls" class="btn-secondary">🏛️ Manage Exam Halls</a>
+      </div>
+    </div>
+
+    <!-- Error & Success Alerts -->
+    <div id="seating-error" class="alert-box alert-error" style="display: none;"></div>
+    <div id="seating-success" class="alert-box" style="display: none; background: #ecfdf5; border-color: #a7f3d0; color: #065f46;"></div>
+
+    <!-- Student View (Hidden for Admin/Teacher) -->
+    <div id="student-view-card" class="seating-card" style="display: none;">
+      <h2 class="section-heading" style="margin-bottom: 1rem;">🎫 My Exam Seat Assignment</h2>
+      <div style="max-width: 400px; margin-bottom: 1.5rem;">
+        <label for="student-exam-select" class="form-label">Select Exam:</label>
+        <select id="student-exam-select" class="form-control">
+          <!-- Populated via JS -->
+        </select>
+      </div>
+
+      <div id="student-seat-display" class="student-seat-hero" style="display: none;">
+        <span style="font-size: 0.9rem; font-weight: 600; color: #4338ca; text-transform: uppercase; letter-spacing: 0.05em;">Confirmed Exam Seating</span>
+        <h3 id="student-display-exam-name" style="margin: 0; font-size: 1.25rem; color: #1e1b4b;">Examination</h3>
+        <div class="seat-pill-display">
+          <span id="student-display-hall">Hall 1</span>
+          <span>&bull;</span>
+          <span id="student-display-seat">Seat A-1</span>
+        </div>
+        <p id="student-display-meta" style="margin: 0; font-size: 0.875rem; color: #3730a3; font-weight: 500;">Roll Number: &mdash; | Class: &mdash;</p>
+      </div>
+
+      <div id="student-seat-empty" class="alert-box" style="display: none; background: #f8fafc; border-color: #cbd5e1; color: var(--text-muted); text-align: center; padding: 2rem;">
+        <p style="margin: 0; font-size: 0.9375rem;">No published seating arrangement found for this exam yet.</p>
+      </div>
+    </div>
+
+    <!-- Admin / Teacher: Plan Generator Card -->
+    <div id="seating-generator-card" class="seating-card" style="display: none;">
+      <h2 class="section-heading" style="margin-bottom: 0.5rem;">⚙️ Generate Seating Arrangement</h2>
+      <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Select an examination and candidate halls. Students will be interleaved round-robin to avoid same-class neighbours.
+      </p>
+
+      <form id="generator-form">
+        <div class="generator-grid">
+          <!-- Exam Selection -->
+          <div class="form-group">
+            <label for="select-exam" class="form-label">Target Examination:</label>
+            <select id="select-exam" class="form-control" required>
+              <option value="">-- Choose Exam --</option>
+            </select>
+            <span id="exam-student-count-hint" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+              Eligible students: <strong>0</strong>
+            </span>
+          </div>
+
+          <!-- Hall Selection Checkboxes -->
+          <div class="form-group">
+            <label class="form-label">Select Exam Halls to Use:</label>
+            <div id="halls-checkbox-container" class="halls-checklist">
+              <span style="font-size: 0.8125rem; color: var(--text-muted);">Loading halls...</span>
+            </div>
+          </div>
+
+          <!-- Seed & Strategy Options -->
+          <div class="form-group">
+            <label for="input-seed" class="form-label">Random Seed (Optional):</label>
+            <input type="number" id="input-seed" class="form-control" placeholder="Leave empty for new shuffle">
+            <label for="select-strategy" class="form-label" style="margin-top: 0.5rem;">Fill Strategy:</label>
+            <select id="select-strategy" class="form-control">
+              <option value="balanced" selected>Balanced (Proportional across halls)</option>
+              <option value="sequential">Sequential (Fill hall by hall)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Capacity Indicator Bar -->
+        <div id="capacity-indicator-box" class="capacity-indicator capacity-sufficient">
+          <span id="capacity-text">Eligible Students: 0 | Selected Hall Capacity: 0</span>
+          <span id="capacity-status-badge">Sufficient</span>
+        </div>
+
+        <div style="margin-top: 1.25rem; display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="button" id="btn-load-existing" class="btn-secondary" style="display: none;">
+            🔍 Load Existing Plan
+          </button>
+          <button type="submit" id="btn-generate" class="btn-primary">
+            🎲 Generate Seating Plan
+          </button>
+          <button type="button" id="btn-regenerate" class="btn-secondary" style="display: none;">
+            🔀 Regenerate (Shuffle Again)
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Active Plan & Results Section -->
+    <div id="plan-results-section" style="display: none; display: flex; flex-direction: column; gap: 1.5rem;">
+      <!-- Plan Toolbar -->
+      <div class="plan-actions-toolbar">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <h2 id="plan-exam-title" style="margin: 0; font-size: 1.15rem; font-weight: 700;">Seating Plan</h2>
+          <span id="plan-status-badge" class="badge-tag">Generated</span>
+          <span id="plan-seed-badge" style="font-size: 0.75rem; color: var(--text-muted); background: #fff; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px;">Seed: &mdash;</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" id="btn-publish-plan" class="btn-success">
+            📢 Publish to Students
+          </button>
+          <button type="button" id="btn-export-csv" class="btn-secondary">
+            📥 Export CSV
+          </button>
+          <button type="button" id="btn-print-hall" class="btn-secondary">
+            🖨️ Print Active Hall
+          </button>
+          <button type="button" id="btn-print-all" class="btn-secondary">
+            📑 Print All Halls
+          </button>
+          <button type="button" id="btn-delete-plan" class="btn-danger">
+            🗑️ Delete Plan
+          </button>
+        </div>
+      </div>
+
+      <!-- Warning Banner -->
+      <div id="plan-warning-banner" class="warning-banner" style="display: none;">
+        <span>⚠️</span>
+        <span id="plan-warning-text">Warnings</span>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-cards-row">
+        <div class="stat-card">
+          <span class="stat-label">Total Candidates</span>
+          <span id="stat-total-students" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Halls Used</span>
+          <span id="stat-halls-used" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Adjacency Conflicts</span>
+          <span id="stat-violations" class="stat-value" style="color: #16a34a;">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Status</span>
+          <span id="stat-status" class="stat-value" style="font-size: 1.25rem;">Draft</span>
+        </div>
+      </div>
+
+      <!-- Hall Visual Grid Card -->
+      <div class="seating-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+          <div class="search-seat-bar">
+            <label for="seat-search-input" class="form-label" style="margin: 0; white-space: nowrap;">🔍 Find Student:</label>
+            <input type="text" id="seat-search-input" class="form-control search-input" placeholder="Type roll or name to highlight...">
+          </div>
+
+          <!-- Class Color Legend -->
+          <div id="class-legend-container" class="class-legend">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Hall Tabs -->
+        <div id="hall-tabs-container" class="hall-tabs">
+          <!-- Tabs populated via JS -->
+        </div>
+
+        <!-- Visual Grid -->
+        <div class="grid-scroll-wrapper">
+          <div class="board-direction-indicator">▲ BLACKBOARD / FRONT OF HALL ▲</div>
+          <div id="hall-grid-container" class="seat-grid">
+            <!-- Grid cells populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Print Only Hall Pages Container -->
+    <div id="print-container" class="print-only">
+      <!-- Generated dynamically for print -->
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/seating.js"></script>
+{{template "footer" .}}
