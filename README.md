@@ -21,7 +21,7 @@
 - [x] **Grade Forecaster (What-If GPA Simulator)** — Predict final GPA from current & expected marks; run what-if scenarios
 - [x] **Exam Seating Plan Generator** — Auto hall allocation with shuffled roll numbers, printable seating charts
 - [ ] **Auto Transcript & Certificate Generator** — One-click official transcript/testimonial PDFs
-- [ ] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
+- [x] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
 - [ ] **Smart Gate Check-In (QR Attendance)** — Students scan their ID-card QR at the gate; attendance auto-marked, parents get instant arrival alerts
 
 ### Badhon's Modules
@@ -228,12 +228,41 @@ To support parallel development across 10+ modules by multiple developers withou
 | POST | /api/seating-plan/:id/publish | Publish plan to students (admin only) |
 | GET | /api/seating-plan/mine?exam_id= | Student view of own assigned seat |
 | GET | /api/seating-plan/:id/export.csv | Export seating arrangement to CSV (admin only) |
-| GET | /api/alerts | Parent notifications |
+| GET | /api/alerts | List paginated alert logs with student details (admin only) |
+| GET | /api/alerts/stats | Counts of alerts today and 30-day breakdown (admin only) |
+| POST | /api/alerts/run | Manually trigger attendance & fee checks and deliveries (admin only) |
+| GET | /api/alerts/settings | Read-only active thresholds, schedule, and providers (admin only) |
+| POST | /api/alerts/resend/:id | Re-queue and deliver an alert (admin only) |
 | GET | /api/attendance/margin | Safe bunk margin |
 | POST | /api/attendance/scan | Scan QR, mark gate attendance |
 | POST | /api/proxy/assign | Assign substitute teacher |
 | GET | /api/events | Club & event feed |
 | GET | /api/question-bank | Past question papers |
+
+---
+
+### Parent Alerts Configuration
+
+The Parent Alert Engine evaluates low attendance and overdue fees according to configurable environment variables:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ALERTS_ENABLED` | `true` | Master switch for the background alert scheduler |
+| `ALERTS_DRY_RUN` | `true` | When true (or when `APP_ENV != "production"`), logs alerts without external SMTP/SMS calls |
+| `ATTENDANCE_THRESHOLD_PERCENT` | `75` | Minimum required attendance percentage over the evaluation window |
+| `ATTENDANCE_WINDOW_DAYS` | `30` | Number of days in the rolling attendance evaluation window |
+| `MIN_SCHOOL_DAYS_FOR_ALERT` | `5` | Minimum attendance records required before alerting |
+| `FEE_OVERDUE_GRACE_DAYS` | `0` | Grace period in days past the fee due date before triggering alert |
+| `ALERT_MAX_ATTEMPTS` | `3` | Maximum delivery retry attempts for failed alerts |
+| `ALERT_CRON` | `0 9 * * *` | Standard cron schedule evaluated in `Asia/Dhaka` timezone |
+| `ALERT_LANG` | `en` | Alert message template language (`en` or `bn`) |
+| `SCHOOL_NAME` | `Bidya Pathsala` | Institution name included in alert messages |
+| `SMTP_HOST`, `SMTP_PORT` | `""`, `587` | SMTP server host and port with STARTTLS |
+| `SMTP_USER`, `SMTP_PASSWORD` | `""`, `""` | SMTP authentication credentials |
+| `SMTP_FROM` | `""` | Outgoing email sender address |
+| `SMS_PROVIDER` | `log` | SMS gateway provider (`log` or `http`) |
+| `SMS_API_URL` | `""` | Generic HTTP POST SMS gateway endpoint |
+| `SMS_API_KEY`, `SMS_SENDER_ID`| `""`, `""` | SMS gateway credentials |
 
 ---
 

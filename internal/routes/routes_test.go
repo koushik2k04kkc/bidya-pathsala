@@ -88,4 +88,16 @@ func TestRoutesRegistration(t *testing.T) {
 	if !strings.Contains(w.Body.String(), "Exam Hall Management") {
 		t.Errorf("expected seating halls page to contain 'Exam Hall Management'")
 	}
+
+	// 7. Alerts page
+	req, _ = http.NewRequest(http.MethodGet, "/alerts", nil)
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 from /alerts, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Parent Alert Engine") {
+		t.Errorf("expected alerts page to contain 'Parent Alert Engine'")
+	}
 }
