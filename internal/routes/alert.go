@@ -2,6 +2,7 @@ package routes
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/user/vidya-pathsala/internal/services"
 	"gorm.io/gorm"
 )
 
@@ -9,8 +10,12 @@ import (
 //
 // Planned endpoints:
 // GET  /api/alerts           - Fetch notification logs and status
-// POST /api/alerts/send      - Trigger parent alerts for low attendance (<75%) or overdue fees
-// POST /api/alerts/broadcast - Send custom announcement notification to parents
+// GET  /api/alerts/stats     - Summary statistics for dashboard cards
+// POST /api/alerts/run       - Manual trigger of attendance and fee checks
+// POST /api/alerts/resend/:id- Re-queue and deliver an alert
+// GET  /api/alerts/settings  - Read-only active settings
+// GET  /alerts               - Admin web page
 func RegisterAlertRoutes(rg *gin.RouterGroup, db *gorm.DB) {
-	// Feature routes will be implemented by the feature owner.
+	// Start recurring background scheduler (guarded by sync.Once)
+	services.StartAlertScheduler(db)
 }
