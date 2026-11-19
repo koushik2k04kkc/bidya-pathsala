@@ -144,6 +144,9 @@ func NewGORMTranscriptRepository(db *gorm.DB) *GORMTranscriptRepository {
 }
 
 func (r *GORMTranscriptRepository) GetStudentFull(studentID uint) (*models.Student, error) {
+	if r.db == nil {
+		return nil, ErrStudentNotFound
+	}
 	var student models.Student
 	err := r.db.Preload("User").Preload("Class").Preload("Section").First(&student, studentID).Error
 	if err != nil {
@@ -156,6 +159,9 @@ func (r *GORMTranscriptRepository) GetStudentFull(studentID uint) (*models.Stude
 }
 
 func (r *GORMTranscriptRepository) GetStudentByUserID(userID uint) (*models.Student, error) {
+	if r.db == nil {
+		return nil, ErrStudentNotFound
+	}
 	var student models.Student
 	err := r.db.Preload("User").Preload("Class").Preload("Section").Where("user_id = ?", userID).First(&student).Error
 	if err != nil {
@@ -168,6 +174,9 @@ func (r *GORMTranscriptRepository) GetStudentByUserID(userID uint) (*models.Stud
 }
 
 func (r *GORMTranscriptRepository) GetStudentResultsBySession(studentID uint, session string) ([]models.Result, error) {
+	if r.db == nil {
+		return []models.Result{}, nil
+	}
 	var results []models.Result
 	q := r.db.Preload("Exam").Preload("Subject").
 		Joins("JOIN exams ON exams.id = results.exam_id").
@@ -182,6 +191,9 @@ func (r *GORMTranscriptRepository) GetStudentResultsBySession(studentID uint, se
 }
 
 func (r *GORMTranscriptRepository) CreateIssuedDocument(doc *models.IssuedDocument) error {
+	if r.db == nil {
+		return errors.New("database not initialized")
+	}
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		if doc.CertNumber == "" {
 			doc.CertNumber = fmt.Sprintf("PENDING-%d-%d", time.Now().UnixNano(), doc.StudentID)
@@ -199,6 +211,9 @@ func (r *GORMTranscriptRepository) CreateIssuedDocument(doc *models.IssuedDocume
 }
 
 func (r *GORMTranscriptRepository) FindLatestDocument(studentID uint, docType string) (*models.IssuedDocument, error) {
+	if r.db == nil {
+		return nil, nil
+	}
 	var doc models.IssuedDocument
 	err := r.db.Where("student_id = ? AND type = ?", studentID, docType).
 		Order("id DESC").First(&doc).Error
@@ -212,6 +227,9 @@ func (r *GORMTranscriptRepository) FindLatestDocument(studentID uint, docType st
 }
 
 func (r *GORMTranscriptRepository) FindValidDocumentByHash(studentID uint, docType, dataHash string) (*models.IssuedDocument, error) {
+	if r.db == nil {
+		return nil, nil
+	}
 	var doc models.IssuedDocument
 	err := r.db.Where("student_id = ? AND type = ? AND data_hash = ? AND status = ?", studentID, docType, dataHash, models.DocStatusValid).
 		Order("id DESC").First(&doc).Error
@@ -225,6 +243,9 @@ func (r *GORMTranscriptRepository) FindValidDocumentByHash(studentID uint, docTy
 }
 
 func (r *GORMTranscriptRepository) GetDocumentByCert(certNumber string) (*models.IssuedDocument, error) {
+	if r.db == nil {
+		return nil, ErrDocumentNotFound
+	}
 	var doc models.IssuedDocument
 	err := r.db.Preload("Student.User").Preload("Student.Class").Preload("Student.Section").Preload("Issuer").
 		Where("cert_number = ?", certNumber).First(&doc).Error
@@ -238,6 +259,9 @@ func (r *GORMTranscriptRepository) GetDocumentByCert(certNumber string) (*models
 }
 
 func (r *GORMTranscriptRepository) GetDocumentByID(id uint) (*models.IssuedDocument, error) {
+	if r.db == nil {
+		return nil, ErrDocumentNotFound
+	}
 	var doc models.IssuedDocument
 	err := r.db.Preload("Student.User").Preload("Student.Class").Preload("Student.Section").Preload("Issuer").
 		First(&doc, id).Error
