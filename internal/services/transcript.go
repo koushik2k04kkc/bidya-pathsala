@@ -369,6 +369,26 @@ func NewTranscriptService(repo TranscriptRepository, cfg TranscriptConfig) *Tran
 	}
 }
 
+// ListDocuments returns a paginated list of issued documents matching the filter.
+func (s *TranscriptService) ListDocuments(filter DocumentFilter) ([]models.IssuedDocument, int64, error) {
+	return s.repo.ListDocuments(filter)
+}
+
+// SearchStudents performs search for student pickers.
+func (s *TranscriptService) SearchStudents(query string, limit int) ([]StudentLookupItem, error) {
+	return s.repo.SearchStudents(query, limit)
+}
+
+// GetStudentByUserID retrieves student record linked to a User ID.
+func (s *TranscriptService) GetStudentByUserID(userID uint) (*models.Student, error) {
+	return s.repo.GetStudentByUserID(userID)
+}
+
+// GetStudentFull retrieves student record by student ID.
+func (s *TranscriptService) GetStudentFull(studentID uint) (*models.Student, error) {
+	return s.repo.GetStudentFull(studentID)
+}
+
 // ExtractStudentInfo maps a models.Student to StudentInfo.
 func ExtractStudentInfo(student *models.Student) StudentInfo {
 	info := StudentInfo{
