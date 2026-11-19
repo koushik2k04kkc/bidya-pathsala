@@ -1,6 +1,7 @@
 package services
 
 import (
+	"sync"
 	"testing"
 	"time"
 
@@ -8,6 +9,8 @@ import (
 )
 
 type mockTranscriptRepo struct {
+	sync.Mutex
+	nextID    uint
 	students  map[uint]*models.Student
 	results   map[uint][]models.Result
 	documents map[string]*models.IssuedDocument
@@ -22,6 +25,8 @@ func newMockRepo() *mockTranscriptRepo {
 }
 
 func (m *mockTranscriptRepo) GetStudentFull(studentID uint) (*models.Student, error) {
+	m.Lock()
+	defer m.Unlock()
 	s, ok := m.students[studentID]
 	if !ok {
 		return nil, ErrStudentNotFound
@@ -30,6 +35,8 @@ func (m *mockTranscriptRepo) GetStudentFull(studentID uint) (*models.Student, er
 }
 
 func (m *mockTranscriptRepo) GetStudentByUserID(userID uint) (*models.Student, error) {
+	m.Lock()
+	defer m.Unlock()
 	for _, s := range m.students {
 		if s.UserID == userID {
 			return s, nil
@@ -39,6 +46,8 @@ func (m *mockTranscriptRepo) GetStudentByUserID(userID uint) (*models.Student, e
 }
 
 func (m *mockTranscriptRepo) GetStudentResultsBySession(studentID uint, session string) ([]models.Result, error) {
+	m.Lock()
+	defer m.Unlock()
 	resList, ok := m.results[studentID]
 	if !ok {
 		return []models.Result{}, nil
@@ -56,11 +65,24 @@ func (m *mockTranscriptRepo) GetStudentResultsBySession(studentID uint, session 
 }
 
 func (m *mockTranscriptRepo) CreateIssuedDocument(doc *models.IssuedDocument) error {
+	m.Lock()
+	defer m.Unlock()
+	m.nextID++
+	doc.ID = m.nextID
+	if doc.CertNumber == "" {
+		year := doc.IssuedAt.Year()
+		if year == 0 {
+			year = time.Now().Year()
+		}
+		doc.CertNumber = models.FormatCertNumber(doc.Type, year, doc.ID)
+	}
 	m.documents[doc.CertNumber] = doc
 	return nil
 }
 
 func (m *mockTranscriptRepo) FindLatestDocument(studentID uint, docType string) (*models.IssuedDocument, error) {
+	m.Lock()
+	defer m.Unlock()
 	var latest *models.IssuedDocument
 	for _, doc := range m.documents {
 		if doc.StudentID == studentID && doc.Type == docType {
@@ -73,6 +95,8 @@ func (m *mockTranscriptRepo) FindLatestDocument(studentID uint, docType string) 
 }
 
 func (m *mockTranscriptRepo) FindValidDocumentByHash(studentID uint, docType, dataHash string) (*models.IssuedDocument, error) {
+	m.Lock()
+	defer m.Unlock()
 	for _, doc := range m.documents {
 		if doc.StudentID == studentID && doc.Type == docType && doc.DataHash == dataHash && doc.Status == models.DocStatusValid {
 			return doc, nil
@@ -82,6 +106,8 @@ func (m *mockTranscriptRepo) FindValidDocumentByHash(studentID uint, docType, da
 }
 
 func (m *mockTranscriptRepo) GetDocumentByCert(certNumber string) (*models.IssuedDocument, error) {
+	m.Lock()
+	defer m.Unlock()
 	doc, ok := m.documents[certNumber]
 	if !ok {
 		return nil, ErrDocumentNotFound
@@ -90,6 +116,8 @@ func (m *mockTranscriptRepo) GetDocumentByCert(certNumber string) (*models.Issue
 }
 
 func (m *mockTranscriptRepo) GetDocumentByID(id uint) (*models.IssuedDocument, error) {
+	m.Lock()
+	defer m.Unlock()
 	for _, doc := range m.documents {
 		if doc.ID == id {
 			return doc, nil
@@ -99,6 +127,8 @@ func (m *mockTranscriptRepo) GetDocumentByID(id uint) (*models.IssuedDocument, e
 }
 
 func (m *mockTranscriptRepo) ListDocuments(filter DocumentFilter) ([]models.IssuedDocument, int64, error) {
+	m.Lock()
+	defer m.Unlock()
 	var list []models.IssuedDocument
 	for _, doc := range m.documents {
 		if filter.StudentID > 0 && doc.StudentID != filter.StudentID {
@@ -116,6 +146,8 @@ func (m *mockTranscriptRepo) ListDocuments(filter DocumentFilter) ([]models.Issu
 }
 
 func (m *mockTranscriptRepo) RevokeDocument(id uint, reason string) error {
+	m.Lock()
+	defer m.Unlock()
 	for _, doc := range m.documents {
 		if doc.ID == id {
 			if doc.Status == models.DocStatusRevoked {
@@ -132,12 +164,18 @@ func (m *mockTranscriptRepo) RevokeDocument(id uint, reason string) error {
 }
 
 func (m *mockTranscriptRepo) SearchStudents(query string, limit int) ([]StudentLookupItem, error) {
+	m.Lock()
+	defer m.Unlock()
 	var items []StudentLookupItem
 	for _, s := range m.students {
+		name := ""
+		if s.User != nil {
+			name = s.User.Name
+		}
 		items = append(items, StudentLookupItem{
 			ID:         s.ID,
 			UserID:     s.UserID,
-			Name:       s.User.Name,
+			Name:       name,
 			RollNumber: s.RollNumber,
 		})
 	}

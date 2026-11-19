@@ -182,7 +182,20 @@ func (r *GORMTranscriptRepository) GetStudentResultsBySession(studentID uint, se
 }
 
 func (r *GORMTranscriptRepository) CreateIssuedDocument(doc *models.IssuedDocument) error {
-	return r.db.Create(doc).Error
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		if doc.CertNumber == "" {
+			doc.CertNumber = fmt.Sprintf("PENDING-%d-%d", time.Now().UnixNano(), doc.StudentID)
+		}
+		if err := tx.Create(doc).Error; err != nil {
+			return err
+		}
+		year := doc.IssuedAt.Year()
+		if year == 0 {
+			year = time.Now().Year()
+		}
+		doc.CertNumber = models.FormatCertNumber(doc.Type, year, doc.ID)
+		return tx.Model(doc).Update("cert_number", doc.CertNumber).Error
+	})
 }
 
 func (r *GORMTranscriptRepository) FindLatestDocument(studentID uint, docType string) (*models.IssuedDocument, error) {
