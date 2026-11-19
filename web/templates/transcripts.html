@@ -1,0 +1,214 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/transcripts.css">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="transcripts-container">
+    <!-- Page Header -->
+    <div class="transcripts-header-bar">
+      <div>
+        <h1>📜 Official Transcripts & Certificates</h1>
+        <p>Instant official PDF transcript and certificate generation with embedded digital QR verification.</p>
+      </div>
+      <div>
+        <span id="role-pill" class="badge badge-transcript">Checking Access...</span>
+      </div>
+    </div>
+
+    <!-- Alert / Notice Box -->
+    <div id="status-alert" class="stat-card" style="display: none; margin-bottom: 1rem; border-left: 4px solid #3b82f6;">
+      <span id="status-alert-text"></span>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="admin-view" style="display: none;">
+      <div class="tr-workspace-grid">
+        <!-- Left: Student Selector & Actions -->
+        <div>
+          <!-- Search Card -->
+          <div class="tr-card">
+            <div class="tr-card-header">
+              <h2 class="tr-card-title">🔍 1. Select Student</h2>
+            </div>
+            <div class="search-wrapper">
+              <input type="text" id="student-search-input" class="search-input" placeholder="Search by name or roll number..." autocomplete="off">
+              <div id="student-search-results" class="search-dropdown"></div>
+            </div>
+
+            <!-- Selected Student Information -->
+            <div id="selected-student-box" class="selected-student-box">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong id="sel-student-name" style="color: #1e3a8a; font-size: 1.05rem;">-</strong>
+                <span id="sel-student-roll" class="badge badge-transcript">-</span>
+              </div>
+              <div class="student-meta-grid">
+                <div class="student-meta-item">
+                  <span class="label">Class & Sec:</span>
+                  <span id="sel-student-class" class="val">-</span>
+                </div>
+                <div class="student-meta-item">
+                  <span class="label">Student ID:</span>
+                  <span id="sel-student-id" class="val">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Generation Actions Card -->
+          <div class="tr-card">
+            <div class="tr-card-header">
+              <h2 class="tr-card-title">⚙️ 2. Issue Official Document</h2>
+            </div>
+
+            <div class="session-row">
+              <label for="transcript-session-input" style="font-size: 0.875rem; font-weight: 600; color: #475569;">Exam Session:</label>
+              <input type="text" id="transcript-session-input" class="session-input" value="2026" placeholder="e.g. 2026">
+            </div>
+
+            <div class="actions-grid">
+              <button id="btn-gen-transcript" class="btn-action btn-action-primary" disabled>
+                <span>📄 Generate Academic Transcript</span>
+              </button>
+              <button id="btn-gen-testimonial" class="btn-action btn-action-secondary" disabled>
+                <span>🏅 Issue Testimonial Certificate</span>
+              </button>
+              <button id="btn-gen-bonafide" class="btn-action btn-action-secondary" disabled>
+                <span>🎓 Issue Bonafide Certificate</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: PDF Preview & Download Box -->
+        <div>
+          <div class="tr-card" style="height: 100%; display: flex; flex-direction: column;">
+            <div class="tr-card-header">
+              <h2 class="tr-card-title">👁️ Document Preview</h2>
+              <div id="preview-actions" style="display: none; gap: 0.5rem;">
+                <a id="btn-preview-newtab" href="#" target="_blank" class="btn-action btn-action-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">↗ Open in Tab</a>
+                <a id="btn-preview-download" href="#" download="document.pdf" class="btn-action btn-action-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">⬇ Download</a>
+              </div>
+            </div>
+
+            <div class="pdf-preview-box">
+              <div id="pdf-placeholder" class="pdf-empty-placeholder">
+                <span style="font-size: 2.5rem;">📄</span>
+                <strong>No Document Rendered Yet</strong>
+                <p style="margin: 0; font-size: 0.85rem;">Select a student and choose a document above to generate and preview the official PDF.</p>
+              </div>
+              <iframe id="pdf-frame" class="pdf-preview-iframe" style="display: none;"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Logs Table -->
+      <div class="tr-card" style="margin-top: 1.5rem;">
+        <div class="tr-card-header">
+          <h2 class="tr-card-title">📋 Issued Documents Audit Log</h2>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <select id="filter-doc-type" class="search-input" style="width: 140px; padding: 0.35rem 0.6rem; font-size: 0.85rem;">
+              <option value="">All Types</option>
+              <option value="transcript">Transcript</option>
+              <option value="testimonial">Testimonial</option>
+              <option value="bonafide">Bonafide</option>
+            </select>
+            <select id="filter-doc-status" class="search-input" style="width: 130px; padding: 0.35rem 0.6rem; font-size: 0.85rem;">
+              <option value="">All Status</option>
+              <option value="valid">Valid</option>
+              <option value="revoked">Revoked</option>
+            </select>
+            <button id="btn-refresh-logs" class="btn-action btn-action-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <div class="tr-table-responsive">
+          <table class="tr-table">
+            <thead>
+              <tr>
+                <th>Certificate Number</th>
+                <th>Type</th>
+                <th>Student</th>
+                <th>Issued At</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="documents-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center; color: #94a3b8; padding: 2rem;">Loading issued documents...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENT VIEW -->
+    <div id="student-view" style="display: none;">
+      <div class="tr-card">
+        <div class="tr-card-header">
+          <h2 class="tr-card-title">📄 My Official Academic Transcript</h2>
+        </div>
+        <p style="color: #475569; font-size: 0.95rem;">
+          Access and download your verified academic transcript with real-time GPA and marks verification.
+        </p>
+
+        <div style="display: flex; gap: 1rem; align-items: center; margin: 1rem 0;">
+          <label for="student-session-input" style="font-weight: 600; color: #334155;">Academic Session:</label>
+          <input type="text" id="student-session-input" class="session-input" value="2026">
+          <button id="btn-student-view-transcript" class="btn-action btn-action-primary" style="padding: 0.5rem 1.25rem;">
+            <span>👁️ View & Download Transcript</span>
+          </button>
+        </div>
+
+        <div class="pdf-preview-box" style="margin-top: 1.5rem;">
+          <div id="student-pdf-placeholder" class="pdf-empty-placeholder">
+            <span style="font-size: 2.5rem;">🎓</span>
+            <strong>Official Student Record</strong>
+            <p style="margin: 0; font-size: 0.85rem;">Click the button above to load your official signed transcript.</p>
+          </div>
+          <iframe id="student-pdf-frame" class="pdf-preview-iframe" style="display: none;"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEACHER / RESTRICTED VIEW -->
+    <div id="restricted-view" style="display: none;">
+      <div class="tr-card" style="text-align: center; padding: 3rem 1.5rem;">
+        <span style="font-size: 3rem;">🔒</span>
+        <h2 style="color: #991b1b; margin-top: 0.5rem;">Access Restricted</h2>
+        <p style="color: #64748b; max-width: 480px; margin: 0.5rem auto 1.5rem auto;">
+          Official transcripts and institutional certificates may only be issued by authorized School Administrators.
+          Students may view their own transcripts.
+        </p>
+        <a href="/dashboard" class="btn-action btn-action-secondary" style="display: inline-flex; width: auto;">Return to Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revocation Modal -->
+  <div id="revoke-modal" class="tr-modal">
+    <div class="tr-modal-content">
+      <div class="tr-modal-header">⚠️ Revoke Document</div>
+      <p style="color: #475569; font-size: 0.9rem; margin-top: 0;">
+        You are about to revoke <strong id="revoke-modal-cert">-</strong>. This action marks the certificate as invalid and digitally tags it during verification.
+      </p>
+
+      <div style="margin: 1rem 0;">
+        <label for="revoke-reason-input" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem;">
+          Official Revocation Reason:
+        </label>
+        <textarea id="revoke-reason-input" class="search-input" rows="3" placeholder="e.g. Erroneous examination marks recorded / Student requested correction"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button id="btn-cancel-revoke" class="btn-action btn-action-secondary" style="padding: 0.5rem 1rem;">Cancel</button>
+        <button id="btn-confirm-revoke" class="btn-action" style="background: #dc2626; color: white; padding: 0.5rem 1rem;">Confirm Revocation</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/transcripts.js"></script>
+{{template "footer" .}}

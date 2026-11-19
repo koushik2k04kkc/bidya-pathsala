@@ -100,4 +100,28 @@ func TestRoutesRegistration(t *testing.T) {
 	if !strings.Contains(w.Body.String(), "Parent Alert Engine") {
 		t.Errorf("expected alerts page to contain 'Parent Alert Engine'")
 	}
+
+	// 8. Transcripts page
+	req, _ = http.NewRequest(http.MethodGet, "/transcripts", nil)
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 from /transcripts, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Transcripts") {
+		t.Errorf("expected transcripts page to contain 'Transcripts'")
+	}
+
+	// 9. Document Verification page
+	req, _ = http.NewRequest(http.MethodGet, "/verify/VP-TR-2026-000001", nil)
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 from /verify/VP-TR-2026-000001, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Verification") {
+		t.Errorf("expected verify page to contain 'Verification'")
+	}
 }

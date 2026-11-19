@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{if .title}}{{.title}}{{else}}Document Verification - Bidya Pathsala{{end}}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/transcripts.css">
+</head>
+<body class="verify-page-body">
+  <div class="verify-card">
+    <div class="verify-card-header">
+      <h2>🎓 Bidya Pathsala</h2>
+      <p>Digital Academic Document Verification Portal</p>
+    </div>
+
+    <div class="verify-card-body">
+      {{if .found}}
+        {{if eq .result.Status "valid"}}
+          {{if .result.DataMatches}}
+            <div class="verify-status-banner valid">
+              <span style="font-size: 1.5rem;">✅</span>
+              <div>
+                <strong style="display: block; font-size: 1.05rem;">OFFICIALLY VERIFIED & AUTHENTIC</strong>
+                <span style="font-size: 0.85rem;">This academic record was formally issued by Bidya Pathsala and its digital snapshot matches current institutional databases.</span>
+              </div>
+            </div>
+          {{else}}
+            <div class="verify-status-banner mismatch">
+              <span style="font-size: 1.5rem;">⚠️</span>
+              <div>
+                <strong style="display: block; font-size: 1.05rem;">OFFICIALLY ISSUED (RECORDS REVISED)</strong>
+                <span style="font-size: 0.85rem;">This document was formally issued by the institution, but subsequent academic marks or student details have been updated since original issuance.</span>
+              </div>
+            </div>
+          {{end}}
+        {{else}}
+          <div class="verify-status-banner revoked">
+            <span style="font-size: 1.5rem;">❌</span>
+            <div>
+              <strong style="display: block; font-size: 1.05rem;">DOCUMENT REVOKED / CANCELLED</strong>
+              <span style="font-size: 0.85rem;">
+                This certificate has been revoked and is no longer recognized as valid.
+                {{if .result.RevokeReason}}<br><strong>Reason:</strong> {{.result.RevokeReason}}{{end}}
+              </span>
+            </div>
+          </div>
+        {{end}}
+
+        <div class="verify-grid">
+          <div class="verify-field">
+            <span class="label">Certificate Identifier</span>
+            <span class="value" style="color: #1e3a8a;">{{.result.CertNumber}}</span>
+          </div>
+          <div class="verify-field">
+            <span class="label">Document Classification</span>
+            <span class="value">{{.result.Type}}</span>
+          </div>
+          <div class="verify-field">
+            <span class="label">Registered Student</span>
+            <span class="value">{{.result.StudentName}}</span>
+          </div>
+          <div class="verify-field">
+            <span class="label">Class & Academic Cohort</span>
+            <span class="value">{{.result.Class}}</span>
+          </div>
+          <div class="verify-field" style="grid-column: span 2;">
+            <span class="label">Original Date of Issuance</span>
+            <span class="value">{{.result.IssueDate.Format "02 January 2006"}}</span>
+          </div>
+        </div>
+      {{else}}
+        <div class="verify-status-banner notfound">
+          <span style="font-size: 1.5rem;">❓</span>
+          <div>
+            <strong style="display: block; font-size: 1.05rem;">RECORD NOT FOUND</strong>
+            <span style="font-size: 0.85rem;">No certificate record matching identifier "<strong>{{.cert_number}}</strong>" was found in the Bidya Pathsala institutional registry. Please confirm the identifier from the physical document.</span>
+          </div>
+        </div>
+      {{end}}
+
+      <div style="text-align: center; margin-top: 1rem;">
+        <a href="/login" class="btn-action btn-action-secondary" style="display: inline-flex; width: auto; font-size: 0.875rem;">
+          Portal Home & Sign In
+        </a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

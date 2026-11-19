@@ -20,7 +20,7 @@
 
 - [x] **Grade Forecaster (What-If GPA Simulator)** — Predict final GPA from current & expected marks; run what-if scenarios
 - [x] **Exam Seating Plan Generator** — Auto hall allocation with shuffled roll numbers, printable seating charts
-- [ ] **Auto Transcript & Certificate Generator** — One-click official transcript/testimonial PDFs
+- [x] **Auto Transcript & Certificate Generator** — One-click official PDF transcripts, testimonials, and bonafide certificates with SHA256 snapshot hashing and digital QR verification
 - [x] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
 - [ ] **Smart Gate Check-In (QR Attendance)** — Students scan their ID-card QR at the gate; attendance auto-marked, parents get instant arrival alerts
 
@@ -233,6 +233,16 @@ To support parallel development across 10+ modules by multiple developers withou
 | POST | /api/alerts/run | Manually trigger attendance & fee checks and deliveries (admin only) |
 | GET | /api/alerts/settings | Read-only active thresholds, schedule, and providers (admin only) |
 | POST | /api/alerts/resend/:id | Re-queue and deliver an alert (admin only) |
+| GET | /api/transcripts/:student_id | Stream official academic transcript PDF (Admin or Student own) |
+| GET | /api/transcripts/pdf | Stream authenticated student's own transcript PDF |
+| GET | /api/transcripts/students | Search students for transcript picker (admin only, max 20) |
+| GET | /api/transcripts/documents | Audit log of all issued documents with filters and pagination (admin only) |
+| POST | /api/transcripts/revoke/:id | Revoke an issued document with official cancellation reason (admin only) |
+| GET | /api/certificates/testimonial/:student_id | Issue and stream official testimonial certificate PDF (admin only) |
+| GET | /api/certificates/bonafide/:student_id | Issue and stream official bonafide student certificate PDF (admin only) |
+| GET | /api/verify/:cert_number | Public JSON endpoint to verify document authenticity & snapshot integrity (no auth) |
+| GET | /verify/:cert_number | Public HTML verification status badge and certificate lookup (no auth) |
+| GET | /transcripts | Web management UI for transcripts, certificates, and audit logs |
 | GET | /api/attendance/margin | Safe bunk margin |
 | POST | /api/attendance/scan | Scan QR, mark gate attendance |
 | POST | /api/proxy/assign | Assign substitute teacher |
@@ -263,6 +273,25 @@ The Parent Alert Engine evaluates low attendance and overdue fees according to c
 | `SMS_PROVIDER` | `log` | SMS gateway provider (`log` or `http`) |
 | `SMS_API_URL` | `""` | Generic HTTP POST SMS gateway endpoint |
 | `SMS_API_KEY`, `SMS_SENDER_ID`| `""`, `""` | SMS gateway credentials |
+
+---
+
+### Transcript & Certificates Configuration
+
+The Auto Transcript & Certificate Generator produces official PDF documents with SHA256 snapshot hashing and embedded QR verification codes:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TRANSCRIPT_SCHOOL_NAME` | `Bidya Pathsala` | Institution name printed on official transcript and certificate headers |
+| `TRANSCRIPT_SCHOOL_ADDRESS` | `123 Education Ave, Dhaka, Bangladesh` | Official institutional address on document header |
+| `TRANSCRIPT_SCHOOL_PHONE` | `+880 1700-000000` | Contact phone displayed on document headers |
+| `TRANSCRIPT_SCHOOL_LOGO_PATH` | `web/static/img/logo-placeholder.png` | Relative or absolute path to PNG school crest/logo |
+| `TRANSCRIPT_PRINCIPAL_NAME` | `Headmaster / Principal` | Signatory name printed beneath the principal signature block |
+| `PUBLIC_BASE_URL` | `http://localhost:8080` | Base URL used to construct the digital QR verification link |
+| `FAIL_MAKES_GPA_ZERO` | `true` | When true, receiving an 'F' (0.0 GP) in any subject resets the exam and cumulative session GPA to 0.00 |
+
+#### Student Profile Integration
+The decoupled client-side widget in `web/static/js/transcript.js` automatically detects any element matching `#profile-actions[data-student-id]` and mounts an official "📜 Transcript" button that opens and downloads the student's official transcript.
 
 ---
 
