@@ -704,6 +704,26 @@ func (s *GateService) GetStudent(studentID uint) (*models.Student, error) {
 	return s.repo.GetStudent(studentID)
 }
 
+// GetRepo returns the underlying GateRepository.
+func (s *GateService) GetRepo() GateRepository {
+	return s.repo
+}
+
+// GetConfig returns the GateConfig.
+func (s *GateService) GetConfig() GateConfig {
+	return s.cfg
+}
+
+// GetOrCreateStudentQR retrieves or initializes the StudentQR for a student.
+func (s *GateService) GetOrCreateStudentQR(studentID uint) (*models.StudentQR, error) {
+	return s.repo.GetOrCreateStudentQR(studentID)
+}
+
+// ListStudentsForCards lists active students matching class and section filters.
+func (s *GateService) ListStudentsForCards(classID, sectionID uint) ([]models.Student, error) {
+	return s.repo.ListStudentsForCards(classID, sectionID)
+}
+
 func (s *GateService) triggerArrivalAlert(studentID uint, arrivedAt time.Time) {
 	if s.alertFn == nil {
 		return
