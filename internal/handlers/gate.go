@@ -221,22 +221,29 @@ func (h *GateHandler) GetTodaySummary(c *gin.Context) {
 // GetStudentQR handles GET /api/gate/qr/:student_id.
 // Admin can access any student's QR; student can only access their own; gate_staff & teacher receive 403.
 func (h *GateHandler) GetStudentQR(c *gin.Context) {
-	studentID := parseGateStudentID(c)
-	if studentID == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "student_id is required"})
-		return
-	}
-
-	student, err := h.svc.GetStudent(studentID)
-	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "student not found"})
-		return
-	}
-
 	roleVal, _ := c.Get("role")
 	role, _ := roleVal.(string)
 	userIDVal, _ := c.Get("user_id")
 	userID, _ := userIDVal.(uint)
+
+	studentID := parseGateStudentID(c)
+	var student *models.Student
+	var err error
+
+	if studentID == 0 && (c.Param("student_id") == "me" || role == models.RoleStudent) {
+		student, err = h.svc.GetStudentByUserID(userID)
+	} else if studentID > 0 {
+		student, err = h.svc.GetStudent(studentID)
+	}
+
+	if err != nil || student == nil {
+		if studentID == 0 && c.Param("student_id") != "me" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "student_id is required"})
+			return
+		}
+		c.JSON(http.StatusNotFound, gin.H{"error": "student not found"})
+		return
+	}
 
 	if role == models.RoleAdmin {
 		// allowed
@@ -283,22 +290,29 @@ func (h *GateHandler) GetStudentQR(c *gin.Context) {
 // GetSingleCardPDF handles GET /api/gate/card/:student_id.
 // Admin can access any card; student can only access their own; others receive 403.
 func (h *GateHandler) GetSingleCardPDF(c *gin.Context) {
-	studentID := parseGateStudentID(c)
-	if studentID == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "student_id is required"})
-		return
-	}
-
-	student, err := h.svc.GetStudent(studentID)
-	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "student not found"})
-		return
-	}
-
 	roleVal, _ := c.Get("role")
 	role, _ := roleVal.(string)
 	userIDVal, _ := c.Get("user_id")
 	userID, _ := userIDVal.(uint)
+
+	studentID := parseGateStudentID(c)
+	var student *models.Student
+	var err error
+
+	if studentID == 0 && (c.Param("student_id") == "me" || role == models.RoleStudent) {
+		student, err = h.svc.GetStudentByUserID(userID)
+	} else if studentID > 0 {
+		student, err = h.svc.GetStudent(studentID)
+	}
+
+	if err != nil || student == nil {
+		if studentID == 0 && c.Param("student_id") != "me" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "student_id is required"})
+			return
+		}
+		c.JSON(http.StatusNotFound, gin.H{"error": "student not found"})
+		return
+	}
 
 	if role == models.RoleAdmin {
 		// allowed
@@ -427,22 +441,29 @@ func (h *GateHandler) GetLookups(c *gin.Context) {
 // Serves the student's photo while enforcing path traversal security.
 // Accessible to gate_staff, admin, and the student themselves.
 func (h *GateHandler) GetPhoto(c *gin.Context) {
-	studentID := parseGateStudentID(c)
-	if studentID == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "student_id is required"})
-		return
-	}
-
-	student, err := h.svc.GetStudent(studentID)
-	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "student not found"})
-		return
-	}
-
 	roleVal, _ := c.Get("role")
 	role, _ := roleVal.(string)
 	userIDVal, _ := c.Get("user_id")
 	userID, _ := userIDVal.(uint)
+
+	studentID := parseGateStudentID(c)
+	var student *models.Student
+	var err error
+
+	if studentID == 0 && (c.Param("student_id") == "me" || role == models.RoleStudent) {
+		student, err = h.svc.GetStudentByUserID(userID)
+	} else if studentID > 0 {
+		student, err = h.svc.GetStudent(studentID)
+	}
+
+	if err != nil || student == nil {
+		if studentID == 0 && c.Param("student_id") != "me" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "student_id is required"})
+			return
+		}
+		c.JSON(http.StatusNotFound, gin.H{"error": "student not found"})
+		return
+	}
 
 	switch role {
 	case models.RoleAdmin, models.RoleGateStaff:
