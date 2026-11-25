@@ -247,6 +247,29 @@ func main() {
 	fmt.Println("   Email:    student1015@vidyapathsala.edu.bd (Inactive Account)")
 	fmt.Printf("   Password: %s (for all students)\n\n", studentDefaultPass)
 
+	fmt.Println("4. Ready-to-Use QR Tokens (Copy & Paste directly into /gate Manual Input):")
+	for _, roll := range []string{"1001", "1002", "1008", "1015"} {
+		var st models.Student
+		if err := db.Where("roll_number = ?", roll).First(&st).Error; err == nil {
+			var sqr models.StudentQR
+			db.Where("student_id = ?", st.ID).First(&sqr)
+			ver := sqr.Version
+			if ver == 0 {
+				ver = 1
+			}
+			tok, _ := services.GenerateToken(st.ID, ver, gateCfg.QRSecret, gateCfg.QRPrefix)
+			desc := "Normal check-in"
+			if roll == "1002" {
+				desc = "Seeded Absent this morning -> flips to Present"
+			} else if roll == "1008" {
+				desc = "Very long name layout test"
+			} else if roll == "1015" {
+				desc = "Inactive account -> 422 error test"
+			}
+			fmt.Printf("   👉 Roll %s [%s]:\n      %s\n\n", roll, desc, tok)
+		}
+	}
+
 	fmt.Println("================================================================")
 	fmt.Println("🚀 HOW TO TEST SMART GATE CHECK-IN")
 	fmt.Println("================================================================")
