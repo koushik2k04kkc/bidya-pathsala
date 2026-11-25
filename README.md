@@ -22,7 +22,7 @@
 - [x] **Exam Seating Plan Generator** — Auto hall allocation with shuffled roll numbers, printable seating charts
 - [x] **Auto Transcript & Certificate Generator** — One-click official PDF transcripts, testimonials, and bonafide certificates with SHA256 snapshot hashing and digital QR verification
 - [x] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
-- [ ] **Smart Gate Check-In (QR Attendance)** — Students scan their ID-card QR at the gate; attendance auto-marked, parents get instant arrival alerts
+- [x] **Smart Gate Check-In (QR Attendance)** — Students scan their ID-card QR at the gate; attendance auto-marked, parents get instant arrival alerts
 
 ### Badhon's Modules
 
@@ -243,8 +243,17 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/verify/:cert_number | Public JSON endpoint to verify document authenticity & snapshot integrity (no auth) |
 | GET | /verify/:cert_number | Public HTML verification status badge and certificate lookup (no auth) |
 | GET | /transcripts | Web management UI for transcripts, certificates, and audit logs |
+| POST | /api/attendance/scan | Scan student QR pass, auto-mark attendance, dispatch arrival alert (gate_staff & admin) |
+| GET | /api/gate/today | Aggregate gate check-in metrics and student roster for today (gate_staff & admin) |
+| GET | /api/gate/cards | Batch student ID cards PDF with 8 cards/A4 page (admin only) |
+| GET | /api/gate/lookups | Class and section filter metadata for ID cards (admin only) |
+| POST | /api/gate/qr/:student_id/regenerate | Invalidate previous card & bump QR version (admin only) |
+| GET | /api/gate/qr/:student_id | Fetch student signed QR token or PNG (?format=png) (admin or student own) |
+| GET | /api/gate/card/:student_id | Single student CR80 ID card PDF (admin or student own) |
+| GET | /api/gate/photo/:student_id | Student photo file with traversal protection (gate_staff, admin, student own) |
+| GET | /gate | Gate scanner web UI with camera and manual token input (gate_staff & admin) |
+| GET | /gate/cards | Student ID card management, batch generation and QR download UI |
 | GET | /api/attendance/margin | Safe bunk margin |
-| POST | /api/attendance/scan | Scan QR, mark gate attendance |
 | POST | /api/proxy/assign | Assign substitute teacher |
 | GET | /api/events | Club & event feed |
 | GET | /api/question-bank | Past question papers |
@@ -292,6 +301,38 @@ The Auto Transcript & Certificate Generator produces official PDF documents with
 
 #### Student Profile Integration
 The decoupled client-side widget in `web/static/js/transcript.js` automatically detects any element matching `#profile-actions[data-student-id]` and mounts an official "📜 Transcript" button that opens and downloads the student's official transcript.
+
+---
+
+### Smart Gate Check-In Configuration
+
+The Smart Gate Check-In (QR Attendance) engine manages cryptographically signed student QR ID cards, rear-camera scanner check-in, arrival notifications, and batch card generation:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `QR_SECRET` | Fallback to `JWT_SECRET` | HMAC-SHA256 secret key used to sign and verify QR tokens |
+| `GATE_TZ` | `Asia/Dhaka` | Timezone for gate opening hours, attendance dates, and check-in timestamps |
+| `GATE_LATE_AFTER` | `09:00` | Cutoff time (`HH:MM`) after which check-in is recorded as `late` instead of `present` |
+| `SCAN_COOLDOWN_SECONDS` | `5` | In-memory scan cooldown window to prevent redundant DB writes |
+| `GATE_HOURS_ENFORCED` | `false` | When true, rejects scan attempts outside operating gate hours with 409 Conflict |
+| `GATE_OPEN_FROM` | `07:00` | Gate morning opening time (`HH:MM`) |
+| `GATE_OPEN_UNTIL` | `18:00` | Gate evening closing time (`HH:MM`) |
+| `QR_PREFIX` | `VP` | Prefix for QR tokens (format: `<prefix>-<studentID>.<version>.<hmac20>`) |
+| `GATE_SCHOOL_NAME` | `Bidya Pathsala` | Institution name printed on student ID cards and headers |
+
+#### Demo Seeder
+Seed demo accounts (1 admin, 2 gate staff, Class 10 with 2 sections, and 15 students with various edge cases):
+
+```bash
+go run cmd/seed-gate/main.go
+```
+
+- **Admin Login:** `admin@vidyapathsala.edu.bd` / `Admin@123`
+- **Gate Staff Logins:** `gate1@vidyapathsala.edu.bd` / `Gate@123`, `gate2@vidyapathsala.edu.bd` / `Gate@123`
+- **Student Logins:** `student1001@vidyapathsala.edu.bd` .. `student1015@vidyapathsala.edu.bd` / `Student@123`
+
+#### Student Profile Integration
+The standalone widget in `web/static/js/qr-card.js` automatically detects `#profile-actions[data-student-id]` if present on the student profile page. It safely mounts a "🪪 Download ID Card" button (and a "🔄 Regenerate QR" button for admins) without editing any shared profile templates.
 
 ---
 

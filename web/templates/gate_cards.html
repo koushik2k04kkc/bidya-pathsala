@@ -1,0 +1,133 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/gate.css">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="gate-container">
+    <!-- Header Bar -->
+    <div class="gate-header-bar">
+      <div>
+        <h1>🪪 Student ID Cards & QR Passes</h1>
+        <p>Official student ID cards with cryptographically signed QR codes for gate access.</p>
+      </div>
+      <div>
+        <span id="role-pill" class="gate-badge-pill">Verifying Access...</span>
+      </div>
+    </div>
+
+    <!-- Notice / Error Box -->
+    <div id="status-alert" class="gate-notice gate-notice-warning" style="display: none;">
+      <span id="status-alert-text"></span>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="admin-view" style="display: none;">
+      <!-- Filter and Batch Download Toolbar -->
+      <div class="cards-filter-bar">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+          <div class="filter-group">
+            <label for="filter-class">Select Class & Section</label>
+            <select id="filter-class" class="filter-select">
+              <option value="">-- Choose Class & Section --</option>
+            </select>
+          </div>
+          <div>
+            <button id="btn-download-batch" type="button" class="btn-gate btn-gate-primary" disabled>
+              <span>📄 Download Batch ID Cards (A4 PDF)</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="font-size: 0.8125rem; color: var(--text-muted); align-self: center;">
+          <span id="class-student-count">0 students</span> in selected group
+        </div>
+      </div>
+
+      <!-- Students Table -->
+      <div class="gate-card">
+        <div class="gate-card-header">
+          <h2 class="gate-card-title">👥 Student ID Cards & QR Codes</h2>
+          <span id="table-subtitle" style="font-size: 0.8125rem; color: var(--text-muted);">Select a class above</span>
+        </div>
+
+        <div class="gate-table-wrapper">
+          <table class="gate-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;">Photo</th>
+                <th style="width: 80px;">Roll</th>
+                <th>Full Name</th>
+                <th>Class & Section</th>
+                <th style="width: 90px; text-align: center;">QR Code</th>
+                <th style="width: 90px; text-align: center;">Version</th>
+                <th style="width: 220px; text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
+                  Please select a class from the dropdown above to view students and ID cards.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENT VIEW -->
+    <div id="student-view" style="display: none;">
+      <div class="student-own-card-wrapper">
+        <div class="student-photo-frame" style="margin: 0 auto 1rem auto; width: 100px; height: 120px;">
+          <img id="my-photo-img" src="" alt="Photo" class="student-photo-img" style="display: none;">
+          <span id="my-photo-placeholder" class="student-photo-placeholder">👤</span>
+        </div>
+
+        <h2 id="my-name" style="margin: 0 0 0.25rem 0; font-size: 1.4rem; color: #0f172a;">Student Name</h2>
+        <div id="my-class-sec" style="font-size: 0.95rem; color: #64748b; margin-bottom: 0.5rem;">Class & Section</div>
+        <div id="my-roll-badge" class="gate-badge-pill" style="margin-bottom: 1.25rem;">Roll: --</div>
+
+        <div class="student-card-qr-box">
+          <img id="my-qr-img" src="" alt="Student Gate QR" style="width: 160px; height: 160px; object-fit: contain;">
+        </div>
+
+        <p style="font-size: 0.875rem; color: #475569; margin: 0.75rem 0 1.25rem 0;">
+          📲 <strong>Smart Gate Pass:</strong> Present this QR code on your mobile screen or print your ID card below to scan at the gate entrance every morning.
+        </p>
+
+        <div>
+          <a id="btn-download-my-card" href="#" target="_blank" class="btn-gate btn-gate-primary" style="display: inline-flex; text-decoration: none;">
+            <span>📥 Download My ID Card (PDF)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Regenerate Confirmation Modal -->
+<div id="modal-regen-confirm" class="modal-backdrop" style="display: none;">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">⚠️ Invalidate & Regenerate QR Code</h3>
+      <button type="button" class="modal-close" onclick="closeRegenModal()">&times;</button>
+    </div>
+    <p style="font-size: 0.9375rem; color: var(--text-main); margin-bottom: 0.75rem;">
+      Are you sure you want to regenerate the QR code for <strong id="modal-student-name"></strong> (Roll: <span id="modal-student-roll"></span>)?
+    </p>
+    <div style="font-size: 0.8125rem; color: #b45309; background: #fffbeb; padding: 0.75rem; border-radius: 6px; border: 1px solid #fde68a; margin-bottom: 1rem;">
+      <strong>Warning:</strong> Any previously printed physical cards or saved QR passes for this student will be instantly invalidated and rejected at the gate.
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+      <button type="button" class="btn-gate btn-gate-outline" onclick="closeRegenModal()">Cancel</button>
+      <button type="button" id="btn-confirm-regen" class="btn-gate btn-gate-danger">Regenerate Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="/static/js/gate_cards.js"></script>
+{{template "footer" .}}

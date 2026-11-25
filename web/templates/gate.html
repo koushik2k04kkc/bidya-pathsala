@@ -1,0 +1,245 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/gate.css">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="gate-container">
+    <!-- Header Bar -->
+    <div class="gate-header-bar">
+      <div>
+        <h1>🚪 Smart Gate Check-In</h1>
+        <p>Instant student QR gate attendance with automated parent arrival notifications.</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span id="gate-clock" class="gate-badge-pill" style="font-family: monospace;">--:--:--</span>
+        <span id="role-pill" class="gate-badge-pill">Verifying Access...</span>
+      </div>
+    </div>
+
+    <!-- Insecure Context Warning (shown if not HTTPS / localhost) -->
+    <div id="insecure-context-warning" class="gate-notice gate-notice-warning" style="display: none;">
+      <span>⚠️ <strong>Camera Warning:</strong> Your browser has blocked camera access because this page is not served over HTTPS or localhost. You can still use the <strong>Manual Token Input</strong> or a handheld USB 2D barcode scanner below.</span>
+    </div>
+
+    <!-- Gate Closed Notice -->
+    <div id="gate-closed-warning" class="gate-notice gate-notice-danger" style="display: none;">
+      <span id="gate-closed-message">🚫 <strong>Gate Closed:</strong> Gate check-in is currently outside scheduled gate hours.</span>
+    </div>
+
+    <!-- Real-time Counters Row -->
+    <div class="gate-stats-grid">
+      <div class="gate-stat-card">
+        <div class="gate-stat-info">
+          <span class="gate-stat-label">Total Enrolled</span>
+          <span id="stat-total" class="gate-stat-value">0</span>
+        </div>
+        <div class="gate-stat-icon icon-blue">👥</div>
+      </div>
+      <div class="gate-stat-card">
+        <div class="gate-stat-info">
+          <span class="gate-stat-label">Checked In</span>
+          <span id="stat-checked-in" class="gate-stat-value">0</span>
+        </div>
+        <div class="gate-stat-icon icon-green">🚪</div>
+      </div>
+      <div class="gate-stat-card">
+        <div class="gate-stat-info">
+          <span class="gate-stat-label">On Time</span>
+          <span id="stat-on-time" class="gate-stat-value">0</span>
+        </div>
+        <div class="gate-stat-icon icon-green">⏱️</div>
+      </div>
+      <div class="gate-stat-card">
+        <div class="gate-stat-info">
+          <span class="gate-stat-label">Late Arrivals</span>
+          <span id="stat-late" class="gate-stat-value">0</span>
+        </div>
+        <div class="gate-stat-icon icon-amber">⏳</div>
+      </div>
+      <div class="gate-stat-card">
+        <div class="gate-stat-info">
+          <span class="gate-stat-label">Not Arrived</span>
+          <span id="stat-not-arrived" class="gate-stat-value">0</span>
+        </div>
+        <div class="gate-stat-icon icon-red">🚶</div>
+      </div>
+    </div>
+
+    <!-- Main Scanner & Result Card Grid -->
+    <div class="gate-scanner-grid">
+      <!-- Left: Camera Viewport & Controls -->
+      <div class="gate-card">
+        <div class="gate-card-header">
+          <h2 class="gate-card-title">📹 QR Code Scanner</h2>
+          <span id="camera-status-text" style="font-size: 0.8125rem; color: var(--text-muted);">Camera Idle</span>
+        </div>
+
+        <div class="qr-viewport-wrapper">
+          <div id="reader"></div>
+          <div id="scan-laser" class="scan-laser-line"></div>
+          <div id="camera-idle-placeholder" style="color: #94a3b8; text-align: center; padding: 2rem;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📷</div>
+            <div>Camera stopped. Click "Start Scanner" to begin.</div>
+          </div>
+        </div>
+
+        <!-- Camera Controls -->
+        <div class="scanner-controls">
+          <button id="btn-start-scanner" type="button" class="btn-gate btn-gate-primary">
+            <span>▶ Start Scanner</span>
+          </button>
+          <button id="btn-stop-scanner" type="button" class="btn-gate btn-gate-danger" style="display: none;">
+            <span>⏹ Stop Scanner</span>
+          </button>
+          <button id="btn-switch-camera" type="button" class="btn-gate btn-gate-outline" style="display: none;">
+            <span>🔄 Switch Camera</span>
+          </button>
+        </div>
+
+        <!-- Camera Error Notice -->
+        <div id="camera-error-box" class="gate-notice gate-notice-danger" style="display: none; margin-top: 1rem;">
+          <span id="camera-error-text"></span>
+        </div>
+
+        <!-- Manual Input Fallback -->
+        <div class="manual-input-box">
+          <label for="manual-token-input">Handheld USB Barcode Scanner / Manual Token Input:</label>
+          <div class="manual-input-row">
+            <input type="text" id="manual-token-input" class="manual-input-field" placeholder="Paste or scan token (e.g. VP-1.1....) and press Enter" autocomplete="off">
+            <button id="btn-manual-submit" type="button" class="btn-gate btn-gate-outline">
+              <span>Submit</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: High-Visibility Large Result Card -->
+      <div class="gate-card">
+        <div class="gate-card-header">
+          <h2 class="gate-card-title">🎯 Attendance Verification</h2>
+          <span id="result-timer" style="font-size: 0.8125rem; color: var(--text-muted);">Ready for scan</span>
+        </div>
+
+        <div class="result-card-container">
+          <div id="result-display-card" class="scan-result-card state-idle">
+            <!-- Student Photo Frame -->
+            <div class="student-photo-frame">
+              <img id="res-photo-img" src="" alt="Student Photo" class="student-photo-img" style="display: none;">
+              <span id="res-photo-placeholder" class="student-photo-placeholder">👤</span>
+            </div>
+
+            <!-- Student Name -->
+            <div id="res-student-name" class="result-student-name">Ready for Scan</div>
+
+            <!-- Student Details -->
+            <div id="res-student-meta" class="result-student-meta">Hold student QR card up to the camera or use barcode scanner.</div>
+
+            <!-- Status Badge -->
+            <div id="res-status-badge" class="result-badge" style="display: none;">IDLE</div>
+
+            <!-- Timestamp -->
+            <div id="res-timestamp" class="result-timestamp"></div>
+
+            <!-- Result Message -->
+            <div id="res-message" class="result-message-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Scan Activity Table -->
+    <div class="gate-card" style="margin-bottom: 1.5rem;">
+      <div class="gate-card-header">
+        <h2 class="gate-card-title">📋 Today's Recent Scans (Last 10)</h2>
+        <span style="font-size: 0.8125rem; color: var(--text-muted);">Real-time stream</span>
+      </div>
+
+      <div class="gate-table-wrapper">
+        <table class="gate-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Student Name</th>
+              <th>Roll</th>
+              <th>Class & Section</th>
+              <th>Status</th>
+              <th>Result Details</th>
+            </tr>
+          </thead>
+          <tbody id="scan-history-tbody">
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                No scans recorded yet today.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Collapsible Full Roster & Search -->
+    <div class="gate-card">
+      <div class="gate-card-header" style="cursor: pointer;" id="toggle-roster-header">
+        <h2 class="gate-card-title">
+          <span>🔍 Today's Student Roster & Arrival Status</span>
+        </h2>
+        <span id="toggle-roster-icon" style="font-size: 1.1rem; color: var(--text-muted);">▼</span>
+      </div>
+
+      <div id="roster-content" style="display: none; margin-top: 1rem;">
+        <!-- Filters -->
+        <div class="cards-filter-bar" style="margin-bottom: 1rem;">
+          <div class="filter-group">
+            <label for="roster-filter-class">Filter by Class & Section</label>
+            <select id="roster-filter-class" class="filter-select">
+              <option value="">All Classes & Sections</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="roster-filter-status">Filter by Status</label>
+            <select id="roster-filter-status" class="filter-select">
+              <option value="">All Statuses</option>
+              <option value="present">Present (On Time)</option>
+              <option value="late">Late</option>
+              <option value="not_arrived">Not Arrived</option>
+            </select>
+          </div>
+          <div class="filter-group" style="flex: 1;">
+            <label for="roster-search">Search by Name / Roll</label>
+            <input type="text" id="roster-search" class="manual-input-field" placeholder="Search...">
+          </div>
+        </div>
+
+        <div class="gate-table-wrapper" style="max-height: 400px; overflow-y: auto;">
+          <table class="gate-table">
+            <thead>
+              <tr>
+                <th>Roll</th>
+                <th>Name</th>
+                <th>Class</th>
+                <th>Section</th>
+                <th>Check-In Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                  Loading today's student roster...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Toast Container -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="/static/js/gate.js"></script>
+{{template "footer" .}}
