@@ -2,14 +2,14 @@ package routes
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/user/vidya-pathsala/internal/handlers"
 	"gorm.io/gorm"
 )
 
 // RegisterDashboardRoutes registers dashboard metrics and summary endpoints.
-//
-// Planned endpoints:
-// GET /api/dashboard/stats             - Key statistics at a glance (students, attendance %, due fees)
-// GET /api/dashboard/recent-activity   - Recent activity feed across modules
 func RegisterDashboardRoutes(rg *gin.RouterGroup, db *gorm.DB) {
-	// Feature routes will be implemented by the feature owner.
+	handler := handlers.NewDashboardHandler(db)
+
+	rg.GET("/dashboard/stats", handler.GetStats)
+	rg.GET("/dashboard/recent-activity", handler.GetRecentActivity)
 }
