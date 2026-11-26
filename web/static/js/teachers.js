@@ -1,6 +1,6 @@
 const teacherAuthHeaders = () => ({
     'Content-Type': 'application/json',
-    'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+    'Authorization': `Bearer ${localStorage.getItem('bidya_auth_token') || ''}`
 });
 
 async function loadTeachers(search = '') {
