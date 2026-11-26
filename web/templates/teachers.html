@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container" style="max-width: 1100px; margin: 24px auto; padding: 0 16px;">
+        <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h1>Teacher Management</h1>
+            <a href="/dashboard" class="btn">Back to Dashboard</a>
+        </header>
+
+        <section class="card" style="margin-bottom:20px; padding:16px;">
+            <h3>Add New Teacher</h3>
+            <form id="teacherForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-top:12px;">
+                <input type="text" id="tcName" placeholder="Full Name" required>
+                <input type="email" id="tcEmail" placeholder="Email" required>
+                <input type="password" id="tcPassword" placeholder="Password (min 6)" required>
+                <input type="text" id="tcPhone" placeholder="Phone">
+                <input type="text" id="tcQualification" placeholder="Qualification">
+                <button type="submit" class="btn btn-primary">Add Teacher</button>
+            </form>
+            <p id="teacherMsg" style="margin-top:8px;"></p>
+        </section>
+
+        <section class="card" style="padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3>All Teachers</h3>
+                <input type="text" id="teacherSearch" placeholder="Search by name, email, qualification...">
+            </div>
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Qualification</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="teachersTableBody"></tbody>
+            </table>
+        </section>
+    </div>
+    <script src="/static/js/teachers.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container" style="max-width: 1100px; margin: 24px auto; padding: 0 16px;">
+        <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h1>Student Management</h1>
+            <a href="/dashboard" class="btn">Back to Dashboard</a>
+        </header>
+
+        <section class="card" style="margin-bottom:20px; padding:16px;">
+            <h3>Enroll New Student</h3>
+            <form id="studentForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-top:12px;">
+                <input type="text" id="stName" placeholder="Full Name" required>
+                <input type="email" id="stEmail" placeholder="Email" required>
+                <input type="password" id="stPassword" placeholder="Password (min 6)" required>
+                <input type="text" id="stRoll" placeholder="Roll Number" required>
+                <input type="number" id="stClassId" placeholder="Class ID" required>
+                <input type="number" id="stSectionId" placeholder="Section ID" required>
+                <input type="text" id="stGuardianName" placeholder="Guardian Name">
+                <input type="text" id="stGuardianPhone" placeholder="Guardian Phone">
+                <button type="submit" class="btn btn-primary">Add Student</button>
+            </form>
+            <p id="studentMsg" style="margin-top:8px;"></p>
+        </section>
+
+        <section class="card" style="padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3>All Students</h3>
+                <input type="text" id="studentSearch" placeholder="Search by name, roll, email...">
+            </div>
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Roll</th>
+                        <th>Email</th>
+                        <th>Guardian</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+            </table>
+        </section>
+    </div>
+    <script src="/static/js/students.js"></script>
+</body>
+</html>
