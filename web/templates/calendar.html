@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ .Title }}</title>
+  <style>
+    :root {
+      --red-bg: #fee2e2; --red-fg: #b91c1c; --red-bd: #fca5a5;
+      --purple-bg: #f3e8ff; --purple-fg: #7e22ce; --purple-bd: #d8b4fe;
+      --orange-bg: #ffedd5; --orange-fg: #c2410c; --orange-bd: #fdba74;
+      --blue-bg: #dbeafe; --blue-fg: #1d4ed8; --blue-bd: #93c5fd;
+      --green-bg: #dcfce7; --green-fg: #15803d; --green-bd: #86efac;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    .container { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    .topbar h1 { margin: 0; font-size: 1.5rem; }
+    .actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 0.5rem 0.9rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer; font-weight: 600; font-size: 0.88rem; text-decoration: none; }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-sm { padding: 0.25rem 0.55rem; font-size: 0.78rem; }
+
+    /* Countdown Banner */
+    .countdown-banner { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 0.9rem 1.25rem; border-radius: 10px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .countdown-pill { background: rgba(255,255,255,0.2); padding: 0.3rem 0.75rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
+
+    /* Filter Bar */
+    .filter-bar { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filter-btn { padding: 0.35rem 0.75rem; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+    .filter-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    /* Main Layout */
+    .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; align-items: start; }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; }
+    .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .cal-nav h2 { margin: 0; font-size: 1.15rem; }
+
+    .weekdays, .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .weekdays div { text-align: center; font-size: 0.78rem; font-weight: 700; color: #64748b; padding: 0.35rem 0; }
+    .day-cell { min-height: 92px; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px; cursor: pointer; background: #fff; display: flex; flex-direction: column; gap: 2px; transition: border-color 0.15s; }
+    .day-cell:hover { border-color: #2563eb; }
+    .day-cell.other-month { background: #f8fafc; opacity: 0.45; }
+    .day-cell.today { border: 2px solid #2563eb; background: #eff6ff; }
+    .day-cell.selected { box-shadow: 0 0 0 2px #0f172a; }
+    .day-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; }
+    .heavy-badge { font-size: 0.65rem; background: #fef3c7; color: #92400e; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+
+    .chip { font-size: 0.7rem; padding: 2px 5px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; border-left: 3px solid transparent; }
+    .chip.done { text-decoration: line-through; opacity: 0.55; }
+    .cat-vacation { background: var(--red-bg); color: var(--red-fg); border-left-color: var(--red-fg); }
+    .cat-final_exam { background: var(--purple-bg); color: var(--purple-fg); border-left-color: var(--purple-fg); }
+    .cat-class_test, .cat-quiz { background: var(--orange-bg); color: var(--orange-fg); border-left-color: var(--orange-fg); }
+    .cat-assignment { background: var(--blue-bg); color: var(--blue-fg); border-left-color: var(--blue-fg); }
+    .cat-event { background: var(--green-bg); color: var(--green-fg); border-left-color: var(--green-fg); }
+
+    /* Side Panel */
+    .side-section { margin-bottom: 1rem; }
+    .side-section h3 { margin: 0 0 0.6rem; font-size: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.4rem; }
+    .event-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.65rem; margin-bottom: 0.5rem; }
+    .event-item.done-item { opacity: 0.6; background: #f8fafc; }
+    .event-item.done-item .ev-title { text-decoration: line-through; }
+    .ev-header { display: flex; justify-content: space-between; align-items: start; gap: 0.5rem; }
+    .ev-title { font-weight: 700; font-size: 0.92rem; }
+    .ev-meta { font-size: 0.78rem; color: #64748b; margin-top: 0.25rem; }
+    .ev-actions { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
+    .modal { background: #fff; border-radius: 10px; padding: 1.25rem; width: 95%; max-width: 440px; }
+    .modal h3 { margin-top: 0; }
+    .form-group { margin-bottom: 0.75rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .form-group label { font-size: 0.85rem; font-weight: 600; color: #475569; }
+    .form-group input, .form-group select, .form-group textarea { padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; font-family: inherit; }
+    .hidden { display: none !important; }
+    .empty-text { color: #64748b; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Unified Academic Calendar</h1>
+      <div class="actions">
+        <button id="exportIcsBtn" class="btn" type="button">Export .ics</button>
+        <button id="openAddBtn" class="btn btn-primary hidden" type="button">+ Add Event</button>
+        <a href="/dashboard" class="btn">Back to Dashboard</a>
+      </div>
+    </div>
+
+    <!-- Live Countdown Banner -->
+    <div id="countdownBanner" class="countdown-banner">
+      <div id="countdownText">Checking upcoming academic milestones...</div>
+      <span id="countdownPill" class="countdown-pill">--</span>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" data-cat="all">All</button>
+      <button class="filter-btn" data-cat="vacation" style="color: var(--red-fg);">Vacation / Holiday</button>
+      <button class="filter-btn" data-cat="final_exam" style="color: var(--purple-fg);">Final / Midterm</button>
+      <button class="filter-btn" data-cat="class_test" style="color: var(--orange-fg);">Class Test</button>
+      <button class="filter-btn" data-cat="quiz" style="color: var(--orange-fg);">Quiz</button>
+      <button class="filter-btn" data-cat="assignment" style="color: var(--blue-fg);">Assignment</button>
+      <button class="filter-btn" data-cat="event" style="color: var(--green-fg);">School Event</button>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left: Monthly Grid -->
+      <div class="card">
+        <div class="cal-nav">
+          <button id="prevMonthBtn" class="btn btn-sm" type="button">&larr; Prev</button>
+          <h2 id="monthLabel">Loading...</h2>
+          <div>
+            <button id="todayBtn" class="btn btn-sm" type="button">Today</button>
+            <button id="nextMonthBtn" class="btn btn-sm" type="button">Next &rarr;</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="daysGrid" class="days-grid"></div>
+      </div>
+
+      <!-- Right: Day Details & Upcoming -->
+      <div>
+        <div class="card side-section">
+          <h3 id="selectedDayTitle">Select a date</h3>
+          <div id="heavyDayWarning" class="hidden" style="background:#fef3c7;color:#92400e;padding:0.5rem;border-radius:6px;font-size:0.82rem;font-weight:600;margin-bottom:0.6rem;">
+            ⚠️ Heavy Day: Multiple exams or deadlines fall on this date!
+          </div>
+          <div id="dayEventsList" class="empty-text">Click any date on the calendar to view details.</div>
+        </div>
+
+        <div class="card side-section">
+          <h3>Upcoming Deadlines & Holidays</h3>
+          <div id="upcomingList" class="empty-text">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Event Modal -->
+  <div id="eventModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="modalTitle">Add Academic Event</h3>
+      <form id="eventForm">
+        <input type="hidden" id="editEventId" />
+        <div class="form-group">
+          <label for="evTitle">Title</label>
+          <input type="text" id="evTitle" required placeholder="e.g. Physics Assignment 3" />
+        </div>
+        <div class="form-group">
+          <label for="evCategory">Category</label>
+          <select id="evCategory" required>
+            <option value="vacation">Vacation / Govt. Holiday (Red)</option>
+            <option value="final_exam">Final / Midterm Exam (Purple)</option>
+            <option value="class_test">Class Test (Orange)</option>
+            <option value="quiz">Quiz (Orange)</option>
+            <option value="assignment">Assignment Deadline (Blue)</option>
+            <option value="event">School Event / Other (Green)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="evDate">Date</label>
+          <input type="date" id="evDate" required />
+        </div>
+        <div class="form-group">
+          <label for="evDesc">Description (optional)</label>
+          <textarea id="evDesc" rows="3" placeholder="Syllabus, room number, or submission notes..."></textarea>
+        </div>
+        <div id="formError" style="color:#dc2626;font-size:0.85rem;margin-bottom:0.5rem;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+          <button type="button" id="closeModalBtn" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/calendar.js"></script>
+</body>
+</html>
