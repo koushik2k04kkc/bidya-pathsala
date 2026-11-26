@@ -2,17 +2,28 @@ package routes
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/user/vidya-pathsala/internal/handlers"
+	"github.com/user/vidya-pathsala/internal/middleware"
+	"github.com/user/vidya-pathsala/internal/models"
+	"github.com/user/vidya-pathsala/internal/services"
 	"gorm.io/gorm"
 )
 
 // RegisterStudentRoutes registers student management endpoints.
-//
-// Planned endpoints:
-// GET    /api/students       - List students (supports filtering by class/section)
-// POST   /api/students       - Enroll a new student
-// GET    /api/students/:id   - Get detailed student profile
-// PUT    /api/students/:id   - Update student details
-// DELETE /api/students/:id   - Deactivate or delete student record
 func RegisterStudentRoutes(rg *gin.RouterGroup, db *gorm.DB) {
-	// Feature routes will be implemented by the feature owner.
+	svc := services.NewStudentService(db)
+	handler := handlers.NewStudentHandler(svc)
+
+	rg.GET("/students", middleware.RequireRole(models.RoleAdmin, models.RoleTeacher), handler.List)
+	rg.GET("/students/:id", handler.GetByID)
+
+	adminOnly := rg.Group("", middleware.RequireRole(models.RoleAdmin))
+	adminOnly.POST("/students", handler.Create)
+	adminOnly.PUT("/students/:id", handler.Update)
+	adminOnly.DELETE("/students/:id", handler.Delete)
+
+	engine := getEngine(rg)
+	if engine != nil {
+		engine.GET("/students", handler.ServeStudentsPage)
+	}
 }

@@ -2,16 +2,30 @@ package routes
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/user/vidya-pathsala/internal/handlers"
+	"github.com/user/vidya-pathsala/internal/middleware"
+	"github.com/user/vidya-pathsala/internal/models"
+	"github.com/user/vidya-pathsala/internal/services"
 	"gorm.io/gorm"
 )
 
 // RegisterTeacherRoutes registers teacher and subject assignment endpoints.
-//
-// Planned endpoints:
-// GET  /api/teachers                - List teachers
-// POST /api/teachers                - Add a teacher
-// GET  /api/teachers/:id            - Get teacher profile
-// POST /api/teachers/assign-subject - Assign subject to teacher
 func RegisterTeacherRoutes(rg *gin.RouterGroup, db *gorm.DB) {
-	// Feature routes will be implemented by the feature owner.
+	svc := services.NewTeacherService(db)
+	handler := handlers.NewTeacherHandler(svc)
+
+	rg.GET("/teachers", handler.List)
+
+	adminOnly := rg.Group("", middleware.RequireRole(models.RoleAdmin))
+	adminOnly.POST("/teachers", handler.Create)
+	adminOnly.POST("/teachers/assign-subject", handler.AssignSubject)
+	adminOnly.PUT("/teachers/:id", handler.Update)
+	adminOnly.DELETE("/teachers/:id", handler.Delete)
+
+	rg.GET("/teachers/:id", handler.GetByID)
+
+	engine := getEngine(rg)
+	if engine != nil {
+		engine.GET("/teachers", handler.ServeTeachersPage)
+	}
 }
