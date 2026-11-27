@@ -1,0 +1,356 @@
+{{template "header" .}}
+{{template "nav" .}}
+
+<style>
+  .proxy-container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .proxy-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .proxy-title {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+  .proxy-subtitle {
+    margin: 0.25rem 0 0;
+    color: #555;
+    font-size: 0.95rem;
+  }
+  .alert-box {
+    padding: 0.85rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+    font-weight: 500;
+  }
+  .alert-success {
+    background: #e6f4ea;
+    color: #137333;
+    border: 1px solid #b7e1cd;
+  }
+  .alert-error {
+    background: #fce8e6;
+    color: #c5221f;
+    border: 1px solid #f6aea9;
+  }
+  .proxy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .proxy-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .proxy-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .proxy-card h2 {
+    margin: 0 0 1rem;
+    font-size: 1.15rem;
+  }
+  .form-group {
+    margin-bottom: 0.9rem;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+  .form-control {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid #c8c8c8;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+  }
+  .btn-submit {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.1rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    background: #f1f3f4;
+    color: #202124;
+    border: 1px solid #dadce0;
+    padding: 0.45rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    text-decoration: none;
+    display: inline-block;
+    cursor: pointer;
+  }
+  .btn-cancel {
+    background: #fff;
+    color: #c5221f;
+    border: 1px solid #f6aea9;
+    padding: 0.3rem 0.65rem;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .btn-read {
+    background: #fff;
+    color: #1a73e8;
+    border: 1px solid #aecbfa;
+    padding: 0.25rem 0.6rem;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .proxy-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .proxy-table th,
+  .proxy-table td {
+    padding: 0.65rem 0.55rem;
+    border-bottom: 1px solid #ececec;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .proxy-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+  }
+  .badge-status {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .badge-notified {
+    background: #e6f4ea;
+    color: #137333;
+  }
+  .badge-assigned {
+    background: #e8f0fe;
+    color: #1967d2;
+  }
+  .badge-cancelled {
+    background: #fce8e6;
+    color: #c5221f;
+  }
+  .notif-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .notif-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid #efefef;
+    font-size: 0.9rem;
+  }
+  .notif-item:last-child {
+    border-bottom: none;
+  }
+  .notif-unread {
+    font-weight: 600;
+  }
+  .notif-read {
+    color: #666;
+  }
+</style>
+
+<main class="proxy-container">
+  <div class="proxy-header">
+    <div>
+      <h1 class="proxy-title">Smart Proxy Engine</h1>
+      <p class="proxy-subtitle">Auto-assign available substitute teachers for absent periods and track notifications</p>
+    </div>
+    <a href="/dashboard" class="btn-secondary">&larr; Back to Dashboard</a>
+  </div>
+
+  {{if .Message}}
+  <div class="alert-box alert-success">{{.Message}}</div>
+  {{end}}
+
+  {{if .Error}}
+  <div class="alert-box alert-error">{{.Error}}</div>
+  {{end}}
+
+  <div class="proxy-grid">
+    <!-- Left Column: Auto-Assign Form -->
+    <div>
+      <section class="proxy-card">
+        <h2>Auto-Assign Substitute Teacher</h2>
+        <form action="/proxy/assign" method="POST">
+          <div class="form-group">
+            <label for="absent_teacher_id">Absent Teacher *</label>
+            <select id="absent_teacher_id" name="absent_teacher_id" class="form-control" required>
+              <option value="">Select absent teacher</option>
+              {{range .Teachers}}
+              <option value="{{.ID}}">
+                Teacher #{{.ID}}{{if .User}} - {{.User.Name}}{{end}}{{if .Qualification}} ({{.Qualification}}){{end}}
+              </option>
+              {{end}}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="proxy_date">Proxy Date *</label>
+            <input type="date" id="proxy_date" name="proxy_date" class="form-control" value="{{.DateFilter}}" required>
+          </div>
+
+          <div class="form-group">
+            <label for="period_number">Period Number (1-10) *</label>
+            <input type="number" id="period_number" name="period_number" min="1" max="10" class="form-control" placeholder="e.g. 2" required>
+          </div>
+
+          <div class="form-group">
+            <label for="class_id">Class (Optional)</label>
+            <select id="class_id" name="class_id" class="form-control">
+              <option value="">Any / Not specified</option>
+              {{range .Classes}}
+              <option value="{{.ID}}">{{.Name}}</option>
+              {{end}}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="subject_id">Subject (Optional)</label>
+            <select id="subject_id" name="subject_id" class="form-control">
+              <option value="">Any / Not specified</option>
+              {{range .Subjects}}
+              <option value="{{.ID}}">{{.Name}}</option>
+              {{end}}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reason">Absence Reason (Optional)</label>
+            <input type="text" id="reason" name="reason" class="form-control" placeholder="e.g. Sick leave, Official duty">
+          </div>
+
+          <button type="submit" class="btn-submit">Auto-Assign Proxy</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Right Column: Assignments & Notification Log -->
+    <div>
+      <section class="proxy-card">
+        <h2>Proxy Assignments</h2>
+
+        <form action="/proxy" method="GET" class="filter-bar">
+          <label for="filter_date">Filter by Date:</label>
+          <input type="date" id="filter_date" name="date" value="{{.DateFilter}}" class="form-control" style="max-width: 190px;">
+          <button type="submit" class="btn-secondary">Filter</button>
+          {{if .DateFilter}}
+          <a href="/proxy" class="btn-secondary">Clear</a>
+          {{end}}
+        </form>
+
+        {{if .Assignments}}
+        <div style="overflow-x: auto;">
+          <table class="proxy-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Period</th>
+                <th>Absent ID</th>
+                <th>Proxy ID</th>
+                <th>Status</th>
+                <th>Reason</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{range .Assignments}}
+              <tr>
+                <td>{{.ProxyDate.Format "2006-01-02"}}</td>
+                <td>Period {{.PeriodNumber}}</td>
+                <td>#{{.AbsentTeacherID}}</td>
+                <td><strong>#{{.ProxyTeacherID}}</strong></td>
+                <td>
+                  {{if eq .Status "notified"}}
+                  <span class="badge-status badge-notified">Notified</span>
+                  {{else if eq .Status "cancelled"}}
+                  <span class="badge-status badge-cancelled">Cancelled</span>
+                  {{else}}
+                  <span class="badge-status badge-assigned">{{.Status}}</span>
+                  {{end}}
+                </td>
+                <td>{{if .Reason}}{{.Reason}}{{else}}-{{end}}</td>
+                <td>
+                  {{if ne .Status "cancelled"}}
+                  <form action="/proxy/assignments/{{.ID}}/cancel" method="POST" style="display: inline;">
+                    <button type="submit" class="btn-cancel">Cancel</button>
+                  </form>
+                  {{else}}
+                  <span>-</span>
+                  {{end}}
+                </td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+        {{else}}
+        <p style="color: #666; margin: 0.5rem 0 0;">No proxy assignments found for the selected view.</p>
+        {{end}}
+      </section>
+
+      <section class="proxy-card">
+        <h2>Proxy Notification Log</h2>
+        {{if .Notifications}}
+        <ul class="notif-list">
+          {{range .Notifications}}
+          <li class="notif-item {{if .IsRead}}notif-read{{else}}notif-unread{{end}}">
+            <div>
+              <div>{{.Message}}</div>
+              <small style="color: #777;">{{.CreatedAt.Format "2006-01-02 15:04"}} &bull; {{.Channel}}</small>
+            </div>
+            {{if not .IsRead}}
+            <form action="/proxy/notifications/{{.ID}}/read" method="POST" style="display: inline;">
+              <button type="submit" class="btn-read">Mark Read</button>
+            </form>
+            {{else}}
+            <span style="font-size: 0.8rem; color: #777;">Read</span>
+            {{end}}
+          </li>
+          {{end}}
+        </ul>
+        {{else}}
+        <p style="color: #666; margin: 0;">No proxy notifications logged yet.</p>
+        {{end}}
+      </section>
+    </div>
+  </div>
+</main>
+
+{{template "footer" .}}
