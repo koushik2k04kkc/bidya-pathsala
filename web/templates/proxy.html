@@ -190,7 +190,7 @@
   <div class="proxy-header">
     <div>
       <h1 class="proxy-title">Smart Proxy Engine</h1>
-      <p class="proxy-subtitle">Auto-assign available substitute teachers for absent periods and track notifications</p>
+      <p class="proxy-subtitle">Auto-assign available substitute teachers with balanced extra-class workload</p>
     </div>
     <a href="/dashboard" class="btn-secondary">&larr; Back to Dashboard</a>
   </div>
@@ -204,7 +204,7 @@
   {{end}}
 
   <div class="proxy-grid">
-    <!-- Left Column: Auto-Assign Form -->
+    <!-- Left Column: Auto-Assign Form & Teacher Workload -->
     <div>
       <section class="proxy-card">
         <h2>Auto-Assign Substitute Teacher</h2>
@@ -258,6 +258,34 @@
 
           <button type="submit" class="btn-submit">Auto-Assign Proxy</button>
         </form>
+      </section>
+
+      <section class="proxy-card">
+        <h2>Teacher Extra Class Workload</h2>
+        {{if .TeacherWorkloads}}
+        <table class="proxy-table">
+          <thead>
+            <tr>
+              <th>Teacher</th>
+              <th>This Month</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .TeacherWorkloads}}
+            <tr>
+              <td>
+                #{{.Teacher.ID}}{{if .Teacher.User}} - {{.Teacher.User.Name}}{{end}}
+              </td>
+              <td><strong>{{.MonthExtraCount}}</strong></td>
+              <td>{{.TotalExtraCount}}</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+        {{else}}
+        <p style="color: #666; margin: 0;">No teacher workload data available.</p>
+        {{end}}
       </section>
     </div>
 
