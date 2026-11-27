@@ -69,15 +69,16 @@ func (h *ProxyHandler) ProxyPage(c *gin.Context) {
 	}
 
 	c.HTML(http.StatusOK, "proxy.html", gin.H{
-		"Title":         "Smart Proxy Engine",
-		"DateFilter":    dateFilter,
-		"Assignments":   overview.Assignments,
-		"Notifications": overview.Notifications,
-		"Teachers":      overview.Teachers,
-		"Classes":       overview.Classes,
-		"Subjects":      overview.Subjects,
-		"Message":       flashMsg,
-		"Error":         flashErr,
+		"Title":            "Smart Proxy Engine",
+		"DateFilter":       dateFilter,
+		"Assignments":      overview.Assignments,
+		"Notifications":    overview.Notifications,
+		"Teachers":         overview.Teachers,
+		"Classes":          overview.Classes,
+		"Subjects":         overview.Subjects,
+		"TeacherWorkloads": overview.TeacherWorkloads,
+		"Message":          flashMsg,
+		"Error":            flashErr,
 	})
 }
 
