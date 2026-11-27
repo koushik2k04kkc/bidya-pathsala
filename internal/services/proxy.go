@@ -3,6 +3,7 @@ package services
 import (
 	"errors"
 	"fmt"
+	"sort"
 	"time"
 
 	"github.com/user/vidya-pathsala/internal/models"
@@ -23,12 +24,19 @@ type AutoAssignRequest struct {
 	CreatedBy       uint
 }
 
+type TeacherWorkload struct {
+	Teacher         models.Teacher
+	MonthExtraCount int
+	TotalExtraCount int
+}
+
 type ProxyOverview struct {
-	Assignments   []models.ProxyAssignment
-	Notifications []models.ProxyNotification
-	Teachers      []models.Teacher
-	Classes       []models.Class
-	Subjects      []models.Subject
+	Assignments      []models.ProxyAssignment
+	Notifications    []models.ProxyNotification
+	Teachers         []models.Teacher
+	Classes          []models.Class
+	Subjects         []models.Subject
+	TeacherWorkloads []TeacherWorkload
 }
 
 func NewProxyService(db *gorm.DB) *ProxyService {
@@ -40,6 +48,45 @@ func teacherDisplayName(t models.Teacher) string {
 		return t.User.Name
 	}
 	return fmt.Sprintf("Teacher #%d", t.ID)
+}
+
+func (s *ProxyService) getExtraClassCounts(refDate time.Time) (monthCounts map[uint]int, totalCounts map[uint]int, err error) {
+	monthCounts = make(map[uint]int)
+	totalCounts = make(map[uint]int)
+
+	type countRow struct {
+		ProxyTeacherID uint
+		Count          int
+	}
+
+	var totalRows []countRow
+	if err := s.db.Model(&models.ProxyAssignment{}).
+		Select("proxy_teacher_id, COUNT(*) AS count").
+		Where("status != ?", models.ProxyStatusCancelled).
+		Group("proxy_teacher_id").
+		Scan(&totalRows).Error; err != nil {
+		return nil, nil, err
+	}
+	for _, r := range totalRows {
+		totalCounts[r.ProxyTeacherID] = r.Count
+	}
+
+	startMonth := time.Date(refDate.Year(), refDate.Month(), 1, 0, 0, 0, 0, refDate.Location())
+	nextMonth := startMonth.AddDate(0, 1, 0)
+
+	var monthRows []countRow
+	if err := s.db.Model(&models.ProxyAssignment{}).
+		Select("proxy_teacher_id, COUNT(*) AS count").
+		Where("proxy_date >= ? AND proxy_date < ? AND status != ?", startMonth, nextMonth, models.ProxyStatusCancelled).
+		Group("proxy_teacher_id").
+		Scan(&monthRows).Error; err != nil {
+		return nil, nil, err
+	}
+	for _, r := range monthRows {
+		monthCounts[r.ProxyTeacherID] = r.Count
+	}
+
+	return monthCounts, totalCounts, nil
 }
 
 func (s *ProxyService) FindAvailableProxyTeacher(proxyDate time.Time, period int, absentTeacherID uint) (*models.Teacher, error) {
@@ -69,13 +116,38 @@ func (s *ProxyService) FindAvailableProxyTeacher(proxyDate time.Time, period int
 		busyMap[id] = true
 	}
 
+	monthCounts, totalCounts, err := s.getExtraClassCounts(proxyDate)
+	if err != nil {
+		return nil, err
+	}
+
+	var candidates []TeacherWorkload
 	for i := range teachers {
 		if !busyMap[teachers[i].ID] {
-			return &teachers[i], nil
+			candidates = append(candidates, TeacherWorkload{
+				Teacher:         teachers[i],
+				MonthExtraCount: monthCounts[teachers[i].ID],
+				TotalExtraCount: totalCounts[teachers[i].ID],
+			})
 		}
 	}
 
-	return nil, errors.New("no free teacher available for this period")
+	if len(candidates) == 0 {
+		return nil, errors.New("no free teacher available for this period")
+	}
+
+	sort.Slice(candidates, func(i, j int) bool {
+		if candidates[i].MonthExtraCount != candidates[j].MonthExtraCount {
+			return candidates[i].MonthExtraCount < candidates[j].MonthExtraCount
+		}
+		if candidates[i].TotalExtraCount != candidates[j].TotalExtraCount {
+			return candidates[i].TotalExtraCount < candidates[j].TotalExtraCount
+		}
+		return candidates[i].Teacher.ID < candidates[j].Teacher.ID
+	})
+
+	chosen := candidates[0].Teacher
+	return &chosen, nil
 }
 
 func (s *ProxyService) AutoAssignProxy(req AutoAssignRequest) (*models.ProxyAssignment, error) {
@@ -132,9 +204,11 @@ func (s *ProxyService) AutoAssignProxy(req AutoAssignRequest) (*models.ProxyAssi
 func (s *ProxyService) GetOverview(dateFilter string) (*ProxyOverview, error) {
 	overview := &ProxyOverview{}
 
+	refDate := time.Now()
 	query := s.db.Model(&models.ProxyAssignment{}).Order("proxy_date DESC, period_number ASC, id DESC")
 	if dateFilter != "" {
 		if parsed, err := time.Parse("2006-01-02", dateFilter); err == nil {
+			refDate = parsed
 			startDay := time.Date(parsed.Year(), parsed.Month(), parsed.Day(), 0, 0, 0, 0, parsed.Location())
 			endDay := startDay.Add(24 * time.Hour)
 			query = query.Where("proxy_date >= ? AND proxy_date < ?", startDay, endDay)
@@ -150,6 +224,17 @@ func (s *ProxyService) GetOverview(dateFilter string) (*ProxyOverview, error) {
 	_ = s.db.Preload("User").Order("id ASC").Find(&overview.Teachers).Error
 	_ = s.db.Order("id ASC").Find(&overview.Classes).Error
 	_ = s.db.Order("id ASC").Find(&overview.Subjects).Error
+
+	monthCounts, totalCounts, err := s.getExtraClassCounts(refDate)
+	if err == nil {
+		for _, t := range overview.Teachers {
+			overview.TeacherWorkloads = append(overview.TeacherWorkloads, TeacherWorkload{
+				Teacher:         t,
+				MonthExtraCount: monthCounts[t.ID],
+				TotalExtraCount: totalCounts[t.ID],
+			})
+		}
+	}
 
 	return overview, nil
 }
