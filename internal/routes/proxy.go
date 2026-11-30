@@ -2,15 +2,25 @@ package routes
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/user/vidya-pathsala/internal/handlers"
 	"gorm.io/gorm"
 )
 
-// RegisterProxyRoutes registers Smart Proxy Engine (Substitute Teacher) endpoints.
-//
-// Planned endpoints:
-// POST /api/proxy/assign      - Auto-assign free substitute teacher and notify when teacher is absent
-// GET  /api/proxy/list        - List active substitute assignments
-// GET  /api/proxy/suggestions - Suggest available teachers without conflicting periods
 func RegisterProxyRoutes(rg *gin.RouterGroup, db *gorm.DB) {
-	// Feature routes will be implemented by the feature owner.
+	h := handlers.NewProxyHandler(db)
+
+	// API group routes (if needed with token)
+	rg.GET("/proxy", h.ProxyPage)
+	rg.POST("/proxy/assign", h.AutoAssignForm)
+	rg.POST("/proxy/assignments/:id/cancel", h.CancelAssignmentForm)
+	rg.POST("/proxy/notifications/:id/read", h.MarkNotificationReadForm)
+}
+
+func RegisterProxyWebRoutes(engine *gin.Engine, db *gorm.DB) {
+	h := handlers.NewProxyHandler(db)
+
+	engine.GET("/proxy", h.ProxyPage)
+	engine.POST("/proxy/assign", h.AutoAssignForm)
+	engine.POST("/proxy/assignments/:id/cancel", h.CancelAssignmentForm)
+	engine.POST("/proxy/notifications/:id/read", h.MarkNotificationReadForm)
 }
