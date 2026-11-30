@@ -2,17 +2,17 @@ package routes
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/user/vidya-pathsala/internal/handlers"
 	"gorm.io/gorm"
 )
 
-// RegisterClubRoutes registers Clubs & Extracurricular Events Hub endpoints.
-//
-// Planned endpoints:
-// GET  /api/events            - Club & extracurricular event feed sorted by date
-// GET  /api/clubs             - List all extracurricular clubs
-// POST /api/clubs             - Create a new school club
-// POST /api/clubs/register    - Student enrollment/registration in a club
-// GET  /api/clubs/:id/members - List members of a specific club
 func RegisterClubRoutes(rg *gin.RouterGroup, db *gorm.DB) {
-	// Feature routes will be implemented by the feature owner.
+	h := handlers.NewClubHandler(db)
+
+	rg.GET("/clubs", h.ClubsPage)
+	rg.POST("/clubs", h.CreateClubForm)
+	rg.POST("/clubs/members", h.AddMemberForm)
+	rg.POST("/clubs/members/:memberId/remove", h.RemoveMemberForm)
+	rg.POST("/clubs/events", h.CreateEventForm)
+	rg.POST("/clubs/events/:eventId/status", h.UpdateEventStatusForm)
 }
