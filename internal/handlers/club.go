@@ -72,7 +72,7 @@ func (h *ClubHandler) ClubsPage(c *gin.Context) {
 
 	overview, err := h.service.GetOverview(categoryFilter)
 	if err != nil {
-		c.HTML(http.StatusInternalServerError, "clubs.html", gin.H{
+		c.HTML(http.StatusInternalServerError, "club.html", gin.H{
 			"Title":          "Clubs & Events Hub",
 			"CategoryFilter": categoryFilter,
 			"Error":          err.Error(),
@@ -80,7 +80,7 @@ func (h *ClubHandler) ClubsPage(c *gin.Context) {
 		return
 	}
 
-	c.HTML(http.StatusOK, "clubs.html", gin.H{
+	c.HTML(http.StatusOK, "club.html", gin.H{
 		"Title":          "Clubs & Events Hub",
 		"CategoryFilter": categoryFilter,
 		"Clubs":          overview.Clubs,
