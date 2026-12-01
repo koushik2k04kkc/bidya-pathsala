@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/user/vidya-pathsala/internal/database"
+)
 
 type QuestionEntry struct {
 	ID           uint      `gorm:"primaryKey" json:"id"`
@@ -13,4 +17,8 @@ type QuestionEntry struct {
 	ResourceURL  string    `gorm:"size:300" json:"resource_url"`
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
+}
+
+func init() {
+	database.RegisterModel(&QuestionEntry{})
 }
