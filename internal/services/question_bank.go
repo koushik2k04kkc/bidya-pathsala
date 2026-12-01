@@ -30,13 +30,25 @@ func (s *QuestionBankService) EnsureTable() error {
 	return s.db.AutoMigrate(&models.QuestionEntry{})
 }
 
-func (s *QuestionBankService) ListEntries() ([]models.QuestionEntry, error) {
+func (s *QuestionBankService) ListEntries(entryType, subject string) ([]models.QuestionEntry, error) {
 	if err := s.EnsureTable(); err != nil {
 		return nil, err
 	}
 
+	query := s.db.Model(&models.QuestionEntry{})
+
+	cleanType := strings.ToLower(strings.TrimSpace(entryType))
+	if cleanType != "" && cleanType != "all" {
+		query = query.Where("entry_type = ?", cleanType)
+	}
+
+	cleanSubject := strings.TrimSpace(subject)
+	if cleanSubject != "" {
+		query = query.Where("LOWER(subject) LIKE ?", "%"+strings.ToLower(cleanSubject)+"%")
+	}
+
 	var entries []models.QuestionEntry
-	if err := s.db.Order("id DESC").Find(&entries).Error; err != nil {
+	if err := query.Order("id DESC").Find(&entries).Error; err != nil {
 		return nil, err
 	}
 
@@ -91,4 +103,12 @@ func (s *QuestionBankService) CreateEntry(req CreateQuestionEntryRequest) (*mode
 	}
 
 	return entry, nil
+}
+
+func (s *QuestionBankService) DeleteEntry(id uint) error {
+	if err := s.EnsureTable(); err != nil {
+		return err
+	}
+
+	return s.db.Delete(&models.QuestionEntry{}, id).Error
 }
