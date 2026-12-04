@@ -30,6 +30,19 @@ type TeacherWorkload struct {
 	TotalExtraCount int
 }
 
+type ScoredCandidate struct {
+	Teacher         models.Teacher
+	MatchScore      int
+	MatchReason     string
+	MonthExtraCount int
+	TotalExtraCount int
+}
+
+type AutoAssignResult struct {
+	Assignment    *models.ProxyAssignment
+	TopCandidates []ScoredCandidate
+}
+
 type ProxyOverview struct {
 	Assignments      []models.ProxyAssignment
 	Notifications    []models.ProxyNotification
@@ -59,10 +72,17 @@ func (s *ProxyService) getExtraClassCounts(refDate time.Time) (monthCounts map[u
 		Count          int
 	}
 
+	activeStatuses := []string{
+		models.ProxyStatusAssigned,
+		models.ProxyStatusPending,
+		models.ProxyStatusNotified,
+		models.ProxyStatusAccepted,
+	}
+
 	var totalRows []countRow
 	if err := s.db.Model(&models.ProxyAssignment{}).
 		Select("proxy_teacher_id, COUNT(*) AS count").
-		Where("status != ?", models.ProxyStatusCancelled).
+		Where("status IN ?", activeStatuses).
 		Group("proxy_teacher_id").
 		Scan(&totalRows).Error; err != nil {
 		return nil, nil, err
@@ -77,7 +97,7 @@ func (s *ProxyService) getExtraClassCounts(refDate time.Time) (monthCounts map[u
 	var monthRows []countRow
 	if err := s.db.Model(&models.ProxyAssignment{}).
 		Select("proxy_teacher_id, COUNT(*) AS count").
-		Where("proxy_date >= ? AND proxy_date < ? AND status != ?", startMonth, nextMonth, models.ProxyStatusCancelled).
+		Where("proxy_date >= ? AND proxy_date < ? AND status IN ?", startMonth, nextMonth, activeStatuses).
 		Group("proxy_teacher_id").
 		Scan(&monthRows).Error; err != nil {
 		return nil, nil, err
@@ -89,7 +109,18 @@ func (s *ProxyService) getExtraClassCounts(refDate time.Time) (monthCounts map[u
 	return monthCounts, totalCounts, nil
 }
 
-func (s *ProxyService) FindAvailableProxyTeacher(proxyDate time.Time, period int, absentTeacherID uint) (*models.Teacher, error) {
+func (s *ProxyService) teacherMatchesSubject(teacherID uint, subjectID *uint) bool {
+	if subjectID == nil || *subjectID == 0 {
+		return false
+	}
+	var count int64
+	s.db.Model(&models.ProxyAssignment{}).
+		Where("proxy_teacher_id = ? AND subject_id = ? AND status = ?", teacherID, *subjectID, models.ProxyStatusAccepted).
+		Count(&count)
+	return count > 0
+}
+
+func (s *ProxyService) FindRankedProxyCandidates(proxyDate time.Time, period int, absentTeacherID uint, subjectID *uint, excludeIDs []uint) ([]ScoredCandidate, error) {
 	var teachers []models.Teacher
 	if err := s.db.Preload("User").Order("id ASC").Find(&teachers).Error; err != nil {
 		return nil, err
@@ -103,17 +134,20 @@ func (s *ProxyService) FindAvailableProxyTeacher(proxyDate time.Time, period int
 	endDay := startDay.Add(24 * time.Hour)
 
 	err := s.db.Model(&models.ProxyAssignment{}).
-		Where("proxy_date >= ? AND proxy_date < ? AND period_number = ? AND status != ?",
-			startDay, endDay, period, models.ProxyStatusCancelled).
+		Where("proxy_date >= ? AND proxy_date < ? AND period_number = ? AND status NOT IN ?",
+			startDay, endDay, period, []string{models.ProxyStatusCancelled, models.ProxyStatusDeclined}).
 		Pluck("proxy_teacher_id", &busyIDs).Error
 	if err != nil {
 		return nil, err
 	}
 
-	busyMap := make(map[uint]bool, len(busyIDs)+1)
-	busyMap[absentTeacherID] = true
+	blocked := make(map[uint]bool, len(busyIDs)+len(excludeIDs)+1)
+	blocked[absentTeacherID] = true
 	for _, id := range busyIDs {
-		busyMap[id] = true
+		blocked[id] = true
+	}
+	for _, id := range excludeIDs {
+		blocked[id] = true
 	}
 
 	monthCounts, totalCounts, err := s.getExtraClassCounts(proxyDate)
@@ -121,15 +155,35 @@ func (s *ProxyService) FindAvailableProxyTeacher(proxyDate time.Time, period int
 		return nil, err
 	}
 
-	var candidates []TeacherWorkload
+	var candidates []ScoredCandidate
 	for i := range teachers {
-		if !busyMap[teachers[i].ID] {
-			candidates = append(candidates, TeacherWorkload{
-				Teacher:         teachers[i],
-				MonthExtraCount: monthCounts[teachers[i].ID],
-				TotalExtraCount: totalCounts[teachers[i].ID],
-			})
+		t := teachers[i]
+		if blocked[t.ID] {
+			continue
 		}
+
+		score := 20
+		reason := "Free slot"
+
+		if s.teacherMatchesSubject(t.ID, subjectID) {
+			score += 50
+			reason += " + Subject match"
+		}
+
+		workloadScore := 30 - (monthCounts[t.ID] * 5)
+		if workloadScore < 0 {
+			workloadScore = 0
+		}
+		score += workloadScore
+		reason += fmt.Sprintf(" + %d proxies this month", monthCounts[t.ID])
+
+		candidates = append(candidates, ScoredCandidate{
+			Teacher:         t,
+			MatchScore:      score,
+			MatchReason:     reason,
+			MonthExtraCount: monthCounts[t.ID],
+			TotalExtraCount: totalCounts[t.ID],
+		})
 	}
 
 	if len(candidates) == 0 {
@@ -137,20 +191,19 @@ func (s *ProxyService) FindAvailableProxyTeacher(proxyDate time.Time, period int
 	}
 
 	sort.Slice(candidates, func(i, j int) bool {
+		if candidates[i].MatchScore != candidates[j].MatchScore {
+			return candidates[i].MatchScore > candidates[j].MatchScore
+		}
 		if candidates[i].MonthExtraCount != candidates[j].MonthExtraCount {
 			return candidates[i].MonthExtraCount < candidates[j].MonthExtraCount
-		}
-		if candidates[i].TotalExtraCount != candidates[j].TotalExtraCount {
-			return candidates[i].TotalExtraCount < candidates[j].TotalExtraCount
 		}
 		return candidates[i].Teacher.ID < candidates[j].Teacher.ID
 	})
 
-	chosen := candidates[0].Teacher
-	return &chosen, nil
+	return candidates, nil
 }
 
-func (s *ProxyService) AutoAssignProxy(req AutoAssignRequest) (*models.ProxyAssignment, error) {
+func (s *ProxyService) AutoAssignProxy(req AutoAssignRequest) (*AutoAssignResult, error) {
 	if req.AbsentTeacherID == 0 {
 		return nil, errors.New("absent teacher is required")
 	}
@@ -163,21 +216,24 @@ func (s *ProxyService) AutoAssignProxy(req AutoAssignRequest) (*models.ProxyAssi
 		return nil, errors.New("absent teacher not found")
 	}
 
-	proxyTeacher, err := s.FindAvailableProxyTeacher(req.ProxyDate, req.PeriodNumber, req.AbsentTeacherID)
+	candidates, err := s.FindRankedProxyCandidates(req.ProxyDate, req.PeriodNumber, req.AbsentTeacherID, req.SubjectID, nil)
 	if err != nil {
 		return nil, err
 	}
 
+	best := candidates[0]
 	now := time.Now()
 	assignment := &models.ProxyAssignment{
 		AbsentTeacherID: req.AbsentTeacherID,
-		ProxyTeacherID:  proxyTeacher.ID,
+		ProxyTeacherID:  best.Teacher.ID,
 		ClassID:         req.ClassID,
 		SubjectID:       req.SubjectID,
 		ProxyDate:       req.ProxyDate,
 		PeriodNumber:    req.PeriodNumber,
 		Reason:          req.Reason,
-		Status:          models.ProxyStatusNotified,
+		Status:          models.ProxyStatusPending,
+		MatchScore:      best.MatchScore,
+		MatchReason:     best.MatchReason,
 		NotifiedAt:      &now,
 		CreatedBy:       req.CreatedBy,
 	}
@@ -186,19 +242,145 @@ func (s *ProxyService) AutoAssignProxy(req AutoAssignRequest) (*models.ProxyAssi
 		return nil, err
 	}
 
-	msg := fmt.Sprintf("Proxy assigned: %s will cover Period %d on %s (Absent: %s).",
-		teacherDisplayName(*proxyTeacher), req.PeriodNumber, req.ProxyDate.Format("2006-01-02"), teacherDisplayName(absentTeacher))
+	msg := fmt.Sprintf("Proxy request (%d%% match): %s, please cover Period %d on %s (Absent: %s).",
+		best.MatchScore, teacherDisplayName(best.Teacher), req.PeriodNumber, req.ProxyDate.Format("2006-01-02"), teacherDisplayName(absentTeacher))
 
-	notif := models.ProxyNotification{
+	_ = s.db.Create(&models.ProxyNotification{
 		ProxyAssignmentID: assignment.ID,
-		RecipientID:       proxyTeacher.ID,
+		RecipientID:       best.Teacher.ID,
 		RecipientRole:     "proxy_teacher",
 		Channel:           "in_app",
 		Message:           msg,
-	}
-	_ = s.db.Create(&notif).Error
+	}).Error
 
-	return assignment, nil
+	topN := candidates
+	if len(topN) > 3 {
+		topN = topN[:3]
+	}
+
+	return &AutoAssignResult{
+		Assignment:    assignment,
+		TopCandidates: topN,
+	}, nil
+}
+
+func (s *ProxyService) RespondToProxy(assignmentID uint, action string) (*models.ProxyAssignment, error) {
+	var current models.ProxyAssignment
+	if err := s.db.First(&current, assignmentID).Error; err != nil {
+		return nil, errors.New("proxy assignment not found")
+	}
+
+	if action == "accept" {
+		if err := s.db.Model(&current).Update("status", models.ProxyStatusAccepted).Error; err != nil {
+			return nil, err
+		}
+		current.Status = models.ProxyStatusAccepted
+
+		_ = s.db.Create(&models.ProxyNotification{
+			ProxyAssignmentID: current.ID,
+			RecipientID:       current.AbsentTeacherID,
+			RecipientRole:     "absent_teacher",
+			Channel:           "in_app",
+			Message:           fmt.Sprintf("Proxy confirmed for Period %d on %s.", current.PeriodNumber, current.ProxyDate.Format("2006-01-02")),
+		}).Error
+
+		return &current, nil
+	}
+
+	if action != "decline" {
+		return nil, errors.New("invalid action: must be accept or decline")
+	}
+
+	if err := s.db.Model(&current).Update("status", models.ProxyStatusDeclined).Error; err != nil {
+		return nil, err
+	}
+
+	startDay := time.Date(current.ProxyDate.Year(), current.ProxyDate.Month(), current.ProxyDate.Day(), 0, 0, 0, 0, current.ProxyDate.Location())
+	endDay := startDay.Add(24 * time.Hour)
+
+	var declinedIDs []uint
+	_ = s.db.Model(&models.ProxyAssignment{}).
+		Where("absent_teacher_id = ? AND proxy_date >= ? AND proxy_date < ? AND period_number = ? AND status = ?",
+			current.AbsentTeacherID, startDay, endDay, current.PeriodNumber, models.ProxyStatusDeclined).
+		Pluck("proxy_teacher_id", &declinedIDs).Error
+
+	// Tier 1 Fallback: Next best teacher
+	candidates, err := s.FindRankedProxyCandidates(current.ProxyDate, current.PeriodNumber, current.AbsentTeacherID, current.SubjectID, declinedIDs)
+	if err == nil && len(candidates) > 0 {
+		nextBest := candidates[0]
+		now := time.Now()
+		nextAssignment := &models.ProxyAssignment{
+			AbsentTeacherID: current.AbsentTeacherID,
+			ProxyTeacherID:  nextBest.Teacher.ID,
+			ClassID:         current.ClassID,
+			SubjectID:       current.SubjectID,
+			ProxyDate:       current.ProxyDate,
+			PeriodNumber:    current.PeriodNumber,
+			Reason:          current.Reason,
+			Status:          models.ProxyStatusPending,
+			MatchScore:      nextBest.MatchScore,
+			MatchReason:     "Auto-fallback: " + nextBest.MatchReason,
+			NotifiedAt:      &now,
+			CreatedBy:       current.CreatedBy,
+		}
+		if err := s.db.Create(nextAssignment).Error; err != nil {
+			return nil, err
+		}
+
+		_ = s.db.Create(&models.ProxyNotification{
+			ProxyAssignmentID: nextAssignment.ID,
+			RecipientID:       nextBest.Teacher.ID,
+			RecipientRole:     "proxy_teacher",
+			Channel:           "in_app",
+			Message:           fmt.Sprintf("Auto-fallback proxy request (%d%% match) for Period %d on %s.", nextBest.MatchScore, current.PeriodNumber, current.ProxyDate.Format("2006-01-02")),
+		}).Error
+
+		return nextAssignment, nil
+	}
+
+	// Tier 2 Fallback: Auto Section Merge
+	var mergeTarget models.Class
+	mergeQuery := s.db.Model(&models.Class{}).Order("id ASC")
+	if current.ClassID != nil {
+		mergeQuery = mergeQuery.Where("id != ?", *current.ClassID)
+	}
+	if err := mergeQuery.First(&mergeTarget).Error; err == nil {
+		targetID := mergeTarget.ID
+		_ = s.db.Model(&current).Updates(map[string]interface{}{
+			"status":               models.ProxyStatusMerged,
+			"merged_with_class_id": &targetID,
+			"match_reason":         fmt.Sprintf("All teachers declined; auto-merged with Class #%d", targetID),
+		}).Error
+		current.Status = models.ProxyStatusMerged
+		current.MergedWithClassID = &targetID
+
+		_ = s.db.Create(&models.ProxyNotification{
+			ProxyAssignmentID: current.ID,
+			RecipientID:       current.CreatedBy,
+			RecipientRole:     "admin",
+			Channel:           "in_app",
+			Message:           fmt.Sprintf("Auto Section Merge: Period %d on %s merged with Class #%d (all free teachers declined).", current.PeriodNumber, current.ProxyDate.Format("2006-01-02"), targetID),
+		}).Error
+
+		return &current, nil
+	}
+
+	// Tier 3 Fallback: Escalate to Admin
+	_ = s.db.Model(&current).Updates(map[string]interface{}{
+		"status":       models.ProxyStatusEscalated,
+		"match_reason": "All teachers declined and no section available to merge",
+	}).Error
+	current.Status = models.ProxyStatusEscalated
+
+	_ = s.db.Create(&models.ProxyNotification{
+		ProxyAssignmentID: current.ID,
+		RecipientID:       current.CreatedBy,
+		RecipientRole:     "admin",
+		Channel:           "in_app",
+		Message:           fmt.Sprintf("URGENT: Period %d on %s needs manual action (all teachers declined).", current.PeriodNumber, current.ProxyDate.Format("2006-01-02")),
+	}).Error
+
+	return &current, nil
 }
 
 func (s *ProxyService) GetOverview(dateFilter string) (*ProxyOverview, error) {
