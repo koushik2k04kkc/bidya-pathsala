@@ -5,6 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{if .title}}{{.title}}{{else}}Bidya Pathsala - School Management System{{end}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
   <script src="/static/js/auth.js"></script>
 </head>
@@ -12,54 +15,311 @@
 {{end}}
 
 {{define "nav"}}
-<header class="header">
-  <div class="header-container">
+<script>
+  document.body.classList.add("has-sidebar");
+  if (localStorage.getItem("bidya_sidebar_collapsed") === "true") {
+    document.body.classList.add("sidebar-collapsed");
+  }
+</script>
+
+<!-- Mobile Backdrop -->
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+<!-- Fixed Left Sidebar -->
+<aside class="app-sidebar" id="app-sidebar" aria-label="Sidebar Navigation">
+  <div class="sidebar-brand">
     <a href="/dashboard" class="brand">
-      <span>🎓 Bidya Pathsala</span>
+      <span class="brand-icon">🎓</span>
+      <span class="brand-text">Bidya Pathsala</span>
       <span class="brand-badge">v1.0</span>
     </a>
-    <nav aria-label="Main Navigation">
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Main Navigation">
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">Overview</div>
       <ul class="nav-menu">
-        <!-- Core & Implemented Modules -->
-        <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
-        <li><a href="/students" class="nav-link" title="Core: Student Enrollment & Profiles">Students</a></li>
-        <li><a href="/teachers" class="nav-link" title="Core: Teacher Profiles & Subjects">Teachers</a></li>
-        <li><a href="#results" class="nav-link placeholder" title="Core: Exam Marks & Results (Coming Soon)">Results</a></li>
-        <li><a href="#fees" class="nav-link placeholder" title="Core: Fee Tracking & Payments (Coming Soon)">Fees</a></li>
-        <li><a href="/forecast" class="nav-link" title="Grade Forecaster & What-If GPA">Forecaster</a></li>
-        <li><a href="/seating" class="nav-link" title="Exam Seating Plan Generator">Seating</a></li>
-        <li><a href="/transcripts" class="nav-link" title="Auto Transcript & Certificates">Transcripts</a></li>
-        <li><a href="/alerts" class="nav-link" title="Parent Alert Engine">Alerts</a></li>
-        <li><a href="/gate" class="nav-link" title="Smart Gate QR Check-In">Gate QR</a></li>
-        <li><a href="/margin" class="nav-link" title="Attendance Margin Calculator">Margin</a></li>
-        <li><a href="/calendar" class="nav-link" title="Unified Academic Calendar">Calendar</a></li>
-        <li><a href="/proxy" class="nav-link" title="Smart Teacher Proxy Engine">Proxy</a></li>
-        <li><a href="/clubs" class="nav-link" title="Clubs & Extracurricular Events">Clubs</a></li>
-        <li><a href="/question-bank" class="nav-link" title="Question Bank & Suggestion Vault">Vault</a></li>
+        <li>
+          <a href="/dashboard" class="nav-link" title="Dashboard Overview">
+            <span class="nav-icon">🏠</span>
+            <span class="sidebar-label">Dashboard</span>
+          </a>
+        </li>
       </ul>
-    </nav>
-    <div class="user-nav">
-      <span class="user-pill" id="nav-user-info">Logged in</span>
-      <button type="button" class="btn-logout" onclick="Auth.logout()">Logout</button>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">Core Directory</div>
+      <ul class="nav-menu">
+        <li data-roles="admin,teacher">
+          <a href="/students" class="nav-link" title="Student Enrollment & Profiles">
+            <span class="nav-icon">🎒</span>
+            <span class="sidebar-label">Students</span>
+          </a>
+        </li>
+        <li data-roles="admin,teacher,student">
+          <a href="/teachers" class="nav-link" title="Teacher Profiles & Subjects">
+            <span class="nav-icon">👨‍🏫</span>
+            <span class="sidebar-label">Teachers</span>
+          </a>
+        </li>
+        <li>
+          <a href="#results" class="nav-link placeholder" title="Exam Marks & Results (Coming Soon)">
+            <span class="nav-icon">📝</span>
+            <span class="sidebar-label">Results</span>
+            <span class="sidebar-soon-tag">Soon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#fees" class="nav-link placeholder" title="Fee Tracking & Payments (Coming Soon)">
+            <span class="nav-icon">💳</span>
+            <span class="sidebar-label">Fees</span>
+            <span class="sidebar-soon-tag">Soon</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">Academics & Exams</div>
+      <ul class="nav-menu">
+        <li data-roles="admin,teacher,student">
+          <a href="/forecast" class="nav-link" title="Grade Forecaster & What-If GPA">
+            <span class="nav-icon">📈</span>
+            <span class="sidebar-label">Grade Forecaster</span>
+          </a>
+        </li>
+        <li data-roles="admin,teacher,student">
+          <a href="/seating" class="nav-link" title="Exam Seating Plan Generator">
+            <span class="nav-icon">🪑</span>
+            <span class="sidebar-label">Seating Plan</span>
+          </a>
+        </li>
+        <li data-roles="admin,student">
+          <a href="/transcripts" class="nav-link" title="Auto Transcript & Certificates">
+            <span class="nav-icon">📜</span>
+            <span class="sidebar-label">Transcripts</span>
+          </a>
+        </li>
+        <li data-roles="admin,teacher,student">
+          <a href="/question-bank" class="nav-link" title="Question Bank & Suggestion Vault">
+            <span class="nav-icon">📚</span>
+            <span class="sidebar-label">Question Vault</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">Attendance & Gate</div>
+      <ul class="nav-menu">
+        <li data-roles="admin,gate_staff">
+          <a href="/gate" class="nav-link" title="Smart Gate QR Check-In">
+            <span class="nav-icon">🚪</span>
+            <span class="sidebar-label">Gate Scanner</span>
+          </a>
+        </li>
+        <li data-roles="admin,student">
+          <a href="/gate/cards" class="nav-link" title="Student ID Cards & QR Passes">
+            <span class="nav-icon">🪪</span>
+            <span class="sidebar-label">ID Cards & QR</span>
+          </a>
+        </li>
+        <li data-roles="admin,teacher,student">
+          <a href="/margin" class="nav-link" title="Attendance Margin Calculator">
+            <span class="nav-icon">📊</span>
+            <span class="sidebar-label">Bunk Margin</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">Campus & Operations</div>
+      <ul class="nav-menu">
+        <li data-roles="admin,teacher,student">
+          <a href="/calendar" class="nav-link" title="Unified Academic Calendar">
+            <span class="nav-icon">📅</span>
+            <span class="sidebar-label">Calendar</span>
+          </a>
+        </li>
+        <li data-roles="admin">
+          <a href="/alerts" class="nav-link" title="Parent Alert Engine">
+            <span class="nav-icon">📢</span>
+            <span class="sidebar-label">Parent Alerts</span>
+          </a>
+        </li>
+        <li data-roles="admin,teacher">
+          <a href="/proxy" class="nav-link" title="Smart Teacher Proxy Engine">
+            <span class="nav-icon">🔄</span>
+            <span class="sidebar-label">Smart Proxy</span>
+          </a>
+        </li>
+        <li data-roles="admin,teacher,student">
+          <a href="/clubs" class="nav-link" title="Clubs & Extracurricular Events">
+            <span class="nav-icon">🎭</span>
+            <span class="sidebar-label">Clubs & Events</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button type="button" class="sidebar-collapse-btn" id="btn-sidebar-collapse" title="Toggle Sidebar">
+      <span id="sidebar-collapse-icon">◀</span>
+      <span class="sidebar-label">Collapse</span>
+    </button>
+  </div>
+</aside>
+
+<!-- Sticky Topbar -->
+<header class="app-topbar">
+  <div class="topbar-left">
+    <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Open menu">☰</button>
+    <div class="topbar-search-wrap">
+      <span class="topbar-search-icon">🔍</span>
+      <input type="text" id="global-module-search" class="topbar-search-input" placeholder="Jump to module... (Ctrl+K)" autocomplete="off">
+      <div id="global-search-results" class="topbar-search-results"></div>
     </div>
   </div>
+  <div class="user-nav">
+    <span class="user-pill" id="nav-user-info">Checking session...</span>
+    <button type="button" class="btn-logout" onclick="Auth.logout()">Logout</button>
+  </div>
 </header>
+
 <script>
   (function () {
     const path = window.location.pathname;
-    document.querySelectorAll(".nav-menu .nav-link").forEach((link) => {
-      const href = link.getAttribute("href");
-      if (href && href !== "#" && !href.startsWith("#") && (path === href || (href !== "/dashboard" && path.startsWith(href)))) {
-        link.classList.add("active");
+
+    // 1. Highlight active sidebar link (prefer exact match first, then prefix match)
+    const links = Array.from(document.querySelectorAll(".app-sidebar .nav-link"));
+    let matched = links.find((l) => l.getAttribute("href") === path);
+    if (!matched) {
+      matched = links
+        .filter((l) => {
+          const href = l.getAttribute("href");
+          return href && href !== "#" && !href.startsWith("#") && href !== "/dashboard" && path.startsWith(href);
+        })
+        .sort((a, b) => b.getAttribute("href").length - a.getAttribute("href").length)[0];
+    }
+    if (matched) matched.classList.add("active");
+
+    // 2. Desktop sidebar collapse toggle
+    const collapseBtn = document.getElementById("btn-sidebar-collapse");
+    const collapseIcon = document.getElementById("sidebar-collapse-icon");
+    function syncCollapseIcon() {
+      if (collapseIcon) {
+        collapseIcon.textContent = document.body.classList.contains("sidebar-collapsed") ? "▶" : "◀";
       }
-    });
+    }
+    syncCollapseIcon();
+    if (collapseBtn) {
+      collapseBtn.addEventListener("click", () => {
+        document.body.classList.toggle("sidebar-collapsed");
+        localStorage.setItem("bidya_sidebar_collapsed", document.body.classList.contains("sidebar-collapsed"));
+        syncCollapseIcon();
+      });
+    }
+
+    // 3. Mobile drawer toggle
+    const sidebar = document.getElementById("app-sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    const mobileBtn = document.getElementById("btn-mobile-menu");
+    function closeDrawer() {
+      if (sidebar) sidebar.classList.remove("mobile-open");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+    if (mobileBtn) {
+      mobileBtn.addEventListener("click", () => {
+        if (sidebar) sidebar.classList.toggle("mobile-open");
+        if (backdrop) backdrop.classList.toggle("open");
+      });
+    }
+    if (backdrop) backdrop.addEventListener("click", closeDrawer);
+
+    // 4. Populate user pill & apply role-based sidebar filtering
+    function applyUserShell(user) {
+      if (!user) return;
+      const navUserInfo = document.getElementById("nav-user-info");
+      if (navUserInfo && (navUserInfo.textContent === "Checking session..." || navUserInfo.textContent === "Logged in")) {
+        navUserInfo.textContent = `${user.name} (${user.role})`;
+      }
+      document.querySelectorAll(".app-sidebar li[data-roles]").forEach((li) => {
+        const allowed = (li.getAttribute("data-roles") || "").split(",").map((r) => r.trim());
+        if (allowed.length > 0 && !allowed.includes(user.role)) {
+          li.style.display = "none";
+        }
+      });
+    }
+    const cachedUser = typeof Auth !== "undefined" ? Auth.getUser() : null;
+    if (cachedUser) {
+      applyUserShell(cachedUser);
+    } else if (typeof Auth !== "undefined" && Auth.verifyAuth) {
+      Auth.verifyAuth().then((u) => {
+        if (u) applyUserShell(u);
+      });
+    }
+
+    // 5. Quick Module Search (Ctrl+K)
+    const searchInput = document.getElementById("global-module-search");
+    const searchResults = document.getElementById("global-search-results");
+    const allModules = [
+      { title: "Dashboard", icon: "🏠", href: "/dashboard" },
+      { title: "Students Directory", icon: "🎒", href: "/students" },
+      { title: "Teachers Directory", icon: "👨‍🏫", href: "/teachers" },
+      { title: "Grade Forecaster", icon: "📈", href: "/forecast" },
+      { title: "Exam Seating Plan", icon: "🪑", href: "/seating" },
+      { title: "Exam Halls", icon: "🏛️", href: "/seating/halls" },
+      { title: "Transcripts & Certificates", icon: "📜", href: "/transcripts" },
+      { title: "Parent Alert Engine", icon: "📢", href: "/alerts" },
+      { title: "Gate QR Scanner", icon: "🚪", href: "/gate" },
+      { title: "Student ID Cards & QR", icon: "🪪", href: "/gate/cards" },
+      { title: "Attendance Margin (Bunk)", icon: "📊", href: "/margin" },
+      { title: "Academic Calendar", icon: "📅", href: "/calendar" },
+      { title: "Smart Proxy Engine", icon: "🔄", href: "/proxy" },
+      { title: "Clubs & Events Hub", icon: "🎭", href: "/clubs" },
+      { title: "Question Bank Vault", icon: "📚", href: "/question-bank" },
+    ];
+
+    if (searchInput && searchResults) {
+      function renderResults(q) {
+        const query = q.trim().toLowerCase();
+        const matches = query
+          ? allModules.filter((m) => m.title.toLowerCase().includes(query) || m.href.toLowerCase().includes(query))
+          : allModules.slice(0, 6);
+        if (matches.length === 0) {
+          searchResults.innerHTML = `<div class="topbar-search-item" style="color: var(--text-muted);">No matching module</div>`;
+        } else {
+          searchResults.innerHTML = matches
+            .map((m) => `<a href="${m.href}" class="topbar-search-item"><span>${m.icon}</span><span>${m.title}</span></a>`)
+            .join("");
+        }
+        searchResults.style.display = "block";
+      }
+
+      searchInput.addEventListener("focus", () => renderResults(searchInput.value));
+      searchInput.addEventListener("input", () => renderResults(searchInput.value));
+      document.addEventListener("click", (e) => {
+        if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+          searchResults.style.display = "none";
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+    }
   })();
 </script>
 {{end}}
 
 {{define "footer"}}
 <footer class="footer">
-  <p>&copy; 2026 Bidya Pathsala. All rights reserved. A modern school management foundation.</p>
+  <p>&copy; 2026 Bidya Pathsala. All rights reserved. School Management &amp; Smart Campus Platform.</p>
 </footer>
 </body>
 </html>
