@@ -471,14 +471,9 @@ func seedExamsAndResults(db *gorm.DB, classes []models.Class, subjMap map[uint][
 
 		subs := subjMap[cls.ID]
 		students := studentsByClass[cls.ID]
-		// Seed full Mid-Term & Final results for first 15 students per class,
-		// plus Mid-Term-only results for next 10 students (great for Forecaster demo)
-		limit := len(students)
-		if limit > 25 {
-			limit = 25
-		}
-		for idx := 0; idx < limit; idx++ {
-			st := students[idx]
+		// Seed Mid-Term results for ALL students in the class so Grade Forecaster works for everyone,
+		// and also seed Final Exam results for the first 30 students per class.
+		for idx, st := range students {
 			for sIdx, sub := range subs {
 				baseScore := 58 + ((idx*7 + sIdx*11 + int(cls.ID)*3) % 38) // 58..95
 				if baseScore > 96 {
@@ -499,7 +494,7 @@ func seedExamsAndResults(db *gorm.DB, classes []models.Class, subjMap map[uint][
 					})
 				}
 
-				if idx < 15 {
+				if idx < 30 {
 					finalMarks := math.Min(99, m+float64((sIdx+idx)%6))
 					fg, fgp := utils.CalculateGrade(finalMarks)
 					var resFin models.Result
