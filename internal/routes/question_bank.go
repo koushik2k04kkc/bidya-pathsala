@@ -2,15 +2,28 @@ package routes
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/user/vidya-pathsala/internal/handlers"
+	"github.com/user/vidya-pathsala/internal/services"
 	"gorm.io/gorm"
 )
 
-// RegisterQuestionBankRoutes registers Question Bank & Suggestion Vault endpoints.
-//
-// Planned endpoints:
-// GET  /api/question-bank              - Past exam papers (filter by subject, session, exam type)
-// POST /api/question-bank/upload       - Upload question paper (PDF or Image)
-// GET  /api/question-bank/:id/download - Stream/download question paper attachment
-func RegisterQuestionBankRoutes(rg *gin.RouterGroup, db *gorm.DB) {
-	// Feature routes will be implemented by the feature owner.
+func RegisterQuestionBankRoutes(api *gin.RouterGroup, db *gorm.DB) {
+	service := services.NewQuestionBankService(db)
+	handler := handlers.NewQuestionBankHandler(service)
+
+	qb := api.Group("/question-bank")
+	{
+		qb.GET("", handler.RenderPage)
+		qb.POST("", handler.CreateEntry)
+		qb.POST("/:id/delete", handler.DeleteEntry)
+	}
+}
+
+func RegisterQuestionBankWebRoutes(r *gin.Engine, db *gorm.DB) {
+	service := services.NewQuestionBankService(db)
+	handler := handlers.NewQuestionBankHandler(service)
+
+	r.GET("/question-bank", handler.RenderPage)
+	r.POST("/question-bank", handler.CreateEntry)
+	r.POST("/question-bank/:id/delete", handler.DeleteEntry)
 }

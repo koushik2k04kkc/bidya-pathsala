@@ -97,4 +97,5 @@ func Register(r *gin.Engine, db *gorm.DB) {
 	RegisterProxyWebRoutes(r, db)
 	RegisterClubRoutes(api, db)
 	RegisterQuestionBankRoutes(api, db)
+	RegisterQuestionBankWebRoutes(r, db)
 }
