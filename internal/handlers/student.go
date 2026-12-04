@@ -113,6 +113,15 @@ func (h *StudentHandler) Delete(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "student deactivated successfully"})
 }
 
+func (h *StudentHandler) GetLookups(c *gin.Context) {
+	classes, err := h.svc.GetLookups()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load class lookups"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"classes": classes})
+}
+
 func (h *StudentHandler) ServeStudentsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "students.html", gin.H{
 		"title": "Students - Bidya Pathsala",

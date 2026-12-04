@@ -206,3 +206,12 @@ func (s *StudentService) DeleteStudent(id uint) error {
 		return tx.Delete(&student).Error
 	})
 }
+
+func (s *StudentService) GetLookups() ([]models.Class, error) {
+	if s.db == nil {
+		return []models.Class{}, nil
+	}
+	var classes []models.Class
+	err := s.db.Preload("Sections").Order("name ASC").Find(&classes).Error
+	return classes, err
+}

@@ -186,3 +186,18 @@ func (s *TeacherService) AssignSubject(input AssignSubjectInput) (*models.Teache
 	s.db.Preload("Teacher.User").Preload("Subject").Preload("Class").First(&assignment, assignment.ID)
 	return &assignment, nil
 }
+
+func (s *TeacherService) GetLookups() ([]models.Class, []models.Subject, error) {
+	if s.db == nil {
+		return []models.Class{}, []models.Subject{}, nil
+	}
+	var classes []models.Class
+	if err := s.db.Order("name ASC").Find(&classes).Error; err != nil {
+		return nil, nil, err
+	}
+	var subjects []models.Subject
+	if err := s.db.Preload("Class").Order("name ASC").Find(&subjects).Error; err != nil {
+		return nil, nil, err
+	}
+	return classes, subjects, nil
+}

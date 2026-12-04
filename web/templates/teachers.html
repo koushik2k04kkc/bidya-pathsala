@@ -1,51 +1,182 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ .title }}</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-</head>
-<body>
-    <div class="container" style="max-width: 1100px; margin: 24px auto; padding: 0 16px;">
-        <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-            <h1>Teacher Management</h1>
-            <a href="/dashboard" class="btn">Back to Dashboard</a>
-        </header>
+{{template "header" .}}
+{{template "nav" .}}
 
-        <section class="card" style="margin-bottom:20px; padding:16px;">
-            <h3>Add New Teacher</h3>
-            <form id="teacherForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-top:12px;">
-                <input type="text" id="tcName" placeholder="Full Name" required>
-                <input type="email" id="tcEmail" placeholder="Email" required>
-                <input type="password" id="tcPassword" placeholder="Password (min 6)" required>
-                <input type="text" id="tcPhone" placeholder="Phone">
-                <input type="text" id="tcQualification" placeholder="Qualification">
-                <button type="submit" class="btn btn-primary">Add Teacher</button>
-            </form>
-            <p id="teacherMsg" style="margin-top:8px;"></p>
-        </section>
-
-        <section class="card" style="padding:16px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3>All Teachers</h3>
-                <input type="text" id="teacherSearch" placeholder="Search by name, email, qualification...">
-            </div>
-            <table style="width:100%; border-collapse:collapse;">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Qualification</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="teachersTableBody"></tbody>
-            </table>
-        </section>
+<main class="main-content">
+  <!-- Page Header -->
+  <div class="bp-page-header">
+    <div>
+      <h1>👨‍🏫 Faculty &amp; Teacher Directory</h1>
+      <p>Manage teacher profiles, qualifications, and class subject assignments.</p>
     </div>
-    <script src="/static/js/teachers.js"></script>
-</body>
-</html>
+    <div id="teacher-admin-buttons" style="display: none; gap: 0.6rem; flex-wrap: wrap;">
+      <button type="button" id="btn-open-assign" class="btn btn-outline">
+        <span>📚 Assign Subject</span>
+      </button>
+      <button type="button" id="btn-open-add-teacher" class="btn-primary">
+        <span>➕ Add Teacher</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary KPI Row -->
+  <div class="kpi-grid" style="margin-bottom: 1.35rem;">
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Total Faculty</div>
+        <div class="kpi-value" id="stat-total-teachers">0</div>
+      </div>
+      <div class="kpi-icon" style="background: #eff6ff; color: #2563eb;">👨‍🏫</div>
+    </div>
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Active Teachers</div>
+        <div class="kpi-value" id="stat-active-teachers">0</div>
+      </div>
+      <div class="kpi-icon" style="background: #f0fdf4; color: #16a34a;">✅</div>
+    </div>
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Subject Assignments</div>
+        <div class="kpi-value" id="stat-total-assignments">0</div>
+      </div>
+      <div class="kpi-icon" style="background: #fef3c7; color: #d97706;">📚</div>
+    </div>
+  </div>
+
+  <!-- Search & Table Card -->
+  <div class="card">
+    <div class="bp-toolbar">
+      <div class="bp-toolbar-filters">
+        <input type="text" id="teacherSearch" class="form-input" style="max-width: 320px;" placeholder="Search by name, email, or qualification...">
+        <button type="button" id="btnResetTeacherSearch" class="btn btn-outline btn-sm">Reset</button>
+      </div>
+    </div>
+
+    <div class="bp-table-wrap">
+      <table class="bp-table">
+        <thead>
+          <tr>
+            <th>Teacher</th>
+            <th>Phone</th>
+            <th>Qualification</th>
+            <th>Assigned Subjects</th>
+            <th>Status</th>
+            <th style="text-align: right;" id="teacherActionsCol">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="teachersTableBody">
+          <tr>
+            <td colspan="6" class="empty-state">Loading teacher directory...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- Add / Edit Teacher Modal -->
+<div id="teacher-modal-backdrop" class="bp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+  <div class="bp-modal">
+    <div class="bp-modal-header">
+      <h2 id="teacher-modal-title" class="bp-modal-title">Add New Teacher</h2>
+      <button type="button" class="bp-modal-close" onclick="closeTeacherModal()">&times;</button>
+    </div>
+
+    <form id="teacherModalForm">
+      <div class="bp-modal-body">
+        <input type="hidden" id="editTeacherId" value="">
+        <div id="teacherFormError" class="alert-box alert-error" style="display: none;"></div>
+
+        <div class="bp-form-grid">
+          <div class="form-group bp-form-full">
+            <label for="tcName" class="form-label">Full Name *</label>
+            <input type="text" id="tcName" class="form-input" placeholder="e.g. Prof. Kamal Uddin" required>
+          </div>
+
+          <div class="form-group" id="tcEmailGroup">
+            <label for="tcEmail" class="form-label">Email Address *</label>
+            <input type="email" id="tcEmail" class="form-input" placeholder="teacher@vidyapathsala.edu.bd" required>
+          </div>
+
+          <div class="form-group" id="tcPasswordGroup">
+            <label for="tcPassword" class="form-label">Password (min 6 chars) *</label>
+            <input type="password" id="tcPassword" class="form-input" placeholder="••••••" minlength="6" required>
+          </div>
+
+          <div class="form-group">
+            <label for="tcPhone" class="form-label">Phone Number</label>
+            <input type="text" id="tcPhone" class="form-input" placeholder="017XXXXXXXX">
+          </div>
+
+          <div class="form-group">
+            <label for="tcQualification" class="form-label">Qualification</label>
+            <input type="text" id="tcQualification" class="form-input" placeholder="e.g. M.Sc. in Mathematics">
+          </div>
+
+          <div class="form-group">
+            <label for="tcJoinDate" class="form-label">Join Date</label>
+            <input type="date" id="tcJoinDate" class="form-input">
+          </div>
+
+          <div class="form-group" id="tcStatusGroup" style="display: none;">
+            <label for="tcIsActive" class="form-label">Account Status</label>
+            <select id="tcIsActive" class="form-input">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="bp-modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeTeacherModal()">Cancel</button>
+        <button type="submit" id="btnSubmitTeacher" class="btn-primary">Add Teacher</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Assign Subject Modal -->
+<div id="assign-modal-backdrop" class="bp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="assign-modal-title">
+  <div class="bp-modal" style="max-width: 480px;">
+    <div class="bp-modal-header">
+      <h2 id="assign-modal-title" class="bp-modal-title">Assign Subject to Teacher</h2>
+      <button type="button" class="bp-modal-close" onclick="closeAssignModal()">&times;</button>
+    </div>
+
+    <form id="assignSubjectForm">
+      <div class="bp-modal-body">
+        <div id="assignFormError" class="alert-box alert-error" style="display: none;"></div>
+
+        <div class="form-group">
+          <label for="assignTeacherId" class="form-label">Teacher *</label>
+          <select id="assignTeacherId" class="form-input" required>
+            <option value="">Select Teacher</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="assignClassId" class="form-label">Class *</label>
+          <select id="assignClassId" class="form-input" required>
+            <option value="">Select Class</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="assignSubjectId" class="form-label">Subject *</label>
+          <select id="assignSubjectId" class="form-input" required>
+            <option value="">Select Subject</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bp-modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeAssignModal()">Cancel</button>
+        <button type="submit" id="btnSubmitAssign" class="btn-primary">Assign Subject</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/static/js/teachers.js?v=20261205"></script>
+{{template "footer" .}}

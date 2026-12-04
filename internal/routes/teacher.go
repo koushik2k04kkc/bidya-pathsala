@@ -15,6 +15,7 @@ func RegisterTeacherRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	handler := handlers.NewTeacherHandler(svc)
 
 	rg.GET("/teachers", handler.List)
+	rg.GET("/teachers/lookups", handler.GetLookups)
 
 	adminOnly := rg.Group("", middleware.RequireRole(models.RoleAdmin))
 	adminOnly.POST("/teachers", handler.Create)
