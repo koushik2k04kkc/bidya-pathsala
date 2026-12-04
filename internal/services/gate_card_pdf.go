@@ -59,24 +59,40 @@ func drawCardContent(pdf *fpdf.Fpdf, x, y float64, student *models.Student, toke
 		pdf.Rect(x, y, w, h, "FD")
 	}
 
-	// 2. Top Banner Header (School Name)
-	bannerH := 10.0
+	// 2. Top Banner Header (School Crest Logo + Name + Location)
+	bannerH := 11.0
 	pdf.SetFillColor(30, 58, 138) // Deep Blue
 	pdf.Rect(x, y, w, bannerH, "F")
 
-	pdf.SetXY(x, y+1.5)
-	pdf.SetFont("Arial", "B", 8)
-	pdf.SetTextColor(255, 255, 255)
 	schoolName := cfg.SchoolName
 	if schoolName == "" {
 		schoolName = DefaultGateSchoolName
 	}
-	pdf.CellFormat(w, 4, sanitizeCardText(strings.ToUpper(schoolName)), "", 1, "C", false, 0, "")
+	schoolAddr := cfg.SchoolAddress
+	if schoolAddr == "" {
+		schoolAddr = DefaultGateSchoolAddress
+	}
 
-	pdf.SetXY(x, y+5.5)
-	pdf.SetFont("Arial", "", 6)
+	logoPath, hasLogo := resolvePDFLogoPath(cfg.SchoolLogoPath)
+	textX := x
+	textW := w
+	if hasLogo {
+		logoSize := 8.6
+		opts := fpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}
+		pdf.ImageOptions(logoPath, x+2.5, y+1.2, logoSize, logoSize, false, opts, 0, "")
+		textX = x + 12.0
+		textW = w - 14.0
+	}
+
+	pdf.SetXY(textX, y+1.5)
+	pdf.SetFont("Arial", "B", 8)
+	pdf.SetTextColor(255, 255, 255)
+	pdf.CellFormat(textW, 4, sanitizeCardText(strings.ToUpper(schoolName)), "", 1, "C", false, 0, "")
+
+	pdf.SetXY(textX, y+5.8)
+	pdf.SetFont("Arial", "", 5.6)
 	pdf.SetTextColor(226, 232, 240)
-	pdf.CellFormat(w, 3, sanitizeCardText("STUDENT IDENTITY & SMART GATE PASS"), "", 1, "C", false, 0, "")
+	pdf.CellFormat(textW, 3.2, sanitizeCardText(schoolAddr+"  |  STUDENT SMART GATE ID"), "", 1, "C", false, 0, "")
 
 	// 3. QR Code (on the right: 28x28 mm at x+54, y+13)
 	qrSize := 28.0
@@ -129,8 +145,8 @@ func drawCardContent(pdf *fpdf.Fpdf, x, y float64, student *models.Student, toke
 	}
 
 	// 5. Student Details (Center Column)
-	detailsX := photoX + photoW + 3.0
-	detailsW := qrX - detailsX - 2.0
+	detailsX := photoX + photoW + 2.8
+	detailsW := qrX - detailsX - 1.5
 
 	studentName := "Student"
 	if student.User != nil && student.User.Name != "" {
@@ -147,6 +163,9 @@ func drawCardContent(pdf *fpdf.Fpdf, x, y float64, student *models.Student, toke
 	classSec := className
 	if sectionName != "" {
 		classSec = fmt.Sprintf("%s (%s)", className, sectionName)
+	}
+	if !strings.HasPrefix(strings.ToLower(classSec), "class") {
+		classSec = "Class: " + classSec
 	}
 
 	// Name rendering (auto shrink if long)
@@ -170,10 +189,10 @@ func drawCardContent(pdf *fpdf.Fpdf, x, y float64, student *models.Student, toke
 	}
 
 	pdf.SetXY(detailsX, detailsY)
-	pdf.SetFont("Arial", "", 6.5)
+	pdf.SetFont("Arial", "", 6.2)
 	pdf.SetTextColor(71, 85, 105)
 
-	pdf.CellFormat(detailsW, 3.5, sanitizeCardText("Class: "+classSec), "", 2, "L", false, 0, "")
+	pdf.CellFormat(detailsW, 3.5, sanitizeCardText(classSec), "", 2, "L", false, 0, "")
 	pdf.CellFormat(detailsW, 3.5, sanitizeCardText("Roll: "+student.RollNumber), "", 2, "L", false, 0, "")
 	pdf.CellFormat(detailsW, 3.5, sanitizeCardText(fmt.Sprintf("Student ID: %d", student.ID)), "", 2, "L", false, 0, "")
 
@@ -181,15 +200,16 @@ func drawCardContent(pdf *fpdf.Fpdf, x, y float64, student *models.Student, toke
 	pdf.SetXY(x+4.0, y+h-5.0)
 	pdf.SetFont("Arial", "I", 5)
 	pdf.SetTextColor(148, 163, 184)
-	pdf.CellFormat(w-8.0, 3, sanitizeCardText("Official Digital Pass - Property of "+schoolName), "", 0, "C", false, 0, "")
+	pdf.CellFormat(w-8.0, 3, sanitizeCardText("Official Digital Pass - "+schoolName+", "+schoolAddr), "", 0, "C", false, 0, "")
 
 	return nil
 }
 
 // GenerateSingleCardPDF produces an individual CR80-sized (86x54 mm) ID card PDF.
 func GenerateSingleCardPDF(student *models.Student, token string, cfg GateConfig) ([]byte, error) {
+	// Keep OrientationStr "P" when specifying explicit Wd > Ht in InitType, because fpdf swaps Wd/Ht for "L".
 	pdf := fpdf.NewCustom(&fpdf.InitType{
-		OrientationStr: "L",
+		OrientationStr: "P",
 		UnitStr:        "mm",
 		Size:           fpdf.SizeType{Wd: 86.0, Ht: 54.0},
 	})

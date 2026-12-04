@@ -367,9 +367,13 @@ func (s *GateService) CheckIn(token string, scannedBy uint, now time.Time, userA
 	studentID, tokenVersion, err := VerifyToken(token, s.cfg.QRSecret, s.cfg.QRPrefix)
 	if err != nil {
 		s.logScan(nil, scannedBy, models.ScanResultInvalidToken, tokenHint, now, userAgent)
+		msg := "Invalid QR code token: " + err.Error()
+		if strings.Contains(token, "/verify/") {
+			msg = "This is a Transcript/Certificate verification QR code, not a Student Gate ID Card QR. Please scan the Student ID Card from /gate/cards."
+		}
 		return &CheckInResponse{
 			Result:  models.ScanResultInvalidToken,
-			Message: "Invalid QR code token: " + err.Error(),
+			Message: msg,
 		}, nil
 	}
 

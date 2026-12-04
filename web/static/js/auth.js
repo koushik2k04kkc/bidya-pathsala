@@ -126,3 +126,27 @@ window.Auth = {
   login,
   verifyAuth,
 };
+
+// Global UI Helpers (Toast Notifications)
+window.UI = {
+  showToast(message, type = "info") {
+    let container = document.getElementById("global-toast-container");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "global-toast-container";
+      container.className = "global-toast-container";
+      document.body.appendChild(container);
+    }
+    const toast = document.createElement("div");
+    toast.className = `global-toast toast-${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transition = "opacity 0.25s ease";
+      setTimeout(() => {
+        if (toast.parentElement) container.removeChild(toast);
+      }, 260);
+    }, 3200);
+  },
+};

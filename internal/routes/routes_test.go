@@ -124,4 +124,31 @@ func TestRoutesRegistration(t *testing.T) {
 	if !strings.Contains(w.Body.String(), "Verification") {
 		t.Errorf("expected verify page to contain 'Verification'")
 	}
+
+	// 10. Students, Teachers, Calendar, Margin, Gate pages and custom SVG logo
+	extraPages := []struct {
+		path    string
+		snippet string
+	}{
+		{"/students", "Student Directory"},
+		{"/teachers", "Teacher Directory"},
+		{"/calendar", "Unified Academic Calendar"},
+		{"/margin", "Attendance Margin Calculator"},
+		{"/gate", "Smart Gate Check-In"},
+		{"/gate/cards", "Student ID Cards"},
+		{"/static/img/logo.svg", "<svg"},
+	}
+
+	for _, ep := range extraPages {
+		req, _ = http.NewRequest(http.MethodGet, ep.path, nil)
+		w = httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+
+		if w.Code != http.StatusOK {
+			t.Fatalf("expected 200 from %s, got %d", ep.path, w.Code)
+		}
+		if !strings.Contains(w.Body.String(), ep.snippet) {
+			t.Errorf("expected %s to contain %q", ep.path, ep.snippet)
+		}
+	}
 }

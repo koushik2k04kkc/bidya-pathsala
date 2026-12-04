@@ -18,7 +18,9 @@ const (
 	DefaultGateOpenFrom        = "05:00"
 	DefaultGateOpenUntil       = "16:00"
 	DefaultQRPrefix            = "VPQR1:"
-	DefaultGateSchoolName      = "Vidya Pathsala"
+	DefaultGateSchoolName      = "Bidya Pathsala"
+	DefaultGateSchoolAddress   = "Sylhet, Bangladesh"
+	DefaultGateSchoolLogoPath  = "web/static/img/logo.png"
 )
 
 // GateConfig holds runtime configurations for Smart Gate Check-In.
@@ -40,6 +42,8 @@ type GateConfig struct {
 	CloseMinute         int            `json:"close_minute"`
 	QRPrefix            string         `json:"qr_prefix"`
 	SchoolName          string         `json:"school_name"`
+	SchoolAddress       string         `json:"school_address"`
+	SchoolLogoPath      string         `json:"school_logo_path"`
 }
 
 // LoadGateConfig loads gate check-in configuration from environment variables.
@@ -119,6 +123,22 @@ func LoadGateConfig() (GateConfig, error) {
 		schoolName = DefaultGateSchoolName
 	}
 
+	schoolAddress := os.Getenv("SCHOOL_ADDRESS")
+	if schoolAddress == "" {
+		schoolAddress = os.Getenv("TRANSCRIPT_SCHOOL_ADDRESS")
+	}
+	if schoolAddress == "" {
+		schoolAddress = DefaultGateSchoolAddress
+	}
+
+	schoolLogoPath := os.Getenv("SCHOOL_LOGO_PATH")
+	if schoolLogoPath == "" {
+		schoolLogoPath = os.Getenv("TRANSCRIPT_SCHOOL_LOGO_PATH")
+	}
+	if schoolLogoPath == "" {
+		schoolLogoPath = DefaultGateSchoolLogoPath
+	}
+
 	return GateConfig{
 		AppEnv:              appEnv,
 		QRSecret:            qrSecret,
@@ -137,6 +157,8 @@ func LoadGateConfig() (GateConfig, error) {
 		CloseMinute:         cMin,
 		QRPrefix:            prefix,
 		SchoolName:          schoolName,
+		SchoolAddress:       schoolAddress,
+		SchoolLogoPath:      schoolLogoPath,
 	}, nil
 }
 

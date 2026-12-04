@@ -119,6 +119,12 @@ func (s *StudentService) CreateStudent(input CreateStudentInput) (*models.Studen
 		if err := tx.Create(&created).Error; err != nil {
 			return err
 		}
+		if err := tx.Create(&models.StudentQR{
+			StudentID: created.ID,
+			Version:   1,
+		}).Error; err != nil {
+			return err
+		}
 		return nil
 	})
 	if err != nil {
@@ -205,4 +211,13 @@ func (s *StudentService) DeleteStudent(id uint) error {
 		}
 		return tx.Delete(&student).Error
 	})
+}
+
+func (s *StudentService) GetLookups() ([]models.Class, error) {
+	if s.db == nil {
+		return []models.Class{}, nil
+	}
+	var classes []models.Class
+	err := s.db.Preload("Sections").Order("name ASC").Find(&classes).Error
+	return classes, err
 }

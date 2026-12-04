@@ -1,54 +1,209 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ .title }}</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-</head>
-<body>
-    <div class="container" style="max-width: 1100px; margin: 24px auto; padding: 0 16px;">
-        <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-            <h1>Student Management</h1>
-            <a href="/dashboard" class="btn">Back to Dashboard</a>
-        </header>
+{{template "header" .}}
+{{template "nav" .}}
 
-        <section class="card" style="margin-bottom:20px; padding:16px;">
-            <h3>Enroll New Student</h3>
-            <form id="studentForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-top:12px;">
-                <input type="text" id="stName" placeholder="Full Name" required>
-                <input type="email" id="stEmail" placeholder="Email" required>
-                <input type="password" id="stPassword" placeholder="Password (min 6)" required>
-                <input type="text" id="stRoll" placeholder="Roll Number" required>
-                <input type="number" id="stClassId" placeholder="Class ID" required>
-                <input type="number" id="stSectionId" placeholder="Section ID" required>
-                <input type="text" id="stGuardianName" placeholder="Guardian Name">
-                <input type="text" id="stGuardianPhone" placeholder="Guardian Phone">
-                <button type="submit" class="btn btn-primary">Add Student</button>
-            </form>
-            <p id="studentMsg" style="margin-top:8px;"></p>
-        </section>
-
-        <section class="card" style="padding:16px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3>All Students</h3>
-                <input type="text" id="studentSearch" placeholder="Search by name, roll, email...">
-            </div>
-            <table style="width:100%; border-collapse:collapse;">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Roll</th>
-                        <th>Email</th>
-                        <th>Guardian</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="studentsTableBody"></tbody>
-            </table>
-        </section>
+<main class="main-content">
+  <!-- Page Header -->
+  <div class="bp-page-header">
+    <div>
+      <h1>🎒 Student Directory</h1>
+      <p>Manage student enrollment, class &amp; section assignments, profiles, and guardian contacts.</p>
     </div>
-    <script src="/static/js/students.js"></script>
-</body>
-</html>
+    <div>
+      <button type="button" id="btn-open-enroll" class="btn-primary" style="display: none;">
+        <span>➕ Enroll Student</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Role Access Notice (for unauthorized roles) -->
+  <div id="access-notice" class="alert-box alert-error" style="display: none;"></div>
+
+  <div id="students-workspace">
+    <!-- Summary KPI Row -->
+    <div class="kpi-grid" style="margin-bottom: 1.35rem;">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Total Students</div>
+          <div class="kpi-value" id="stat-total-students">0</div>
+        </div>
+        <div class="kpi-icon" style="background: #eff6ff; color: #2563eb;">🎒</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Active Enrolled</div>
+          <div class="kpi-value" id="stat-active-students">0</div>
+        </div>
+        <div class="kpi-icon" style="background: #f0fdf4; color: #16a34a;">✅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Classes</div>
+          <div class="kpi-value" id="stat-total-classes">0</div>
+        </div>
+        <div class="kpi-icon" style="background: #fef3c7; color: #d97706;">🏫</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Showing</div>
+          <div class="kpi-value" id="stat-filtered-count">0</div>
+        </div>
+        <div class="kpi-icon" style="background: #f3e8ff; color: #7e22ce;">🔍</div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Card -->
+    <div class="card">
+      <div class="bp-toolbar">
+        <div class="bp-toolbar-filters">
+          <input type="text" id="studentSearch" class="form-input" style="max-width: 280px;" placeholder="Search by name, roll number, or email...">
+          <select id="filterClass" class="form-input" style="max-width: 190px;">
+            <option value="">All Classes</option>
+          </select>
+          <select id="filterSection" class="form-input" style="max-width: 190px;">
+            <option value="">All Sections</option>
+          </select>
+          <button type="button" id="btnResetFilters" class="btn btn-outline btn-sm">Reset</button>
+        </div>
+      </div>
+
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Roll</th>
+              <th>Class &amp; Section</th>
+              <th>Guardian</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">Loading student records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Create / Edit Student Modal -->
+<div id="student-modal-backdrop" class="bp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+  <div class="bp-modal">
+    <div class="bp-modal-header">
+      <h2 id="student-modal-title" class="bp-modal-title">Enroll New Student</h2>
+      <button type="button" class="bp-modal-close" onclick="closeStudentModal()">&times;</button>
+    </div>
+
+    <form id="studentModalForm">
+      <div class="bp-modal-body">
+        <input type="hidden" id="editStudentId" value="">
+        <div id="modalFormError" class="alert-box alert-error" style="display: none;"></div>
+
+        <div class="bp-form-grid">
+          <div class="form-group">
+            <label for="stName" class="form-label">Full Name *</label>
+            <input type="text" id="stName" class="form-input" placeholder="e.g. Rahim Ahmed" required>
+          </div>
+
+          <div class="form-group">
+            <label for="stRoll" class="form-label">Roll Number *</label>
+            <input type="text" id="stRoll" class="form-input" placeholder="e.g. 1001" required>
+          </div>
+
+          <div class="form-group" id="emailFieldGroup">
+            <label for="stEmail" class="form-label">Email Address *</label>
+            <input type="email" id="stEmail" class="form-input" placeholder="student@vidyapathsala.edu.bd" required>
+          </div>
+
+          <div class="form-group" id="passwordFieldGroup">
+            <label for="stPassword" class="form-label">Password (min 6 chars) *</label>
+            <input type="password" id="stPassword" class="form-input" placeholder="••••••" minlength="6" required>
+          </div>
+
+          <div class="form-group">
+            <label for="stClassId" class="form-label">Class *</label>
+            <select id="stClassId" class="form-input" required>
+              <option value="">Select Class</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="stSectionId" class="form-label">Section *</label>
+            <select id="stSectionId" class="form-input" required>
+              <option value="">Select Section</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="stGender" class="form-label">Gender</label>
+            <select id="stGender" class="form-input">
+              <option value="">Select Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="stDOB" class="form-label">Date of Birth</label>
+            <input type="date" id="stDOB" class="form-input">
+          </div>
+
+          <div class="form-group">
+            <label for="stGuardianName" class="form-label">Guardian Name</label>
+            <input type="text" id="stGuardianName" class="form-input" placeholder="Parent / Guardian full name">
+          </div>
+
+          <div class="form-group">
+            <label for="stGuardianPhone" class="form-label">Guardian Phone</label>
+            <input type="text" id="stGuardianPhone" class="form-input" placeholder="017XXXXXXXX">
+          </div>
+
+          <div class="form-group">
+            <label for="stGuardianEmail" class="form-label">Guardian Email</label>
+            <input type="email" id="stGuardianEmail" class="form-input" placeholder="parent@example.com">
+          </div>
+
+          <div class="form-group" id="activeStatusGroup" style="display: none;">
+            <label for="stIsActive" class="form-label">Account Status</label>
+            <select id="stIsActive" class="form-input">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+
+          <div class="form-group bp-form-full" style="margin-bottom: 0;">
+            <label for="stAddress" class="form-label">Home Address</label>
+            <input type="text" id="stAddress" class="form-input" placeholder="Street, Area, City">
+          </div>
+        </div>
+      </div>
+
+      <div class="bp-modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeStudentModal()">Cancel</button>
+        <button type="submit" id="btnSubmitStudent" class="btn-primary">Save Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- View Student Profile Modal -->
+<div id="profile-modal-backdrop" class="bp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+  <div class="bp-modal">
+    <div class="bp-modal-header">
+      <h2 id="profile-modal-title" class="bp-modal-title">Student Profile</h2>
+      <button type="button" class="bp-modal-close" onclick="closeProfileModal()">&times;</button>
+    </div>
+    <div class="bp-modal-body" id="profileModalBody"></div>
+    <div class="bp-modal-footer" style="justify-content: space-between; flex-wrap: wrap;">
+      <div id="profileQuickLinks" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
+      <button type="button" class="btn btn-outline" onclick="closeProfileModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/students.js?v=20261206"></script>
+{{template "footer" .}}

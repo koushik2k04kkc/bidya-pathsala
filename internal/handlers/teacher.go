@@ -119,6 +119,18 @@ func (h *TeacherHandler) AssignSubject(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"assignment": assignment})
 }
 
+func (h *TeacherHandler) GetLookups(c *gin.Context) {
+	classes, subjects, err := h.svc.GetLookups()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load teacher lookups"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"classes":  classes,
+		"subjects": subjects,
+	})
+}
+
 func (h *TeacherHandler) ServeTeachersPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "teachers.html", gin.H{
 		"title": "Teachers - Bidya Pathsala",

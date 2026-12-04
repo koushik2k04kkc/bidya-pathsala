@@ -100,7 +100,10 @@ async function loadClassLookups() {
     const res = await Auth.fetchWithAuth("/api/gate/lookups");
     if (!res.ok) throw new Error("Failed to load lookups");
     const data = await res.json();
-    currentLookups = Array.isArray(data) ? data : [];
+    currentLookups = (Array.isArray(data) ? data : []).sort((a, b) => {
+      const c = String(a.class_name || "").localeCompare(String(b.class_name || ""), undefined, { numeric: true });
+      return c !== 0 ? c : String(a.section_name || "").localeCompare(String(b.section_name || ""), undefined, { numeric: true });
+    });
 
     const select = document.getElementById("filter-class");
     if (!select) return;
@@ -111,11 +114,13 @@ async function loadClassLookups() {
     }
 
     select.innerHTML = `<option value="">-- Choose Class & Section --</option>` +
-      currentLookups.map((l) => `
+      currentLookups.map((l) => {
+        const sec = String(l.section_name || "").toLowerCase().startsWith("section") ? l.section_name : `Section ${l.section_name}`;
+        return `
         <option value="${l.class_id}_${l.section_id}">
-          ${escapeHTML(l.class_name)} &bull; Section ${escapeHTML(l.section_name)} (${l.student_count} students)
-        </option>
-      `).join("");
+          ${escapeHTML(l.class_name)} &bull; ${escapeHTML(sec)} (${l.student_count} students)
+        </option>`;
+      }).join("");
   } catch (err) {
     console.error("Error loading lookups:", err);
     showToast("Failed to load class list", "error");

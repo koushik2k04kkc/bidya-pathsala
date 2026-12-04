@@ -1,113 +1,109 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ .Title }}</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1e293b; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-    .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; background: #fff; }
-    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; }
-    .field { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 160px; }
-    label { font-size: 0.85rem; font-weight: 600; color: #475569; }
-    input, select, button { padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
-    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
-    button:hover { background: #1d4ed8; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
-    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.9rem; text-align: center; }
-    .stat-val { font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem; }
-    .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
-    .safe { background: #dcfce7; color: #166534; }
-    .warning { background: #fef9c3; color: #854d0e; }
-    .danger { background: #fee2e2; color: #991b1b; }
-    .no_data { background: #f1f5f9; color: #475569; }
-    .msg { margin-top: 0.75rem; font-size: 0.9rem; }
-    .error { color: #dc2626; }
-    .success { color: #16a34a; }
-    .hidden { display: none; }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <h1>Attendance Margin Calculator</h1>
-    <a href="/dashboard">Back to Dashboard</a>
-  </div>
+{{template "header" .}}
+<style>
+  .margin-wrap { max-width: 960px; margin: 0 auto; }
+  .margin-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.35rem; margin-bottom: 1.25rem; background: #fff; box-shadow: var(--shadow-sm); }
+  .margin-row { display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: flex-end; }
+  .margin-field { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 170px; }
+  .margin-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+  .margin-field input, .margin-field select { padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; font-family: inherit; background: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
+  .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; text-align: center; }
+  .stat-val { font-size: 1.55rem; font-weight: 800; margin-top: 0.25rem; color: var(--text-main); }
+  .safe { background: #dcfce7; color: #166534; }
+  .warning { background: #fef9c3; color: #854d0e; }
+  .danger { background: #fee2e2; color: #991b1b; }
+  .no_data { background: #f1f5f9; color: #475569; }
+  .msg { margin-top: 0.75rem; font-size: 0.9rem; }
+  .error { color: #dc2626; }
+  .success { color: #16a34a; }
+  .hidden { display: none !important; }
+</style>
+{{template "nav" .}}
 
-  <!-- Filter / Picker Card -->
-  <div class="card">
-    <div class="row">
-      <div class="field" id="studentPickerWrap">
-        <label for="studentSelect">Select Student</label>
-        <select id="studentSelect">
-          <option value="">Loading students...</option>
-        </select>
-      </div>
-      <div class="field" style="max-width: 180px;">
-        <label for="targetInput">Target Attendance (%)</label>
-        <input type="number" id="targetInput" value="75" min="1" max="99" />
-      </div>
+<main class="main-content">
+  <div class="margin-wrap">
+    <div class="bp-page-header">
       <div>
-        <button id="checkBtn" type="button">Calculate Margin</button>
+        <h1>📊 Attendance Margin Calculator</h1>
+        <p>Track attendance progress against the required target and safely plan leave days.</p>
       </div>
     </div>
-    <div id="marginError" class="msg error"></div>
-  </div>
 
-  <!-- Result Card -->
-  <div class="card hidden" id="resultCard">
-    <div class="header" style="margin-bottom: 0.5rem;">
-      <div>
-        <h2 id="studentTitle" style="margin: 0;">-</h2>
-        <small id="studentRoll" style="color: #64748b;"></small>
+    <!-- Filter / Picker Card -->
+    <div class="margin-card">
+      <div class="margin-row">
+        <div class="margin-field" id="studentPickerWrap">
+          <label for="studentSelect">Select Student</label>
+          <select id="studentSelect">
+            <option value="">Loading students...</option>
+          </select>
+        </div>
+        <div class="margin-field" style="max-width: 190px;">
+          <label for="targetInput">Target Attendance (%)</label>
+          <input type="number" id="targetInput" value="75" min="1" max="99" />
+        </div>
+        <div>
+          <button id="checkBtn" type="button" class="btn-primary">Calculate Margin</button>
+        </div>
       </div>
-      <span id="statusBadge" class="badge no_data">-</span>
+      <div id="marginError" class="msg error"></div>
     </div>
-    <p id="adviceText" style="margin: 0.5rem 0 1rem; color: #334155;"></p>
 
-    <div class="stats">
-      <div class="stat-box">
-        <div>Current %</div>
-        <div class="stat-val" id="currentPct">0%</div>
+    <!-- Result Card -->
+    <div class="margin-card hidden" id="resultCard">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <div>
+          <h2 id="studentTitle" style="margin: 0; font-size: 1.25rem;">-</h2>
+          <small id="studentRoll" style="color: #64748b;"></small>
+        </div>
+        <span id="statusBadge" class="badge no_data">-</span>
       </div>
-      <div class="stat-box">
-        <div>Attended / Total</div>
-        <div class="stat-val" id="attendedTotal">0 / 0</div>
-      </div>
-      <div class="stat-box">
-        <div>Can Safely Bunk</div>
-        <div class="stat-val" id="canBunk">0</div>
-      </div>
-      <div class="stat-box">
-        <div>Must Attend Next</div>
-        <div class="stat-val" id="mustAttend">0</div>
+      <p id="adviceText" style="margin: 0.5rem 0 1rem; color: #334155;"></p>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Current %</div>
+          <div class="stat-val" id="currentPct">0%</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Attended / Total</div>
+          <div class="stat-val" id="attendedTotal">0 / 0</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Can Safely Bunk</div>
+          <div class="stat-val" id="canBunk">0</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Must Attend Next</div>
+          <div class="stat-val" id="mustAttend">0</div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Quick Mark Attendance (Admin / Teacher) -->
-  <div class="card hidden" id="markCard">
-    <h3 style="margin-top: 0;">Quick Mark Daily Attendance</h3>
-    <form id="markForm" class="row">
-      <div class="field">
-        <label for="markDate">Date</label>
-        <input type="date" id="markDate" required />
-      </div>
-      <div class="field">
-        <label for="markStatus">Status</label>
-        <select id="markStatus">
-          <option value="present">Present</option>
-          <option value="late">Late</option>
-          <option value="absent">Absent</option>
-        </select>
-      </div>
-      <div>
-        <button type="submit">Save Attendance</button>
-      </div>
-    </form>
-    <div id="markMsg" class="msg"></div>
+    <!-- Quick Mark Attendance (Admin / Teacher) -->
+    <div class="margin-card hidden" id="markCard">
+      <h3 style="margin: 0 0 0.85rem;">Quick Mark Daily Attendance</h3>
+      <form id="markForm" class="margin-row">
+        <div class="margin-field">
+          <label for="markDate">Date</label>
+          <input type="date" id="markDate" required />
+        </div>
+        <div class="margin-field">
+          <label for="markStatus">Status</label>
+          <select id="markStatus">
+            <option value="present">Present</option>
+            <option value="late">Late</option>
+            <option value="absent">Absent</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn-primary">Save Attendance</button>
+        </div>
+      </form>
+      <div id="markMsg" class="msg"></div>
+    </div>
   </div>
+</main>
 
-  <script src="/static/js/margin.js"></script>
-</body>
-</html>
+<script src="/static/js/margin.js"></script>
+{{template "footer" .}}

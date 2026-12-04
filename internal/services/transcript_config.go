@@ -7,9 +7,9 @@ import (
 
 const (
 	DefaultTranscriptSchoolName     = "Bidya Pathsala"
-	DefaultTranscriptSchoolAddress  = "123 Education Ave, Dhaka, Bangladesh"
+	DefaultTranscriptSchoolAddress  = "Zindabazar, Sylhet-3100, Bangladesh"
 	DefaultTranscriptSchoolPhone    = "+880 1700-000000"
-	DefaultTranscriptSchoolLogoPath = "web/static/img/logo-placeholder.png"
+	DefaultTranscriptSchoolLogoPath = "web/static/img/logo.png"
 	DefaultTranscriptPrincipalName  = "Headmaster / Principal"
 	DefaultTranscriptPublicBaseURL  = "http://localhost:8080"
 	DefaultFailMakesGPAZero         = true
