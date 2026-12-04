@@ -6,7 +6,7 @@
   <section class="dashboard-hero">
     <div>
       <h1 id="welcome-title">Welcome to Bidya Pathsala</h1>
-      <p id="welcome-subtitle">School Management &amp; Smart Campus Platform &bull; <span id="today-date-label"></span></p>
+      <p id="welcome-subtitle">Smart Campus &amp; School Management System &bull; <span id="today-date-label"></span></p>
     </div>
     <div class="hero-actions" id="hero-quick-actions">
       <a href="/calendar" class="btn-hero">📅 Calendar</a>
@@ -25,7 +25,7 @@
 
     <div class="kpi-card">
       <div>
-        <div class="kpi-label">Total Teachers</div>
+        <div class="kpi-label">Faculty Members</div>
         <div class="kpi-value" id="kpi-teachers"><span class="skeleton" style="display:inline-block;width:48px;height:26px;"></span></div>
       </div>
       <div class="kpi-icon" style="background: #f0fdf4; color: #16a34a;">👨‍🏫</div>
@@ -56,11 +56,11 @@
     </div>
   </section>
 
-  <!-- Core Directory Modules -->
+  <!-- Student & Faculty Directory -->
   <section>
     <h2 class="section-title">
-      <span>Core Directory &amp; Foundation</span>
-      <span class="badge-tag badge-core">Core</span>
+      <span>Student &amp; Faculty Directory</span>
+      <span class="badge-tag badge-core">Directory</span>
     </h2>
     <div class="modules-grid">
       <div class="module-card" data-roles="admin,teacher">
@@ -69,14 +69,10 @@
             <h3 class="module-card-title"><a href="/students">🎒 Student Management</a></h3>
             <span class="status-active">Active</span>
           </div>
-          <p class="module-card-desc">Enrollment, student profiles, class/section allocation, and guardian directory.</p>
-          <div class="module-card-actions">
-            <a href="/students" class="btn btn-sm btn-outline">Open Students &rarr;</a>
-          </div>
+          <p class="module-card-desc">Manage student enrollment, profiles, class/section allocation, and guardian contacts.</p>
         </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/students">/students</a></code></span>
-          <span>API: <code>/api/students</code></span>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/students" class="btn btn-sm btn-outline">Open Students &rarr;</a>
         </div>
       </div>
 
@@ -86,14 +82,10 @@
             <h3 class="module-card-title"><a href="/teachers">👨‍🏫 Teacher Directory</a></h3>
             <span class="status-active">Active</span>
           </div>
-          <p class="module-card-desc">Teacher profiles, qualifications, and subject-class assignments.</p>
-          <div class="module-card-actions">
-            <a href="/teachers" class="btn btn-sm btn-outline">Open Teachers &rarr;</a>
-          </div>
+          <p class="module-card-desc">Browse teacher profiles, qualifications, and subject-class assignments.</p>
         </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/teachers">/teachers</a></code></span>
-          <span>API: <code>/api/teachers</code></span>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/teachers" class="btn btn-sm btn-outline">Open Teachers &rarr;</a>
         </div>
       </div>
 
@@ -103,11 +95,10 @@
             <h3 class="module-card-title">📝 Exams &amp; Results</h3>
             <span class="status-placeholder">Coming Soon</span>
           </div>
-          <p class="module-card-desc">Term exams, class tests, marks entry, and GPA calculations on 5.0 scale.</p>
+          <p class="module-card-desc">Term exams, class tests, marks entry, and GPA calculations on a 5.0 scale.</p>
         </div>
-        <div class="module-card-footer">
-          <span>Target: <code>/api/results</code></span>
-          <span>Schema Ready</span>
+        <div class="module-card-footer" style="border-top: none; padding-top: 0;">
+          <span>Scheduled in upcoming release</span>
         </div>
       </div>
 
@@ -117,21 +108,20 @@
             <h3 class="module-card-title">💳 Fee Management</h3>
             <span class="status-placeholder">Coming Soon</span>
           </div>
-          <p class="module-card-desc">Monthly fees tracking, paid status, dues, and payment recording.</p>
+          <p class="module-card-desc">Monthly tuition tracking, payment history, receipts, and overdue reminders.</p>
         </div>
-        <div class="module-card-footer">
-          <span>Target: <code>/api/fees</code></span>
-          <span>Schema Ready</span>
+        <div class="module-card-footer" style="border-top: none; padding-top: 0;">
+          <span>Scheduled in upcoming release</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Koushik's Modules -->
+  <!-- Academic Performance & Examinations -->
   <section>
     <h2 class="section-title">
-      <span>Analytics, Documents &amp; Gate Security</span>
-      <span class="badge-tag badge-koushik">Analytics &amp; Security</span>
+      <span>Academic Performance &amp; Examinations</span>
+      <span class="badge-tag badge-koushik">Academics</span>
     </h2>
     <div class="modules-grid">
       <div class="module-card" data-roles="admin,teacher,student">
@@ -140,14 +130,10 @@
             <h3 class="module-card-title"><a href="/forecast">📈 Grade Forecaster</a></h3>
             <span class="status-active">Active</span>
           </div>
-          <p class="module-card-desc">What-if GPA simulator: predict final GPA from current &amp; expected marks.</p>
-          <div class="module-card-actions">
-            <a href="/forecast" class="btn btn-sm btn-outline">Open Forecaster &rarr;</a>
-          </div>
+          <p class="module-card-desc">Interactive GPA simulator to predict final results and plan target scores.</p>
         </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/forecast">/forecast</a></code></span>
-          <span>API: <code>/api/forecast</code></span>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/forecast" class="btn btn-sm btn-outline">Open Forecaster &rarr;</a>
         </div>
       </div>
 
@@ -157,15 +143,11 @@
             <h3 class="module-card-title"><a href="/seating">🪑 Exam Seating Planner</a></h3>
             <span class="status-active">Active</span>
           </div>
-          <p class="module-card-desc">Auto hall allocation with shuffled roll numbers and printable seating charts.</p>
-          <div class="module-card-actions">
-            <a href="/seating" class="btn btn-sm btn-outline">Open Seating &rarr;</a>
-            <a href="/seating/halls" class="btn btn-sm btn-outline" data-roles="admin">Halls</a>
-          </div>
+          <p class="module-card-desc">Automated exam hall allocation with anti-cheating interleaving and printable charts.</p>
         </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/seating">/seating</a></code></span>
-          <span>Halls: <code><a href="/seating/halls">/seating/halls</a></code></span>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/seating" class="btn btn-sm btn-outline">Open Seating &rarr;</a>
+          <a href="/seating/halls" class="btn btn-sm btn-outline" data-roles="admin">Manage Halls</a>
         </div>
       </div>
 
@@ -175,126 +157,10 @@
             <h3 class="module-card-title"><a href="/transcripts">📜 Transcript &amp; Certificates</a></h3>
             <span class="status-active">Active</span>
           </div>
-          <p class="module-card-desc">One-click official transcript and testimonial PDF generator with QR verification.</p>
-          <div class="module-card-actions">
-            <a href="/transcripts" class="btn btn-sm btn-outline">Open Transcripts &rarr;</a>
-          </div>
+          <p class="module-card-desc">Generate official academic transcripts, testimonials, and bonafide certificates with QR verification.</p>
         </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/transcripts">/transcripts</a></code></span>
-          <span>API: <code>/api/transcripts</code></span>
-        </div>
-      </div>
-
-      <div class="module-card" data-roles="admin">
-        <div>
-          <div class="module-card-header">
-            <h3 class="module-card-title"><a href="/alerts">📢 Parent Alert Engine</a></h3>
-            <span class="status-active">Active</span>
-          </div>
-          <p class="module-card-desc">Automated alerts to parents on low attendance (&lt;75%) or overdue fees.</p>
-          <div class="module-card-actions">
-            <a href="/alerts" class="btn btn-sm btn-outline">Open Alerts &rarr;</a>
-          </div>
-        </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/alerts">/alerts</a></code></span>
-          <span>API: <code>/api/alerts</code></span>
-        </div>
-      </div>
-
-      <div class="module-card" data-roles="admin,gate_staff,student">
-        <div>
-          <div class="module-card-header">
-            <h3 class="module-card-title"><a href="/gate">🚪 Smart Gate QR Check-In</a></h3>
-            <span class="status-active">Active</span>
-          </div>
-          <p class="module-card-desc">Student ID card QR scanning at gate with instant arrival alerts for parents.</p>
-          <div class="module-card-actions">
-            <a href="/gate" class="btn btn-sm btn-outline" data-roles="admin,gate_staff">Open Scanner &rarr;</a>
-            <a href="/gate/cards" class="btn btn-sm btn-outline" data-roles="admin,student">ID Cards &rarr;</a>
-          </div>
-        </div>
-        <div class="module-card-footer">
-          <span>Scanner: <code><a href="/gate">/gate</a></code></span>
-          <span>Cards: <code><a href="/gate/cards">/gate/cards</a></code></span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Badhon's Modules -->
-  <section>
-    <h2 class="section-title">
-      <span>Smart Campus Operations</span>
-      <span class="badge-tag badge-badhon">Operations</span>
-    </h2>
-    <div class="modules-grid">
-      <div class="module-card" data-roles="admin,teacher,student">
-        <div>
-          <div class="module-card-header">
-            <h3 class="module-card-title"><a href="/margin">📊 Attendance Margin Calculator</a></h3>
-            <span class="status-active">Active</span>
-          </div>
-          <p class="module-card-desc">Safe bunk tracker: classes needed to keep 75% or safely missable classes.</p>
-          <div class="module-card-actions">
-            <a href="/margin" class="btn btn-sm btn-outline">Open Margin &rarr;</a>
-          </div>
-        </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/margin">/margin</a></code></span>
-          <span>API: <code>/api/attendance/margin</code></span>
-        </div>
-      </div>
-
-      <div class="module-card" data-roles="admin,teacher,student">
-        <div>
-          <div class="module-card-header">
-            <h3 class="module-card-title"><a href="/calendar">📅 Unified Academic Calendar</a></h3>
-            <span class="status-active">Active</span>
-          </div>
-          <p class="module-card-desc">Assignments, class tests, and term finals aggregated in one calendar view.</p>
-          <div class="module-card-actions">
-            <a href="/calendar" class="btn btn-sm btn-outline">Open Calendar &rarr;</a>
-          </div>
-        </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/calendar">/calendar</a></code></span>
-          <span>API: <code>/api/calendar/events</code></span>
-        </div>
-      </div>
-
-      <div class="module-card" data-roles="admin,teacher">
-        <div>
-          <div class="module-card-header">
-            <h3 class="module-card-title"><a href="/proxy">🔄 Smart Proxy Engine</a></h3>
-            <span class="status-active">Active</span>
-          </div>
-          <p class="module-card-desc">Auto-assign free teachers as substitutes and notify when a teacher is absent.</p>
-          <div class="module-card-actions">
-            <a href="/proxy" class="btn btn-sm btn-outline">Open Proxy &rarr;</a>
-          </div>
-        </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/proxy">/proxy</a></code></span>
-          <span>API: <code>/api/proxy</code></span>
-        </div>
-      </div>
-
-      <div class="module-card" data-roles="admin,teacher,student">
-        <div>
-          <div class="module-card-header">
-            <h3 class="module-card-title"><a href="/clubs">🎭 Clubs &amp; Events Hub</a></h3>
-            <span class="status-active">Active</span>
-          </div>
-          <p class="module-card-desc">Club registration, member history, and extracurricular events feed.</p>
-          <div class="module-card-actions">
-            <a href="/clubs" class="btn btn-sm btn-outline">Open Clubs &rarr;</a>
-          </div>
-        </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/clubs">/clubs</a></code></span>
-          <span>API: <code>/api/clubs</code></span>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/transcripts" class="btn btn-sm btn-outline">Open Transcripts &rarr;</a>
         </div>
       </div>
 
@@ -304,14 +170,98 @@
             <h3 class="module-card-title"><a href="/question-bank">📚 Question Bank Vault</a></h3>
             <span class="status-active">Active</span>
           </div>
-          <p class="module-card-desc">Past exam papers (PDF/Image) filterable by subject, session, and exam type.</p>
-          <div class="module-card-actions">
-            <a href="/question-bank" class="btn btn-sm btn-outline">Open Vault &rarr;</a>
-          </div>
+          <p class="module-card-desc">Archive of past exam papers and study suggestions organized by subject and session.</p>
         </div>
-        <div class="module-card-footer">
-          <span>Route: <code><a href="/question-bank">/question-bank</a></code></span>
-          <span>API: <code>/api/question-bank</code></span>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/question-bank" class="btn btn-sm btn-outline">Open Vault &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Smart Attendance, Gate & Campus Life -->
+  <section>
+    <h2 class="section-title">
+      <span>Smart Attendance, Gate &amp; Campus Life</span>
+      <span class="badge-tag badge-badhon">Campus Operations</span>
+    </h2>
+    <div class="modules-grid">
+      <div class="module-card" data-roles="admin,gate_staff,student">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title"><a href="/gate">🚪 Smart Gate QR Check-In</a></h3>
+            <span class="status-active">Active</span>
+          </div>
+          <p class="module-card-desc">Scan student QR ID cards at the school gate for instant attendance and parent arrival alerts.</p>
+        </div>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/gate" class="btn btn-sm btn-outline" data-roles="admin,gate_staff">Open Scanner &rarr;</a>
+          <a href="/gate/cards" class="btn btn-sm btn-outline" data-roles="admin,student">ID Cards &amp; QR</a>
+        </div>
+      </div>
+
+      <div class="module-card" data-roles="admin">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title"><a href="/alerts">📢 Parent Alert Engine</a></h3>
+            <span class="status-active">Active</span>
+          </div>
+          <p class="module-card-desc">Automated SMS and email notifications to parents for low attendance or overdue fees.</p>
+        </div>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/alerts" class="btn btn-sm btn-outline">Open Alerts &rarr;</a>
+        </div>
+      </div>
+
+      <div class="module-card" data-roles="admin,teacher,student">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title"><a href="/margin">📊 Attendance Margin Calculator</a></h3>
+            <span class="status-active">Active</span>
+          </div>
+          <p class="module-card-desc">Track attendance percentage and calculate classes needed to maintain the 75% requirement.</p>
+        </div>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/margin" class="btn btn-sm btn-outline">Open Margin &rarr;</a>
+        </div>
+      </div>
+
+      <div class="module-card" data-roles="admin,teacher,student">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title"><a href="/calendar">📅 Unified Academic Calendar</a></h3>
+            <span class="status-active">Active</span>
+          </div>
+          <p class="module-card-desc">View exams, holidays, and school events in one schedule with calendar export.</p>
+        </div>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/calendar" class="btn btn-sm btn-outline">Open Calendar &rarr;</a>
+        </div>
+      </div>
+
+      <div class="module-card" data-roles="admin,teacher">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title"><a href="/proxy">🔄 Smart Proxy Engine</a></h3>
+            <span class="status-active">Active</span>
+          </div>
+          <p class="module-card-desc">Automatically assign available substitute teachers and send class coverage alerts.</p>
+        </div>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/proxy" class="btn btn-sm btn-outline">Open Proxy &rarr;</a>
+        </div>
+      </div>
+
+      <div class="module-card" data-roles="admin,teacher,student">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title"><a href="/clubs">🎭 Clubs &amp; Events Hub</a></h3>
+            <span class="status-active">Active</span>
+          </div>
+          <p class="module-card-desc">Manage student clubs, memberships, and upcoming extracurricular campus events.</p>
+        </div>
+        <div class="module-card-actions" style="margin-bottom: 0;">
+          <a href="/clubs" class="btn btn-sm btn-outline">Open Clubs &rarr;</a>
         </div>
       </div>
     </div>
@@ -321,7 +271,7 @@
   <section class="card" style="margin-bottom: 1rem;">
     <div class="module-card-header" style="margin-bottom: 0.9rem;">
       <h2 class="section-title" style="margin: 0;">⚡ Recent Campus Activity</h2>
-      <span style="font-size: 0.78rem; color: var(--text-muted);">Live feed</span>
+      <span style="font-size: 0.78rem; color: var(--text-muted);">Live updates</span>
     </div>
     <ul class="activity-list" id="recent-activity-list">
       <li class="activity-item" style="color: var(--text-muted);">Loading recent activity...</li>
@@ -391,7 +341,7 @@
 
     // Filter module cards & sub-actions by role
     document.querySelectorAll("[data-roles]").forEach((el) => {
-      if (el.closest(".app-sidebar")) return; // handled by layout.html
+      if (el.closest(".app-sidebar")) return;
       const allowed = (el.getAttribute("data-roles") || "").split(",").map((r) => r.trim());
       if (allowed.length > 0 && !allowed.includes(user.role)) {
         el.style.display = "none";

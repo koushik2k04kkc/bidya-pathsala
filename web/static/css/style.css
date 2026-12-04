@@ -439,8 +439,11 @@ body.sidebar-collapsed .nav-link {
 }
 
 .btn-primary {
-  width: 100%;
-  padding: 0.7rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.15rem;
   font-size: 0.9rem;
   font-weight: 600;
   font-family: inherit;
@@ -450,6 +453,11 @@ body.sidebar-collapsed .nav-link {
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.15s ease;
+}
+
+.auth-card .btn-primary {
+  width: 100%;
+  padding: 0.72rem 1rem;
 }
 
 .btn-primary:hover {
