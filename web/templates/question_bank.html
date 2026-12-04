@@ -12,13 +12,15 @@
 
   .qb-grid {
     display: grid;
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 370px 1fr;
     gap: 1.5rem;
     align-items: start;
   }
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .qb-grid { grid-template-columns: 1fr; }
   }
+
+  .qb-right-col { display: flex; flex-direction: column; gap: 1.5rem; }
 
   .qb-card h2 {
     font-size: 1.05rem;
@@ -35,25 +37,62 @@
     padding: 0.55rem 0.75rem;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-family: inherit;
     background-color: #ffffff;
   }
+  .qb-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+  .qb-checkbox { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--text-main); cursor: pointer; margin-bottom: 0.9rem; }
+  .qb-checkbox input { width: auto; }
+  .qb-help { font-size: 0.75rem; color: #64748b; margin-top: 0.2rem; display: block; }
 
   .filter-bar { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 1.15rem; align-items: center; }
   .filter-bar select, .filter-bar input { padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff; }
-  .filter-bar input { flex: 1; min-width: 180px; }
+  .filter-bar input { flex: 1; min-width: 160px; }
 
   .entry-list { display: flex; flex-direction: column; gap: 0.85rem; }
   .entry-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; background-color: #f8fafc; }
+  .entry-item.pending-item { border-color: #fcd34d; background-color: #fffbeb; }
   .entry-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.45rem; }
-  .entry-title { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+  .entry-title { font-size: 0.98rem; font-weight: 700; color: var(--text-main); }
+  .badge-group { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: flex-end; }
+
   .badge-question { background-color: #dbeafe; color: #1e40af; }
   .badge-suggestion { background-color: #fef3c7; color: #92400e; }
+  .badge-hot { background-color: #fee2e2; color: #b91c1c; }
+  .badge-high { background-color: #ffedd5; color: #c2410c; }
+  .badge-backup { background-color: #e2e8f0; color: #334155; }
+  .badge-important { background-color: #ede9fe; color: #6d28d9; }
+  .badge-pending { background-color: #fef08a; color: #854d0e; }
+
   .entry-meta { font-size: 0.82rem; color: #475569; margin-bottom: 0.45rem; }
   .entry-details { font-size: 0.88rem; color: #334155; margin-bottom: 0.65rem; white-space: pre-line; }
+
+  .solution-box {
+    margin: 0.6rem 0;
+    padding: 0.65rem 0.85rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 0.86rem;
+  }
+  .solution-box summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+  .solution-content { margin-top: 0.5rem; color: #1e293b; white-space: pre-line; }
+
+  .topic-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .topic-pill {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
   .entry-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; padding-top: 0.55rem; border-top: 1px solid #e2e8f0; }
-  .resource-link { font-size: 0.85rem; color: var(--primary); text-decoration: none; font-weight: 600; }
+  .footer-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .resource-link { font-size: 0.84rem; color: var(--primary); text-decoration: none; font-weight: 600; }
   .resource-link:hover { text-decoration: underline; }
 </style>
 {{template "nav" .}}
@@ -62,7 +101,7 @@
   <div class="bp-page-header">
     <div>
       <h1>📚 Question Bank &amp; Suggestion Vault</h1>
-      <p>Archive of past exam papers, question sets, and chapter suggestions filterable by subject and year.</p>
+      <p>Upload past papers (PDF or auto-converted images), analyze repeated topics, and generate AI-assisted exam suggestions.</p>
     </div>
   </div>
 
@@ -74,110 +113,282 @@
   {{ end }}
 
   <div class="qb-grid">
+    <!-- Left Column: Upload Form -->
     <section class="card qb-card">
       <h2>Add Question or Suggestion</h2>
-      <form action="/question-bank" method="POST">
-        <div class="qb-form-group">
-          <label for="entry_type">Type</label>
-          <select id="entry_type" name="entry_type" required>
-            <option value="question">Previous Question</option>
-            <option value="suggestion">Exam Suggestion</option>
-          </select>
+      <form action="/question-bank" method="POST" enctype="multipart/form-data">
+        <div class="qb-form-row">
+          <div class="qb-form-group">
+            <label for="uploaded_by_role">Upload As</label>
+            <select id="uploaded_by_role" name="uploaded_by_role">
+              <option value="teacher">Teacher / Admin</option>
+              <option value="student">Student (Needs Approval)</option>
+            </select>
+          </div>
+
+          <div class="qb-form-group">
+            <label for="entry_type">Type</label>
+            <select id="entry_type" name="entry_type" required>
+              <option value="question">Previous Question</option>
+              <option value="suggestion">Exam Suggestion</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="qb-form-row">
+          <div class="qb-form-group">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" name="subject" placeholder="e.g. Physics" required />
+          </div>
+
+          <div class="qb-form-group">
+            <label for="chapter">Chapter / Topic</label>
+            <input type="text" id="chapter" name="chapter" placeholder="e.g. Dynamics" />
+          </div>
+        </div>
+
+        <div class="qb-form-row">
+          <div class="qb-form-group">
+            <label for="exam_type">Exam Type</label>
+            <input type="text" id="exam_type" name="exam_type" placeholder="e.g. Final Exam" value="Final Exam" />
+          </div>
+
+          <div class="qb-form-group">
+            <label for="academic_year">Academic Year</label>
+            <input type="text" id="academic_year" name="academic_year" placeholder="e.g. 2025" required />
+          </div>
         </div>
 
         <div class="qb-form-group">
-          <label for="subject">Subject</label>
-          <input type="text" id="subject" name="subject" placeholder="e.g. Physics, Mathematics" required />
+          <label for="appeared_years">Appeared In (Exam &amp; Years)</label>
+          <input type="text" id="appeared_years" name="appeared_years" placeholder="e.g. Final 2022, Pre-Test 2024" />
+          <span class="qb-help">Used to calculate repetition frequency and gap analysis.</span>
         </div>
 
         <div class="qb-form-group">
-          <label for="exam_type">Exam Type</label>
-          <input type="text" id="exam_type" name="exam_type" placeholder="e.g. Midterm, Final Exam" value="Final Exam" />
+          <label for="title">Question Title</label>
+          <input type="text" id="title" name="title" placeholder="e.g. Projectile Motion Derivation" required />
         </div>
 
         <div class="qb-form-group">
-          <label for="academic_year">Academic Year</label>
-          <input type="text" id="academic_year" name="academic_year" placeholder="e.g. 2025" required />
+          <label for="details">Notes / Question Summary</label>
+          <textarea id="details" name="details" rows="3" placeholder="Add key topics, sub-questions, or instructions..."></textarea>
         </div>
 
         <div class="qb-form-group">
-          <label for="title">Title</label>
-          <input type="text" id="title" name="title" placeholder="e.g. Chapter 1-4 Important Questions" required />
+          <label for="question_file">Upload PDF or Images (Auto-PDF)</label>
+          <input type="file" id="question_file" name="question_file" accept=".pdf,.jpg,.jpeg,.png" multiple />
+          <span class="qb-help">Select a PDF or multiple JPG/PNG photos (merged into one PDF).</span>
         </div>
 
         <div class="qb-form-group">
-          <label for="details">Notes / Details</label>
-          <textarea id="details" name="details" rows="4" placeholder="Add key topics, instructions, or question summary..."></textarea>
-        </div>
-
-        <div class="qb-form-group">
-          <label for="resource_url">Resource Link (Optional)</label>
+          <label for="resource_url">Or External Resource Link</label>
           <input type="url" id="resource_url" name="resource_url" placeholder="https://drive.google.com/..." />
         </div>
+
+        <div class="qb-form-group">
+          <label for="solution_text">Solution Hint (Optional)</label>
+          <textarea id="solution_text" name="solution_text" rows="2" placeholder="Leave blank to generate with Gemini AI later..."></textarea>
+        </div>
+
+        <div class="qb-form-group">
+          <label for="solution_file">Solution PDF / Image (Optional)</label>
+          <input type="file" id="solution_file" name="solution_file" accept=".pdf,.jpg,.jpeg,.png" multiple />
+        </div>
+
+        <label class="qb-checkbox">
+          <input type="checkbox" name="is_important" />
+          Mark as Must-Read / Teacher Pick
+        </label>
 
         <button type="submit" class="btn-primary" style="width: 100%;">Save Entry</button>
       </form>
     </section>
 
-    <section class="card qb-card">
-      <h2>Saved Questions &amp; Suggestions</h2>
+    <!-- Right Column -->
+    <div class="qb-right-col">
+      <!-- 1. Auto-Suggestion & Topic Analytics -->
+      <section class="card qb-card">
+        <h2>✨ Auto-Suggestion &amp; Hot Topics</h2>
+        <form action="/question-bank" method="GET" class="filter-bar">
+          <input type="text" name="suggest_subject" value="{{ .SuggestSubject }}" placeholder="Enter subject (e.g. Physics)" required />
+          <input type="number" name="target_year" value="{{ .TargetYear }}" style="max-width: 110px;" placeholder="Year" />
+          <button type="submit" class="btn-primary">Generate Suggestion</button>
+        </form>
 
-      <form action="/question-bank" method="GET" class="filter-bar">
-        <select name="type">
-          <option value="all" {{ if eq .FilterType "all" }}selected{{ end }}>All Types</option>
-          <option value="question" {{ if eq .FilterType "question" }}selected{{ end }}>Previous Questions</option>
-          <option value="suggestion" {{ if eq .FilterType "suggestion" }}selected{{ end }}>Suggestions</option>
-        </select>
-
-        <input type="text" name="subject" value="{{ .FilterSubject }}" placeholder="Filter by subject..." />
-
-        <button type="submit" class="btn btn-outline">Filter</button>
-        <a href="/question-bank" class="btn btn-outline">Reset</a>
-      </form>
-
-      {{ if .Entries }}
-        <div class="entry-list">
-          {{ range .Entries }}
-            <article class="entry-item">
-              <div class="entry-header">
-                <div class="entry-title">{{ .Title }}</div>
-                {{ if eq .EntryType "suggestion" }}
-                  <span class="badge badge-suggestion">Suggestion</span>
-                {{ else }}
-                  <span class="badge badge-question">Question</span>
-                {{ end }}
-              </div>
-
-              <div class="entry-meta">
-                <strong>{{ .Subject }}</strong> &bull; {{ .ExamType }} &bull; {{ .AcademicYear }}
-              </div>
-
-              {{ if .Details }}
-                <div class="entry-details">{{ .Details }}</div>
+        {{ if .SuggestionReport }}
+          {{ if .SuggestionReport.TopTopics }}
+            <div style="font-size: 0.82rem; font-weight: 700; color: #475569; margin-bottom: 0.45rem;">🔥 Most Repeated Topics ({{ .SuggestionReport.Subject }}):</div>
+            <div class="topic-pills">
+              {{ range .SuggestionReport.TopTopics }}
+                <span class="topic-pill">
+                  {{ .Chapter }} &bull; {{ .RepeatCount }}x {{ if .YearsRange }}({{ .YearsRange }}){{ end }}
+                </span>
               {{ end }}
+            </div>
+          {{ end }}
 
-              <div class="entry-footer">
-                <div>
-                  {{ if .ResourceURL }}
-                    <a href="{{ .ResourceURL }}" target="_blank" rel="noopener noreferrer" class="resource-link">Open Resource &rarr;</a>
-                  {{ else }}
-                    <span style="font-size: 0.78rem; color: #94a3b8;">No external link</span>
-                  {{ end }}
+          {{ if .SuggestionReport.Suggestions }}
+            <div class="entry-list">
+              {{ range .SuggestionReport.Suggestions }}
+                <article class="entry-item">
+                  <div class="entry-header">
+                    <div class="entry-title">{{ .Entry.Title }}</div>
+                    <div class="badge-group">
+                      {{ if eq .Tag "Hot / Must-Read" }}
+                        <span class="badge badge-hot">🔥 {{ .Tag }}</span>
+                      {{ else if eq .Tag "High Chance" }}
+                        <span class="badge badge-high">⚡ {{ .Tag }}</span>
+                      {{ else }}
+                        <span class="badge badge-backup">{{ .Tag }}</span>
+                      {{ end }}
+                    </div>
+                  </div>
+                  <div class="entry-meta">
+                    <strong>{{ .Entry.Chapter }}</strong> &bull; Appeared: {{ .Entry.AppearedYears }}
+                    {{ if .Reasons }}
+                      <br /><span style="color: #0f766e; font-weight: 600;">Why: {{ range $i, $r := .Reasons }}{{ if $i }} &bull; {{ end }}{{ $r }}{{ end }}</span>
+                    {{ end }}
+                  </div>
+                </article>
+              {{ end }}
+            </div>
+          {{ else }}
+            <div class="empty-state">No approved questions found for "{{ .SuggestionReport.Subject }}".</div>
+          {{ end }}
+        {{ end }}
+      </section>
+
+      <!-- 2. Pending Student Approval Queue -->
+      {{ if .PendingEntries }}
+        <section class="card qb-card">
+          <h2>⏳ Pending Student Submissions ({{ len .PendingEntries }})</h2>
+          <div class="entry-list">
+            {{ range .PendingEntries }}
+              <article class="entry-item pending-item">
+                <div class="entry-header">
+                  <div class="entry-title">{{ .Title }}</div>
+                  <span class="badge badge-pending">Pending Review</span>
+                </div>
+                <div class="entry-meta">
+                  <strong>{{ .Subject }}</strong> {{ if .Chapter }}&bull; {{ .Chapter }}{{ end }} &bull; {{ .AppearedYears }} &bull; Uploaded by Student
+                </div>
+                {{ if .Details }}
+                  <div class="entry-details">{{ .Details }}</div>
+                {{ end }}
+                <div class="entry-footer">
+                  <div>
+                    {{ if .ResourceURL }}
+                      <a href="{{ .ResourceURL }}" target="_blank" rel="noopener noreferrer" class="resource-link">View Attached PDF &rarr;</a>
+                    {{ else }}
+                      <span style="font-size: 0.78rem; color: #94a3b8;">No file attached</span>
+                    {{ end }}
+                  </div>
+                  <div class="footer-actions">
+                    <form action="/question-bank/{{ .ID }}/approve" method="POST">
+                      <button type="submit" class="btn btn-sm btn-primary">Approve</button>
+                    </form>
+                    <form action="/question-bank/{{ .ID }}/delete" method="POST" onsubmit="return confirm('Reject and delete this submission?');">
+                      <button type="submit" class="btn btn-sm btn-danger-outline">Reject</button>
+                    </form>
+                  </div>
+                </div>
+              </article>
+            {{ end }}
+          </div>
+        </section>
+      {{ end }}
+
+      <!-- 3. Approved Question Bank Vault -->
+      <section class="card qb-card">
+        <h2>Saved Questions &amp; Suggestions</h2>
+
+        <form action="/question-bank" method="GET" class="filter-bar">
+          <select name="type">
+            <option value="all" {{ if eq .FilterType "all" }}selected{{ end }}>All Types</option>
+            <option value="question" {{ if eq .FilterType "question" }}selected{{ end }}>Previous Questions</option>
+            <option value="suggestion" {{ if eq .FilterType "suggestion" }}selected{{ end }}>Suggestions</option>
+          </select>
+
+          <input type="text" name="subject" value="{{ .FilterSubject }}" placeholder="Filter by subject..." />
+
+          <button type="submit" class="btn btn-outline">Filter</button>
+          <a href="/question-bank" class="btn btn-outline">Reset</a>
+        </form>
+
+        {{ if .Entries }}
+          <div class="entry-list">
+            {{ range .Entries }}
+              <article class="entry-item">
+                <div class="entry-header">
+                  <div class="entry-title">{{ .Title }}</div>
+                  <div class="badge-group">
+                    {{ if .IsImportant }}
+                      <span class="badge badge-important">★ Must-Read</span>
+                    {{ end }}
+                    {{ if eq .EntryType "suggestion" }}
+                      <span class="badge badge-suggestion">Suggestion</span>
+                    {{ else }}
+                      <span class="badge badge-question">Question</span>
+                    {{ end }}
+                  </div>
                 </div>
 
-                <form action="/question-bank/{{ .ID }}/delete" method="POST" onsubmit="return confirm('Delete this entry?');">
-                  <button type="submit" class="btn btn-sm btn-danger-outline">Delete</button>
-                </form>
-              </div>
-            </article>
-          {{ end }}
-        </div>
-      {{ else }}
-        <div class="empty-state">
-          No questions or suggestions found. Add your first entry from the form on the left.
-        </div>
-      {{ end }}
-    </section>
+                <div class="entry-meta">
+                  <strong>{{ .Subject }}</strong>
+                  {{ if .Chapter }} &bull; {{ .Chapter }}{{ end }}
+                  &bull; {{ .AppearedYears }}
+                  &bull; <span style="text-transform: capitalize;">{{ .UploadedByRole }}</span>
+                </div>
+
+                {{ if .Details }}
+                  <div class="entry-details">{{ .Details }}</div>
+                {{ end }}
+
+                {{ if or .SolutionText .SolutionURL }}
+                  <details class="solution-box">
+                    <summary>💡 View Solution / Hint</summary>
+                    {{ if .SolutionText }}
+                      <div class="solution-content">{{ .SolutionText }}</div>
+                    {{ end }}
+                    {{ if .SolutionURL }}
+                      <div style="margin-top: 0.45rem;">
+                        <a href="{{ .SolutionURL }}" target="_blank" rel="noopener noreferrer" class="resource-link">Open Solution File &rarr;</a>
+                      </div>
+                    {{ end }}
+                  </details>
+                {{ end }}
+
+                <div class="entry-footer">
+                  <div>
+                    {{ if .ResourceURL }}
+                      <a href="{{ .ResourceURL }}" target="_blank" rel="noopener noreferrer" class="resource-link">Open Question PDF / Link &rarr;</a>
+                    {{ else }}
+                      <span style="font-size: 0.78rem; color: #94a3b8;">No resource attached</span>
+                    {{ end }}
+                  </div>
+
+                  <div class="footer-actions">
+                    {{ if not .SolutionText }}
+                      <form action="/question-bank/{{ .ID }}/ai-hint" method="POST">
+                        <button type="submit" class="btn btn-sm btn-outline">✨ Generate AI Hint</button>
+                      </form>
+                    {{ end }}
+                    <form action="/question-bank/{{ .ID }}/delete" method="POST" onsubmit="return confirm('Delete this entry?');">
+                      <button type="submit" class="btn btn-sm btn-danger-outline">Delete</button>
+                    </form>
+                  </div>
+                </div>
+              </article>
+            {{ end }}
+          </div>
+        {{ else }}
+          <div class="empty-state">
+            No questions or suggestions found. Add your first entry from the form on the left.
+          </div>
+        {{ end }}
+      </section>
+    </div>
   </div>
 </main>
 {{template "footer" .}}
