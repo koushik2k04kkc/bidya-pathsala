@@ -341,10 +341,19 @@
 
     // Filter module cards & sub-actions by role
     document.querySelectorAll("[data-roles]").forEach((el) => {
-      if (el.closest(".app-sidebar")) return;
+      if (el.closest(".bp-topbar")) return;
       const allowed = (el.getAttribute("data-roles") || "").split(",").map((r) => r.trim());
       if (allowed.length > 0 && !allowed.includes(user.role)) {
         el.style.display = "none";
+      }
+    });
+
+    // Hide section headers if all module cards inside a section are hidden for this role
+    document.querySelectorAll(".modules-grid").forEach((grid) => {
+      const visibleCards = Array.from(grid.children).filter((c) => c.style.display !== "none");
+      if (visibleCards.length === 0) {
+        const sec = grid.closest("section");
+        if (sec) sec.style.display = "none";
       }
     });
 

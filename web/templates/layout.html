@@ -4,322 +4,421 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{if .title}}{{.title}}{{else}}Bidya Pathsala - School Management System{{end}}</title>
+  <title>{{if .title}}{{.title}}{{else if .Title}}{{.Title}}{{else}}Bidya Pathsala - Smart School Management{{end}}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg?v=20261205">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261204">
-  <script src="/static/js/auth.js?v=20261204"></script>
+  <link rel="stylesheet" href="/static/css/style.css?v=20261205">
+  <script src="/static/js/auth.js?v=20261205"></script>
 </head>
 <body>
 {{end}}
 
 {{define "nav"}}
-<script>
-  document.body.classList.add("has-sidebar");
-  if (localStorage.getItem("bidya_sidebar_collapsed") === "true") {
-    document.body.classList.add("sidebar-collapsed");
-  }
-</script>
-
-<!-- Mobile Backdrop -->
-<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-
-<!-- Fixed Left Sidebar -->
-<aside class="app-sidebar" id="app-sidebar" aria-label="Sidebar Navigation">
-  <div class="sidebar-brand">
-    <a href="/dashboard" class="brand">
-      <span class="brand-icon">🎓</span>
-      <span class="brand-text">Bidya Pathsala</span>
-      <span class="brand-badge">v1.0</span>
+<header class="bp-topbar">
+  <div class="bp-topbar-inner">
+    <!-- Brand with Custom Logo -->
+    <a href="/dashboard" class="bp-brand">
+      <img src="/static/img/logo.svg?v=20261205" alt="Bidya Pathsala Logo" class="bp-brand-logo">
+      <div class="bp-brand-copy">
+        <span class="bp-brand-name">Bidya Pathsala</span>
+        <span class="bp-brand-sub">Smart Campus</span>
+      </div>
     </a>
+
+    <!-- Spacious Single-Row Top Navigation -->
+    <nav class="bp-nav" aria-label="Main Navigation">
+      <ul class="bp-nav-list">
+        <li class="bp-nav-item">
+          <a href="/dashboard" class="bp-nav-trigger">Dashboard</a>
+        </li>
+
+        <li class="bp-nav-item" data-dropdown data-roles="admin,teacher,student">
+          <button type="button" class="bp-nav-trigger" aria-expanded="false">
+            <span>Directory</span>
+            <span class="bp-chevron">▼</span>
+          </button>
+          <div class="bp-dropdown">
+            <a href="/students" class="bp-dropdown-link" data-roles="admin,teacher">
+              <span class="bp-dd-icon">🎒</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Students</span>
+                <span class="bp-dd-desc">Enrollment, profiles &amp; guardians</span>
+              </span>
+            </a>
+            <a href="/teachers" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">👨‍🏫</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Teachers</span>
+                <span class="bp-dd-desc">Faculty directory &amp; subjects</span>
+              </span>
+            </a>
+            <a href="#results" class="bp-dropdown-link disabled" onclick="return false;">
+              <span class="bp-dd-icon">📝</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Exams &amp; Results <span class="bp-soon-badge">Soon</span></span>
+                <span class="bp-dd-desc">Marks entry &amp; 5.0 GPA grading</span>
+              </span>
+            </a>
+            <a href="#fees" class="bp-dropdown-link disabled" onclick="return false;">
+              <span class="bp-dd-icon">💳</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Fee Management <span class="bp-soon-badge">Soon</span></span>
+                <span class="bp-dd-desc">Tuition billing &amp; payment history</span>
+              </span>
+            </a>
+          </div>
+        </li>
+
+        <li class="bp-nav-item" data-dropdown data-roles="admin,teacher,student">
+          <button type="button" class="bp-nav-trigger" aria-expanded="false">
+            <span>Academics</span>
+            <span class="bp-chevron">▼</span>
+          </button>
+          <div class="bp-dropdown">
+            <a href="/forecast" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">📈</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Grade Forecaster</span>
+                <span class="bp-dd-desc">What-if GPA &amp; target simulator</span>
+              </span>
+            </a>
+            <a href="/seating" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🪑</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Exam Seating Plan</span>
+                <span class="bp-dd-desc">Automated hall allocation &amp; charts</span>
+              </span>
+            </a>
+            <a href="/seating/halls" class="bp-dropdown-link" data-roles="admin">
+              <span class="bp-dd-icon">🏛️</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Exam Halls</span>
+                <span class="bp-dd-desc">Configure rooms &amp; seat matrices</span>
+              </span>
+            </a>
+            <a href="/transcripts" class="bp-dropdown-link" data-roles="admin,student">
+              <span class="bp-dd-icon">📜</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Transcripts &amp; Certificates</span>
+                <span class="bp-dd-desc">Official PDFs &amp; QR verification</span>
+              </span>
+            </a>
+            <a href="/question-bank" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">📚</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Question Vault</span>
+                <span class="bp-dd-desc">Past exam papers &amp; suggestions</span>
+              </span>
+            </a>
+          </div>
+        </li>
+
+        <li class="bp-nav-item" data-dropdown>
+          <button type="button" class="bp-nav-trigger" aria-expanded="false">
+            <span>Attendance &amp; Gate</span>
+            <span class="bp-chevron">▼</span>
+          </button>
+          <div class="bp-dropdown">
+            <a href="/gate" class="bp-dropdown-link" data-roles="admin,gate_staff">
+              <span class="bp-dd-icon">🚪</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Gate QR Scanner</span>
+                <span class="bp-dd-desc">Live entrance check-in &amp; alerts</span>
+              </span>
+            </a>
+            <a href="/gate/cards" class="bp-dropdown-link" data-roles="admin,student">
+              <span class="bp-dd-icon">🪪</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">ID Cards &amp; QR Passes</span>
+                <span class="bp-dd-desc">Printable CR80 &amp; A4 batch passes</span>
+              </span>
+            </a>
+            <a href="/margin" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">📊</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Attendance Margin</span>
+                <span class="bp-dd-desc">75% threshold &amp; safe bunk tracker</span>
+              </span>
+            </a>
+          </div>
+        </li>
+
+        <li class="bp-nav-item" data-dropdown data-roles="admin,teacher,student">
+          <button type="button" class="bp-nav-trigger" aria-expanded="false">
+            <span>Campus</span>
+            <span class="bp-chevron">▼</span>
+          </button>
+          <div class="bp-dropdown">
+            <a href="/calendar" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">📅</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Academic Calendar</span>
+                <span class="bp-dd-desc">Exams, holidays &amp; schedule feed</span>
+              </span>
+            </a>
+            <a href="/alerts" class="bp-dropdown-link" data-roles="admin">
+              <span class="bp-dd-icon">📢</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Parent Alerts</span>
+                <span class="bp-dd-desc">SMS &amp; email notification engine</span>
+              </span>
+            </a>
+            <a href="/proxy" class="bp-dropdown-link" data-roles="admin,teacher">
+              <span class="bp-dd-icon">🔄</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Smart Proxy</span>
+                <span class="bp-dd-desc">Substitute teacher allocation</span>
+              </span>
+            </a>
+            <a href="/clubs" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🎭</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Clubs &amp; Events</span>
+                <span class="bp-dd-desc">Student societies &amp; event feed</span>
+              </span>
+            </a>
+          </div>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Right Controls: Quick Jump + User + Logout -->
+    <div class="bp-topbar-right">
+      <button type="button" class="bp-search-btn" id="btn-open-cmd" title="Quick Jump to any module (Ctrl+K)">
+        <span>🔍</span>
+        <span class="bp-search-label">Quick Jump</span>
+        <span class="bp-kbd">Ctrl K</span>
+      </button>
+
+      <div class="bp-user-chip">
+        <span class="bp-avatar-dot" id="nav-user-avatar">U</span>
+        <span class="user-pill" id="nav-user-info">Account</span>
+      </div>
+
+      <button type="button" class="btn-logout" onclick="Auth.logout()">Logout</button>
+      <button type="button" class="bp-mobile-toggle" id="bp-mobile-toggle" aria-label="Toggle Menu">☰</button>
+    </div>
   </div>
 
-  <nav class="sidebar-nav" aria-label="Main Navigation">
-    <div class="sidebar-group">
-      <div class="sidebar-group-title">Overview</div>
-      <ul class="nav-menu">
-        <li>
-          <a href="/dashboard" class="nav-link" title="Dashboard Overview">
-            <span class="nav-icon">🏠</span>
-            <span class="sidebar-label">Dashboard</span>
-          </a>
-        </li>
-      </ul>
+  <!-- Mobile Responsive Drawer -->
+  <div class="bp-mobile-drawer" id="bp-mobile-drawer">
+    <div class="bp-mobile-group">
+      <div class="bp-mobile-group-title">Overview &amp; Directory</div>
+      <div class="bp-mobile-links">
+        <a href="/dashboard" class="bp-mobile-link">🏠 Dashboard</a>
+        <a href="/students" class="bp-mobile-link" data-roles="admin,teacher">🎒 Students</a>
+        <a href="/teachers" class="bp-mobile-link" data-roles="admin,teacher,student">👨‍🏫 Teachers</a>
+      </div>
     </div>
-
-    <div class="sidebar-group">
-      <div class="sidebar-group-title">Directory</div>
-      <ul class="nav-menu">
-        <li data-roles="admin,teacher">
-          <a href="/students" class="nav-link" title="Student Enrollment & Profiles">
-            <span class="nav-icon">🎒</span>
-            <span class="sidebar-label">Students</span>
-          </a>
-        </li>
-        <li data-roles="admin,teacher,student">
-          <a href="/teachers" class="nav-link" title="Teacher Profiles & Subjects">
-            <span class="nav-icon">👨‍🏫</span>
-            <span class="sidebar-label">Teachers</span>
-          </a>
-        </li>
-        <li>
-          <a href="#results" class="nav-link placeholder" title="Exam Marks & Results (Coming Soon)">
-            <span class="nav-icon">📝</span>
-            <span class="sidebar-label">Results</span>
-            <span class="sidebar-soon-tag">Soon</span>
-          </a>
-        </li>
-        <li>
-          <a href="#fees" class="nav-link placeholder" title="Fee Tracking & Payments (Coming Soon)">
-            <span class="nav-icon">💳</span>
-            <span class="sidebar-label">Fees</span>
-            <span class="sidebar-soon-tag">Soon</span>
-          </a>
-        </li>
-      </ul>
+    <div class="bp-mobile-group">
+      <div class="bp-mobile-group-title">Academics &amp; Exams</div>
+      <div class="bp-mobile-links">
+        <a href="/forecast" class="bp-mobile-link" data-roles="admin,teacher,student">📈 Forecaster</a>
+        <a href="/seating" class="bp-mobile-link" data-roles="admin,teacher,student">🪑 Seating Plan</a>
+        <a href="/seating/halls" class="bp-mobile-link" data-roles="admin">🏛️ Exam Halls</a>
+        <a href="/transcripts" class="bp-mobile-link" data-roles="admin,student">📜 Transcripts</a>
+        <a href="/question-bank" class="bp-mobile-link" data-roles="admin,teacher,student">📚 Question Vault</a>
+      </div>
     </div>
-
-    <div class="sidebar-group">
-      <div class="sidebar-group-title">Academics & Exams</div>
-      <ul class="nav-menu">
-        <li data-roles="admin,teacher,student">
-          <a href="/forecast" class="nav-link" title="Grade Forecaster & What-If GPA">
-            <span class="nav-icon">📈</span>
-            <span class="sidebar-label">Grade Forecaster</span>
-          </a>
-        </li>
-        <li data-roles="admin,teacher,student">
-          <a href="/seating" class="nav-link" title="Exam Seating Plan Generator">
-            <span class="nav-icon">🪑</span>
-            <span class="sidebar-label">Seating Plan</span>
-          </a>
-        </li>
-        <li data-roles="admin,student">
-          <a href="/transcripts" class="nav-link" title="Auto Transcript & Certificates">
-            <span class="nav-icon">📜</span>
-            <span class="sidebar-label">Transcripts</span>
-          </a>
-        </li>
-        <li data-roles="admin,teacher,student">
-          <a href="/question-bank" class="nav-link" title="Question Bank & Suggestion Vault">
-            <span class="nav-icon">📚</span>
-            <span class="sidebar-label">Question Vault</span>
-          </a>
-        </li>
-      </ul>
+    <div class="bp-mobile-group">
+      <div class="bp-mobile-group-title">Attendance &amp; Campus</div>
+      <div class="bp-mobile-links">
+        <a href="/gate" class="bp-mobile-link" data-roles="admin,gate_staff">🚪 Gate Scanner</a>
+        <a href="/gate/cards" class="bp-mobile-link" data-roles="admin,student">🪪 ID Cards</a>
+        <a href="/margin" class="bp-mobile-link" data-roles="admin,teacher,student">📊 Bunk Margin</a>
+        <a href="/calendar" class="bp-mobile-link" data-roles="admin,teacher,student">📅 Calendar</a>
+        <a href="/alerts" class="bp-mobile-link" data-roles="admin">📢 Parent Alerts</a>
+        <a href="/proxy" class="bp-mobile-link" data-roles="admin,teacher">🔄 Smart Proxy</a>
+        <a href="/clubs" class="bp-mobile-link" data-roles="admin,teacher,student">🎭 Clubs</a>
+      </div>
     </div>
-
-    <div class="sidebar-group">
-      <div class="sidebar-group-title">Attendance & Gate</div>
-      <ul class="nav-menu">
-        <li data-roles="admin,gate_staff">
-          <a href="/gate" class="nav-link" title="Smart Gate QR Check-In">
-            <span class="nav-icon">🚪</span>
-            <span class="sidebar-label">Gate Scanner</span>
-          </a>
-        </li>
-        <li data-roles="admin,student">
-          <a href="/gate/cards" class="nav-link" title="Student ID Cards & QR Passes">
-            <span class="nav-icon">🪪</span>
-            <span class="sidebar-label">ID Cards & QR</span>
-          </a>
-        </li>
-        <li data-roles="admin,teacher,student">
-          <a href="/margin" class="nav-link" title="Attendance Margin Calculator">
-            <span class="nav-icon">📊</span>
-            <span class="sidebar-label">Bunk Margin</span>
-          </a>
-        </li>
-      </ul>
-    </div>
-
-    <div class="sidebar-group">
-      <div class="sidebar-group-title">Campus & Operations</div>
-      <ul class="nav-menu">
-        <li data-roles="admin,teacher,student">
-          <a href="/calendar" class="nav-link" title="Unified Academic Calendar">
-            <span class="nav-icon">📅</span>
-            <span class="sidebar-label">Calendar</span>
-          </a>
-        </li>
-        <li data-roles="admin">
-          <a href="/alerts" class="nav-link" title="Parent Alert Engine">
-            <span class="nav-icon">📢</span>
-            <span class="sidebar-label">Parent Alerts</span>
-          </a>
-        </li>
-        <li data-roles="admin,teacher">
-          <a href="/proxy" class="nav-link" title="Smart Teacher Proxy Engine">
-            <span class="nav-icon">🔄</span>
-            <span class="sidebar-label">Smart Proxy</span>
-          </a>
-        </li>
-        <li data-roles="admin,teacher,student">
-          <a href="/clubs" class="nav-link" title="Clubs & Extracurricular Events">
-            <span class="nav-icon">🎭</span>
-            <span class="sidebar-label">Clubs & Events</span>
-          </a>
-        </li>
-      </ul>
-    </div>
-  </nav>
-
-  <div class="sidebar-footer">
-    <button type="button" class="sidebar-collapse-btn" id="btn-sidebar-collapse" title="Toggle Sidebar">
-      <span id="sidebar-collapse-icon">◀</span>
-      <span class="sidebar-label">Collapse</span>
-    </button>
-  </div>
-</aside>
-
-<!-- Sticky Topbar -->
-<header class="app-topbar">
-  <div class="topbar-left">
-    <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Open menu">☰</button>
-    <div class="topbar-search-wrap">
-      <span class="topbar-search-icon">🔍</span>
-      <input type="text" id="global-module-search" class="topbar-search-input" placeholder="Jump to module... (Ctrl+K)" autocomplete="off">
-      <div id="global-search-results" class="topbar-search-results"></div>
-    </div>
-  </div>
-  <div class="user-nav">
-    <span class="user-pill" id="nav-user-info">Checking session...</span>
-    <button type="button" class="btn-logout" onclick="Auth.logout()">Logout</button>
   </div>
 </header>
+
+<!-- Quick Jump Command Palette (Ctrl+K) -->
+<div class="bp-cmd-backdrop" id="bp-cmd-backdrop" role="dialog" aria-modal="true" aria-label="Quick Module Search">
+  <div class="bp-cmd-box">
+    <div class="bp-cmd-input-row">
+      <span>🔍</span>
+      <input type="text" id="bp-cmd-input" class="bp-cmd-input" placeholder="Type a module name to jump..." autocomplete="off">
+      <span class="bp-kbd">ESC</span>
+    </div>
+    <div class="bp-cmd-results" id="bp-cmd-results"></div>
+  </div>
+</div>
 
 <script>
   (function () {
     const path = window.location.pathname;
 
-    // 1. Highlight active sidebar link (prefer exact match first, then prefix match)
-    const links = Array.from(document.querySelectorAll(".app-sidebar .nav-link"));
-    let matched = links.find((l) => l.getAttribute("href") === path);
-    if (!matched) {
-      matched = links
-        .filter((l) => {
-          const href = l.getAttribute("href");
-          return href && href !== "#" && !href.startsWith("#") && href !== "/dashboard" && path.startsWith(href);
-        })
-        .sort((a, b) => b.getAttribute("href").length - a.getAttribute("href").length)[0];
-    }
-    if (matched) matched.classList.add("active");
-
-    // 2. Desktop sidebar collapse toggle
-    const collapseBtn = document.getElementById("btn-sidebar-collapse");
-    const collapseIcon = document.getElementById("sidebar-collapse-icon");
-    function syncCollapseIcon() {
-      if (collapseIcon) {
-        collapseIcon.textContent = document.body.classList.contains("sidebar-collapsed") ? "▶" : "◀";
-      }
-    }
-    syncCollapseIcon();
-    if (collapseBtn) {
-      collapseBtn.addEventListener("click", () => {
-        document.body.classList.toggle("sidebar-collapsed");
-        localStorage.setItem("bidya_sidebar_collapsed", document.body.classList.contains("sidebar-collapsed"));
-        syncCollapseIcon();
+    // 1. Dropdown toggles
+    const dropdownItems = document.querySelectorAll(".bp-nav-item[data-dropdown]");
+    dropdownItems.forEach((item) => {
+      const btn = item.querySelector(".bp-nav-trigger");
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !item.classList.contains("open");
+        dropdownItems.forEach((other) => {
+          other.classList.remove("open");
+          const b = other.querySelector(".bp-nav-trigger");
+          if (b) b.setAttribute("aria-expanded", "false");
+        });
+        if (willOpen) {
+          item.classList.add("open");
+          btn.setAttribute("aria-expanded", "true");
+        }
       });
-    }
+    });
 
-    // 3. Mobile drawer toggle
-    const sidebar = document.getElementById("app-sidebar");
-    const backdrop = document.getElementById("sidebar-backdrop");
-    const mobileBtn = document.getElementById("btn-mobile-menu");
-    function closeDrawer() {
-      if (sidebar) sidebar.classList.remove("mobile-open");
-      if (backdrop) backdrop.classList.remove("open");
-    }
-    if (mobileBtn) {
+    document.addEventListener("click", () => {
+      dropdownItems.forEach((item) => {
+        item.classList.remove("open");
+        const b = item.querySelector(".bp-nav-trigger");
+        if (b) b.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    // 2. Active state for topbar links & parent dropdowns
+    document.querySelectorAll(".bp-topbar a[href]").forEach((a) => {
+      const href = a.getAttribute("href");
+      if (!href || href.startsWith("#")) return;
+      const isMatch = path === href || (href !== "/dashboard" && path.startsWith(href + "/"));
+      if (isMatch) {
+        a.classList.add("active");
+        const parentItem = a.closest(".bp-nav-item[data-dropdown]");
+        if (parentItem) {
+          const trigger = parentItem.querySelector(".bp-nav-trigger");
+          if (trigger) trigger.classList.add("active");
+        }
+      }
+    });
+
+    // 3. Mobile menu toggle
+    const mobileBtn = document.getElementById("bp-mobile-toggle");
+    const mobileDrawer = document.getElementById("bp-mobile-drawer");
+    if (mobileBtn && mobileDrawer) {
       mobileBtn.addEventListener("click", () => {
-        if (sidebar) sidebar.classList.toggle("mobile-open");
-        if (backdrop) backdrop.classList.toggle("open");
+        mobileDrawer.classList.toggle("open");
       });
     }
-    if (backdrop) backdrop.addEventListener("click", closeDrawer);
 
-    // 4. Populate user pill & apply role-based sidebar filtering
-    function applyUserShell(user) {
+    // 4. Populate user avatar/badge & apply role visibility
+    function applyUserNav(user) {
       if (!user) return;
-      const navUserInfo = document.getElementById("nav-user-info");
-      if (navUserInfo && (navUserInfo.textContent === "Checking session..." || navUserInfo.textContent === "Logged in")) {
-        navUserInfo.textContent = `${user.name} (${user.role})`;
+      const pill = document.getElementById("nav-user-info");
+      if (pill) {
+        pill.textContent = `${user.name} (${user.role})`;
       }
-      document.querySelectorAll(".app-sidebar li[data-roles]").forEach((li) => {
-        const allowed = (li.getAttribute("data-roles") || "").split(",").map((r) => r.trim());
+      const av = document.getElementById("nav-user-avatar");
+      if (av && user.name) {
+        av.textContent = user.name.trim().charAt(0).toUpperCase();
+      }
+      document.querySelectorAll(".bp-topbar [data-roles]").forEach((el) => {
+        const allowed = (el.getAttribute("data-roles") || "").split(",").map((r) => r.trim());
         if (allowed.length > 0 && !allowed.includes(user.role)) {
-          li.style.display = "none";
+          el.style.display = "none";
         }
       });
     }
-    const cachedUser = typeof Auth !== "undefined" ? Auth.getUser() : null;
-    if (cachedUser) {
-      applyUserShell(cachedUser);
+
+    const cached = typeof Auth !== "undefined" ? Auth.getUser() : null;
+    if (cached) {
+      applyUserNav(cached);
     } else if (typeof Auth !== "undefined" && Auth.verifyAuth) {
       Auth.verifyAuth().then((u) => {
-        if (u) applyUserShell(u);
+        if (u) applyUserNav(u);
       });
     }
 
-    // 5. Quick Module Search (Ctrl+K)
-    const searchInput = document.getElementById("global-module-search");
-    const searchResults = document.getElementById("global-search-results");
-    const allModules = [
-      { title: "Dashboard", icon: "🏠", href: "/dashboard" },
-      { title: "Students Directory", icon: "🎒", href: "/students" },
-      { title: "Teachers Directory", icon: "👨‍🏫", href: "/teachers" },
-      { title: "Grade Forecaster", icon: "📈", href: "/forecast" },
-      { title: "Exam Seating Plan", icon: "🪑", href: "/seating" },
-      { title: "Exam Halls", icon: "🏛️", href: "/seating/halls" },
-      { title: "Transcripts & Certificates", icon: "📜", href: "/transcripts" },
-      { title: "Parent Alert Engine", icon: "📢", href: "/alerts" },
-      { title: "Gate QR Scanner", icon: "🚪", href: "/gate" },
-      { title: "Student ID Cards & QR", icon: "🪪", href: "/gate/cards" },
-      { title: "Attendance Margin (Bunk)", icon: "📊", href: "/margin" },
-      { title: "Academic Calendar", icon: "📅", href: "/calendar" },
-      { title: "Smart Proxy Engine", icon: "🔄", href: "/proxy" },
-      { title: "Clubs & Events Hub", icon: "🎭", href: "/clubs" },
-      { title: "Question Bank Vault", icon: "📚", href: "/question-bank" },
+    // 5. Command Palette (Ctrl+K)
+    const cmdBackdrop = document.getElementById("bp-cmd-backdrop");
+    const cmdInput = document.getElementById("bp-cmd-input");
+    const cmdResults = document.getElementById("bp-cmd-results");
+    const btnOpenCmd = document.getElementById("btn-open-cmd");
+
+    const catalog = [
+      { title: "Dashboard Overview", icon: "🏠", group: "Overview", href: "/dashboard" },
+      { title: "Students Directory", icon: "🎒", group: "Directory", href: "/students", roles: "admin,teacher" },
+      { title: "Teachers Directory", icon: "👨‍🏫", group: "Directory", href: "/teachers" },
+      { title: "Grade Forecaster", icon: "📈", group: "Academics", href: "/forecast" },
+      { title: "Exam Seating Planner", icon: "🪑", group: "Academics", href: "/seating" },
+      { title: "Exam Halls Setup", icon: "🏛️", group: "Academics", href: "/seating/halls", roles: "admin" },
+      { title: "Transcripts & Certificates", icon: "📜", group: "Academics", href: "/transcripts", roles: "admin,student" },
+      { title: "Question Bank Vault", icon: "📚", group: "Academics", href: "/question-bank" },
+      { title: "Gate QR Scanner", icon: "🚪", group: "Attendance", href: "/gate", roles: "admin,gate_staff" },
+      { title: "ID Cards & QR Passes", icon: "🪪", group: "Attendance", href: "/gate/cards", roles: "admin,student" },
+      { title: "Attendance Margin Tracker", icon: "📊", group: "Attendance", href: "/margin" },
+      { title: "Academic Calendar", icon: "📅", group: "Campus", href: "/calendar" },
+      { title: "Parent Alert Engine", icon: "📢", group: "Campus", href: "/alerts", roles: "admin" },
+      { title: "Smart Proxy Engine", icon: "🔄", group: "Campus", href: "/proxy", roles: "admin,teacher" },
+      { title: "Clubs & Events Hub", icon: "🎭", group: "Campus", href: "/clubs" },
     ];
 
-    if (searchInput && searchResults) {
-      function renderResults(q) {
-        const query = q.trim().toLowerCase();
-        const matches = query
-          ? allModules.filter((m) => m.title.toLowerCase().includes(query) || m.href.toLowerCase().includes(query))
-          : allModules.slice(0, 6);
-        if (matches.length === 0) {
-          searchResults.innerHTML = `<div class="topbar-search-item" style="color: var(--text-muted);">No matching module</div>`;
-        } else {
-          searchResults.innerHTML = matches
-            .map((m) => `<a href="${m.href}" class="topbar-search-item"><span>${m.icon}</span><span>${m.title}</span></a>`)
-            .join("");
-        }
-        searchResults.style.display = "block";
-      }
-
-      searchInput.addEventListener("focus", () => renderResults(searchInput.value));
-      searchInput.addEventListener("input", () => renderResults(searchInput.value));
-      document.addEventListener("click", (e) => {
-        if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
-          searchResults.style.display = "none";
-        }
+    function renderCmd(q) {
+      if (!cmdResults) return;
+      const u = typeof Auth !== "undefined" ? Auth.getUser() : null;
+      const query = (q || "").trim().toLowerCase();
+      const filtered = catalog.filter((item) => {
+        if (item.roles && u && !item.roles.split(",").includes(u.role)) return false;
+        if (!query) return true;
+        return item.title.toLowerCase().includes(query) || item.group.toLowerCase().includes(query);
       });
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          searchInput.focus();
-        }
+      if (filtered.length === 0) {
+        cmdResults.innerHTML = `<div class="empty-state" style="padding: 1.5rem;">No matching module found.</div>`;
+        return;
+      }
+      cmdResults.innerHTML = filtered
+        .map(
+          (m) => `
+        <a href="${m.href}" class="bp-cmd-item">
+          <span style="display:flex;align-items:center;gap:0.65rem;font-weight:600;font-size:0.9rem;">
+            <span>${m.icon}</span>
+            <span>${m.title}</span>
+          </span>
+          <span class="badge badge-muted">${m.group}</span>
+        </a>`
+        )
+        .join("");
+    }
+
+    function openCmd() {
+      if (!cmdBackdrop) return;
+      cmdBackdrop.classList.add("open");
+      if (cmdInput) {
+        cmdInput.value = "";
+        renderCmd("");
+        setTimeout(() => cmdInput.focus(), 20);
+      }
+    }
+
+    function closeCmd() {
+      if (cmdBackdrop) cmdBackdrop.classList.remove("open");
+    }
+
+    if (btnOpenCmd) btnOpenCmd.addEventListener("click", openCmd);
+    if (cmdBackdrop) {
+      cmdBackdrop.addEventListener("click", (e) => {
+        if (e.target === cmdBackdrop) closeCmd();
       });
     }
+    if (cmdInput) cmdInput.addEventListener("input", () => renderCmd(cmdInput.value));
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCmd();
+      } else if (e.key === "Escape") {
+        closeCmd();
+      }
+    });
   })();
 </script>
 {{end}}
 
 {{define "footer"}}
 <footer class="footer">
-  <p>&copy; 2026 Bidya Pathsala. All rights reserved. School Management &amp; Smart Campus Platform.</p>
+  <p>&copy; 2026 Bidya Pathsala. All rights reserved. Smart School Management Platform.</p>
 </footer>
 </body>
 </html>
