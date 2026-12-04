@@ -59,7 +59,7 @@ func GenerateTranscriptPDF(data *TranscriptData, certNumber string, issuedAt tim
 	pdf.CellFormat(60, 5, sanitizePDFText(classSec), "", 0, "L", false, 0, "")
 
 	pdf.SetFont("Arial", "B", 8.5)
-	pdf.CellFormat(22, 5, sanitizePDFText("Academic Year:"), "", 0, "L", false, 0, "")
+	pdf.CellFormat(25, 5, sanitizePDFText("Academic Year:"), "", 0, "L", false, 0, "")
 	pdf.SetFont("Arial", "", 8.5)
 	pdf.CellFormat(35, 5, sanitizePDFText(data.Session), "", 1, "L", false, 0, "")
 

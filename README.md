@@ -292,9 +292,9 @@ The Auto Transcript & Certificate Generator produces official PDF documents with
 | Variable | Default | Description |
 | --- | --- | --- |
 | `TRANSCRIPT_SCHOOL_NAME` | `Bidya Pathsala` | Institution name printed on official transcript and certificate headers |
-| `TRANSCRIPT_SCHOOL_ADDRESS` | `123 Education Ave, Dhaka, Bangladesh` | Official institutional address on document header |
+| `TRANSCRIPT_SCHOOL_ADDRESS` | `Zindabazar, Sylhet-3100, Bangladesh` | Official institutional address on document header |
 | `TRANSCRIPT_SCHOOL_PHONE` | `+880 1700-000000` | Contact phone displayed on document headers |
-| `TRANSCRIPT_SCHOOL_LOGO_PATH` | `web/static/img/logo-placeholder.png` | Relative or absolute path to PNG school crest/logo |
+| `TRANSCRIPT_SCHOOL_LOGO_PATH` | `web/static/img/logo.png` | Relative or absolute path to PNG school crest/logo |
 | `TRANSCRIPT_PRINCIPAL_NAME` | `Headmaster / Principal` | Signatory name printed beneath the principal signature block |
 | `PUBLIC_BASE_URL` | `http://localhost:8080` | Base URL used to construct the digital QR verification link |
 | `FAIL_MAKES_GPA_ZERO` | `true` | When true, receiving an 'F' (0.0 GP) in any subject resets the exam and cumulative session GPA to 0.00 |

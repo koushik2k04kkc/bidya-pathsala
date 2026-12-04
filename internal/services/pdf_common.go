@@ -67,28 +67,43 @@ func createBasePDF(title, certNumber string, issuedAt time.Time, cfg TranscriptC
 	return pdf
 }
 
+func resolvePDFLogoPath(configured string) (string, bool) {
+	candidates := []string{
+		configured,
+		"../../" + configured,
+		"web/static/img/logo.png",
+		"../../web/static/img/logo.png",
+		"web/static/img/logo-placeholder.png",
+		"../../web/static/img/logo-placeholder.png",
+	}
+	for _, p := range candidates {
+		if p == "" {
+			continue
+		}
+		if f, err := os.Open(p); err == nil {
+			_, _, decErr := image.DecodeConfig(f)
+			f.Close()
+			if decErr == nil {
+				return p, true
+			}
+		}
+	}
+	return "", false
+}
+
 // drawHeader renders the top school header, logo (if available), school details, and a separator line.
 func drawHeader(pdf *fpdf.Fpdf, docTitle string, cfg TranscriptConfig) {
 	pdf.SetY(12)
 
-	// Check if logo exists and can be decoded
+	// Resolve crisp Bidya Pathsala PNG logo
 	logoWidth := 20.0
 	logoX := 15.0
 	logoY := 12.0
-	hasLogo := false
-
-	if cfg.SchoolLogoPath != "" {
-		if file, err := os.Open(cfg.SchoolLogoPath); err == nil {
-			if _, _, err := image.DecodeConfig(file); err == nil {
-				hasLogo = true
-			}
-			file.Close()
-		}
-	}
+	logoPath, hasLogo := resolvePDFLogoPath(cfg.SchoolLogoPath)
 
 	if hasLogo {
 		opts := fpdf.ImageOptions{ImageType: "PNG", ReadDpi: true}
-		pdf.ImageOptions(cfg.SchoolLogoPath, logoX, logoY, logoWidth, 0, false, opts, 0, "")
+		pdf.ImageOptions(logoPath, logoX, logoY, logoWidth, 0, false, opts, 0, "")
 	}
 
 	// School info text
