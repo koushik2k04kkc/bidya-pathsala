@@ -9,7 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261206">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("bidya_theme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var theme = saved || (prefersDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/style.css?v=20261207">
   <script src="/static/js/auth.js?v=20261206"></script>
 </head>
 <body>
@@ -184,13 +192,15 @@
       </ul>
     </nav>
 
-    <!-- Right Controls: Quick Jump + User + Logout -->
+    <!-- Right Controls: Quick Jump + Theme Toggle + User + Logout -->
     <div class="bp-topbar-right">
       <button type="button" class="bp-search-btn" id="btn-open-cmd" title="Quick Jump to any module (Ctrl+K)">
         <span>🔍</span>
         <span class="bp-search-label">Quick Jump</span>
         <span class="bp-kbd">Ctrl K</span>
       </button>
+
+      <button type="button" class="bp-theme-btn" id="btn-theme-toggle" title="Toggle Dark / Light Mode" aria-label="Toggle Dark Mode">🌙</button>
 
       <div class="bp-user-chip">
         <span class="bp-avatar-dot" id="nav-user-avatar">U</span>
@@ -412,6 +422,25 @@
         closeCmd();
       }
     });
+
+    // 6. Dark / Light Mode Toggle
+    const themeBtn = document.getElementById("btn-theme-toggle");
+    function syncThemeIcon() {
+      if (!themeBtn) return;
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeBtn.textContent = isDark ? "☀️" : "🌙";
+      themeBtn.title = isDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+    }
+    syncThemeIcon();
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("bidya_theme", next);
+        syncThemeIcon();
+      });
+    }
   })();
 </script>
 {{end}}
