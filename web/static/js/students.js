@@ -102,7 +102,9 @@ async function loadLookups() {
     const res = await Auth.fetchWithAuth("/api/students/lookups");
     if (!res.ok) return;
     const data = await res.json();
-    allClasses = Array.isArray(data.classes) ? data.classes : [];
+    allClasses = (Array.isArray(data.classes) ? data.classes : []).sort((a, b) =>
+      String(a.name || "").localeCompare(String(b.name || ""), undefined, { numeric: true })
+    );
 
     const statClasses = document.getElementById("stat-total-classes");
     if (statClasses) statClasses.textContent = allClasses.length;
@@ -173,6 +175,11 @@ async function loadStudents() {
   }
 }
 
+function formatSectionLabel(secName) {
+  if (!secName) return "-";
+  return String(secName).toLowerCase().startsWith("section") ? secName : `Section ${secName}`;
+}
+
 function renderStudentsTable(students) {
   const tbody = document.getElementById("studentsTableBody");
   if (!tbody) return;
@@ -196,7 +203,7 @@ function renderStudentsTable(students) {
     const isActive = !st.user || st.user.is_active !== false;
     const initial = (name || "S").trim().charAt(0).toUpperCase();
     const className = st.class ? st.class.name : `Class #${st.class_id}`;
-    const secName = st.section ? st.section.name : `Sec #${st.section_id}`;
+    const secLabel = formatSectionLabel(st.section ? st.section.name : `#${st.section_id}`);
     const guardianLine = st.guardian_name || "-";
     const guardianPhone = st.guardian_phone || "-";
 
@@ -222,18 +229,18 @@ function renderStudentsTable(students) {
             </div>
           </div>
         </td>
-        <td><span class="badge badge-info">Roll ${escapeHTML(st.roll_number || "-")}</span></td>
-        <td>
+        <td style="white-space:nowrap;"><span class="badge badge-info">Roll ${escapeHTML(st.roll_number || "-")}</span></td>
+        <td style="white-space:nowrap;">
           <div style="font-weight:600;">${escapeHTML(className)}</div>
-          <div style="font-size:0.78rem;color:var(--text-muted);">Section ${escapeHTML(secName)}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHTML(secLabel)}</div>
         </td>
         <td>
           <div style="font-weight:500;">${escapeHTML(guardianLine)}</div>
           <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHTML(guardianPhone)}</div>
         </td>
         <td>${statusBadge}</td>
-        <td style="text-align:right;">
-          <div style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;justify-content:flex-end;">
+        <td style="text-align:right;white-space:nowrap;">
+          <div style="display:inline-flex;gap:0.35rem;flex-wrap:nowrap;justify-content:flex-end;">
             <button type="button" class="btn btn-sm btn-outline" onclick="viewStudentProfile(${st.id})">👁️ View</button>
             ${adminActions}
           </div>

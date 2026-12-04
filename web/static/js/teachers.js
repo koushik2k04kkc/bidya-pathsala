@@ -81,7 +81,9 @@ async function loadTeacherLookups() {
     const res = await Auth.fetchWithAuth("/api/teachers/lookups");
     if (!res.ok) return;
     const data = await res.json();
-    tcClasses = Array.isArray(data.classes) ? data.classes : [];
+    tcClasses = (Array.isArray(data.classes) ? data.classes : []).sort((a, b) =>
+      String(a.name || "").localeCompare(String(b.name || ""), undefined, { numeric: true })
+    );
     tcSubjects = Array.isArray(data.subjects) ? data.subjects : [];
 
     const clsSelect = document.getElementById("assignClassId");
