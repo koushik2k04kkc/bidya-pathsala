@@ -241,7 +241,7 @@ func main() {
 				SectionID:     section.ID,
 				DOB:           &dobCopy,
 				Gender:        s.Gender,
-				Address:       "Dhaka, Bangladesh",
+				Address:       "Zindabazar, Sylhet, Bangladesh",
 				GuardianName:  s.GuardianName,
 				GuardianPhone: s.GuardianPhone,
 				GuardianEmail: s.GuardianEmail,
