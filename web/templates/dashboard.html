@@ -17,28 +17,34 @@
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Student Management</h3>
-            <span class="status-placeholder">Base Schema</span>
+            <h3 class="module-card-title"><a href="/students">Student Management</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">Enrollment, student profiles, class/section allocation, and guardian directory.</p>
+          <div style="margin-top: 0.6rem;">
+            <a href="/students" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Students &rarr;</a>
+          </div>
         </div>
         <div class="module-card-footer">
-          <span>Target: <code>/api/students</code></span>
-          <span class="status-placeholder">Skeleton Ready</span>
+          <span>Route: <code><a href="/students">/students</a></code></span>
+          <span>API: <code>/api/students</code></span>
         </div>
       </div>
 
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Teacher Directory</h3>
-            <span class="status-placeholder">Base Schema</span>
+            <h3 class="module-card-title"><a href="/teachers">Teacher Directory</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">Teacher profiles, qualifications, and subject-class assignments.</p>
+          <div style="margin-top: 0.6rem;">
+            <a href="/teachers" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Teachers &rarr;</a>
+          </div>
         </div>
         <div class="module-card-footer">
-          <span>Target: <code>/api/teachers</code></span>
-          <span class="status-placeholder">Skeleton Ready</span>
+          <span>Route: <code><a href="/teachers">/teachers</a></code></span>
+          <span>API: <code>/api/teachers</code></span>
         </div>
       </div>
 
@@ -52,7 +58,7 @@
         </div>
         <div class="module-card-footer">
           <span>Target: <code>/api/results</code></span>
-          <span class="status-placeholder">Skeleton Ready</span>
+          <span class="status-placeholder">Coming Soon</span>
         </div>
       </div>
 
@@ -66,7 +72,7 @@
         </div>
         <div class="module-card-footer">
           <span>Target: <code>/api/fees</code></span>
-          <span class="status-placeholder">Skeleton Ready</span>
+          <span class="status-placeholder">Coming Soon</span>
         </div>
       </div>
     </div>
@@ -82,70 +88,86 @@
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Grade Forecaster</h3>
-            <span class="status-placeholder">Pending Feature</span>
+            <h3 class="module-card-title"><a href="/forecast">Grade Forecaster</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">What-if GPA simulator: predict final GPA from current & expected marks.</p>
+          <div style="margin-top: 0.6rem;">
+            <a href="/forecast" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Forecaster &rarr;</a>
+          </div>
         </div>
         <div class="module-card-footer">
-          <span>Branch: <code>feature/grade-forecaster</code></span>
-          <span class="status-placeholder">Pre-wired</span>
+          <span>Route: <code><a href="/forecast">/forecast</a></code></span>
+          <span>API: <code>/api/forecast</code></span>
         </div>
       </div>
 
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Exam Seating Planner</h3>
-            <span class="status-placeholder">Pending Feature</span>
+            <h3 class="module-card-title"><a href="/seating">Exam Seating Planner</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">Auto hall allocation with shuffled roll numbers and printable seating charts.</p>
-        </div>
-        <div class="module-card-footer">
-          <span>Branch: <code>feature/seating-planner</code></span>
-          <span class="status-placeholder">Pre-wired</span>
-        </div>
-      </div>
-
-      <div class="module-card">
-        <div>
-          <div class="module-card-header">
-            <h3 class="module-card-title">Auto Transcript & Certificate</h3>
-            <span class="status-placeholder">Pending Feature</span>
+          <div style="margin-top: 0.6rem;">
+            <a href="/seating" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Seating &rarr;</a>
           </div>
-          <p class="module-card-desc">One-click official transcript and testimonial PDF generator.</p>
         </div>
         <div class="module-card-footer">
-          <span>Branch: <code>feature/transcripts</code></span>
-          <span class="status-placeholder">Pre-wired</span>
+          <span>Route: <code><a href="/seating">/seating</a></code></span>
+          <span>Halls: <code><a href="/seating/halls">/seating/halls</a></code></span>
         </div>
       </div>
 
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Parent Alert Engine</h3>
-            <span class="status-placeholder">Pending Feature</span>
+            <h3 class="module-card-title"><a href="/transcripts">Auto Transcript & Certificate</a></h3>
+            <span class="status-placeholder">Active Feature</span>
+          </div>
+          <p class="module-card-desc">One-click official transcript and testimonial PDF generator with QR verification.</p>
+          <div style="margin-top: 0.6rem;">
+            <a href="/transcripts" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Transcripts &rarr;</a>
+          </div>
+        </div>
+        <div class="module-card-footer">
+          <span>Route: <code><a href="/transcripts">/transcripts</a></code></span>
+          <span>API: <code>/api/transcripts</code></span>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <div class="module-card-header">
+            <h3 class="module-card-title"><a href="/alerts">Parent Alert Engine</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">Automated alerts to parents on low attendance (&lt;75%) or overdue fees.</p>
+          <div style="margin-top: 0.6rem;">
+            <a href="/alerts" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Alerts &rarr;</a>
+          </div>
         </div>
         <div class="module-card-footer">
-          <span>Branch: <code>feature/parent-alerts</code></span>
-          <span class="status-placeholder">Pre-wired</span>
+          <span>Route: <code><a href="/alerts">/alerts</a></code></span>
+          <span>API: <code>/api/alerts</code></span>
         </div>
       </div>
 
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Smart Gate QR Check-In</h3>
-            <span class="status-placeholder">Pending Feature</span>
+            <h3 class="module-card-title"><a href="/gate">Smart Gate QR Check-In</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">Student ID card QR scanning at gate with instant arrival alerts for parents.</p>
+          <div style="margin-top: 0.6rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="/gate" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Scanner &rarr;</a>
+            <a href="/gate/cards" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none; background: #0f766e;">ID Cards &rarr;</a>
+          </div>
         </div>
         <div class="module-card-footer">
-          <span>Branch: <code>feature/smart-gate</code></span>
-          <span class="status-placeholder">Pre-wired</span>
+          <span>Route: <code><a href="/gate">/gate</a></code></span>
+          <span>Cards: <code><a href="/gate/cards">/gate/cards</a></code></span>
         </div>
       </div>
     </div>
@@ -161,14 +183,17 @@
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Attendance Margin Calculator</h3>
-            <span class="status-placeholder">Pending Feature</span>
+            <h3 class="module-card-title"><a href="/margin">Attendance Margin Calculator</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">Safe bunk tracker: classes needed to keep 75% or safely missable classes.</p>
+          <div style="margin-top: 0.6rem;">
+            <a href="/margin" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Margin &rarr;</a>
+          </div>
         </div>
         <div class="module-card-footer">
-          <span>Branch: <code>feature/attendance-margin</code></span>
-          <span class="status-placeholder">Pre-wired</span>
+          <span>Route: <code><a href="/margin">/margin</a></code></span>
+          <span>API: <code>/api/attendance/margin</code></span>
         </div>
       </div>
 
@@ -185,49 +210,58 @@
         </div>
         <div class="module-card-footer">
           <span>Route: <code><a href="/calendar">/calendar</a></code></span>
-          <span>Branch: <code>feature/academic-calendar</code></span>
+          <span>API: <code>/api/calendar/events</code></span>
         </div>
       </div>
 
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Smart Proxy Engine</h3>
-            <span class="status-placeholder">Pending Feature</span>
+            <h3 class="module-card-title"><a href="/proxy">Smart Proxy Engine</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">Auto-assign free teachers as substitutes and notify when a teacher is absent.</p>
+          <div style="margin-top: 0.6rem;">
+            <a href="/proxy" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Proxy &rarr;</a>
+          </div>
         </div>
         <div class="module-card-footer">
-          <span>Branch: <code>feature/smart-proxy</code></span>
-          <span class="status-placeholder">Pre-wired</span>
+          <span>Route: <code><a href="/proxy">/proxy</a></code></span>
+          <span>API: <code>/api/proxy</code></span>
         </div>
       </div>
 
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Clubs & Events Hub</h3>
-            <span class="status-placeholder">Pending Feature</span>
+            <h3 class="module-card-title"><a href="/clubs">Clubs & Events Hub</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">Club registration, member history, and extracurricular events feed.</p>
+          <div style="margin-top: 0.6rem;">
+            <a href="/clubs" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Clubs &rarr;</a>
+          </div>
         </div>
         <div class="module-card-footer">
-          <span>Branch: <code>feature/clubs-hub</code></span>
-          <span class="status-placeholder">Pre-wired</span>
+          <span>Route: <code><a href="/clubs">/clubs</a></code></span>
+          <span>API: <code>/api/clubs</code></span>
         </div>
       </div>
 
       <div class="module-card">
         <div>
           <div class="module-card-header">
-            <h3 class="module-card-title">Question Bank Vault</h3>
-            <span class="status-placeholder">Pending Feature</span>
+            <h3 class="module-card-title"><a href="/question-bank">Question Bank Vault</a></h3>
+            <span class="status-placeholder">Active Feature</span>
           </div>
           <p class="module-card-desc">Past exam papers (PDF/Image) filterable by subject, session, and exam type.</p>
+          <div style="margin-top: 0.6rem;">
+            <a href="/question-bank" class="btn btn-primary" style="display: inline-block; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none;">Open Vault &rarr;</a>
+          </div>
         </div>
         <div class="module-card-footer">
-          <span>Branch: <code>feature/question-vault</code></span>
-          <span class="status-placeholder">Pre-wired</span>
+          <span>Route: <code><a href="/question-bank">/question-bank</a></code></span>
+          <span>API: <code>/api/question-bank</code></span>
         </div>
       </div>
     </div>

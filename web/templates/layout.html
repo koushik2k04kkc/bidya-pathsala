@@ -20,21 +20,22 @@
     </a>
     <nav aria-label="Main Navigation">
       <ul class="nav-menu">
-        <!-- 14 Modules Navigation -->
-        <li><a href="/dashboard" class="nav-link active">Dashboard</a></li>
-        <li><a href="/students" class="nav-link placeholder" title="Core: Student Enrollment & Profiles">Students</a></li>
-        <li><a href="/teachers" class="nav-link placeholder" title="Core: Teacher Profiles & Subjects">Teachers</a></li>
-        <li><a href="#results" class="nav-link placeholder" title="Core: Exam Marks & Results">Results</a></li>
-        <li><a href="#fees" class="nav-link placeholder" title="Core: Fee Tracking & Payments">Fees</a></li>
-        <li><a href="#forecast" class="nav-link placeholder" title="Koushik: Grade Forecaster & What-If GPA">Forecaster</a></li>
-        <li><a href="#seating-plan" class="nav-link placeholder" title="Koushik: Exam Seating Plan Generator">Seating</a></li>
-        <li><a href="#transcripts" class="nav-link placeholder" title="Koushik: Auto Transcript & Certificates">Transcripts</a></li>
-        <li><a href="#alerts" class="nav-link placeholder" title="Koushik: Parent Alert Engine">Alerts</a></li>
-        <li><a href="#gate" class="nav-link placeholder" title="Koushik: Smart Gate QR Check-In">Gate QR</a></li>
-
-        <li><a href="/proxy" class="nav-link placeholder" title="Badhon: Smart Teacher Proxy Engine">Proxy</a></li>
-        <li><a href="/clubs" class="nav-link placeholder" title="Badhon: Clubs & Extracurricular Events">Clubs</a></li>
-        <li><a href="/question-bank" class="nav-link placeholder" title="Badhon: Question Bank & Suggestion Vault">Vault</a></li>
+        <!-- Core & Implemented Modules -->
+        <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+        <li><a href="/students" class="nav-link" title="Core: Student Enrollment & Profiles">Students</a></li>
+        <li><a href="/teachers" class="nav-link" title="Core: Teacher Profiles & Subjects">Teachers</a></li>
+        <li><a href="#results" class="nav-link placeholder" title="Core: Exam Marks & Results (Coming Soon)">Results</a></li>
+        <li><a href="#fees" class="nav-link placeholder" title="Core: Fee Tracking & Payments (Coming Soon)">Fees</a></li>
+        <li><a href="/forecast" class="nav-link" title="Grade Forecaster & What-If GPA">Forecaster</a></li>
+        <li><a href="/seating" class="nav-link" title="Exam Seating Plan Generator">Seating</a></li>
+        <li><a href="/transcripts" class="nav-link" title="Auto Transcript & Certificates">Transcripts</a></li>
+        <li><a href="/alerts" class="nav-link" title="Parent Alert Engine">Alerts</a></li>
+        <li><a href="/gate" class="nav-link" title="Smart Gate QR Check-In">Gate QR</a></li>
+        <li><a href="/margin" class="nav-link" title="Attendance Margin Calculator">Margin</a></li>
+        <li><a href="/calendar" class="nav-link" title="Unified Academic Calendar">Calendar</a></li>
+        <li><a href="/proxy" class="nav-link" title="Smart Teacher Proxy Engine">Proxy</a></li>
+        <li><a href="/clubs" class="nav-link" title="Clubs & Extracurricular Events">Clubs</a></li>
+        <li><a href="/question-bank" class="nav-link" title="Question Bank & Suggestion Vault">Vault</a></li>
       </ul>
     </nav>
     <div class="user-nav">
@@ -43,6 +44,17 @@
     </div>
   </div>
 </header>
+<script>
+  (function () {
+    const path = window.location.pathname;
+    document.querySelectorAll(".nav-menu .nav-link").forEach((link) => {
+      const href = link.getAttribute("href");
+      if (href && href !== "#" && !href.startsWith("#") && (path === href || (href !== "/dashboard" && path.startsWith(href)))) {
+        link.classList.add("active");
+      }
+    });
+  })();
+</script>
 {{end}}
 
 {{define "footer"}}
