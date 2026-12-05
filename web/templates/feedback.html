@@ -1,0 +1,235 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/feedback.css?v=20261205">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>💬 Anonymous Feedback Box</h1>
+      <p>Share constructive feedback safely with zero user IDs or exact timestamps stored, and follow published campus actions.</p>
+    </div>
+    <div>
+      <button type="button" id="btn-fb-refresh" class="btn btn-outline btn-sm">Refresh</button>
+    </div>
+  </div>
+
+  <div id="fb-error-box" class="alert-box alert-error" style="display: none;"></div>
+  <div id="fb-success-box" class="alert-box alert-success" style="display: none;"></div>
+
+  <!-- STUDENT VIEW -->
+  <section id="fb-student-view" class="fb-stack" style="display: none;">
+    <div class="fb-privacy-notice">
+      <strong>True Anonymity Guarantee:</strong> Feedback rows store <strong>only</strong> your category, optional target &amp; rating, text, and calendar date (no time). We <strong>never</strong> store your name, student ID, class, IP address, user agent, or link to rate-limit tokens.
+      <br><strong>Warning:</strong> Do not include details that could identify you.
+    </div>
+
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 1rem;">
+        <h2 class="section-title" style="margin: 0;">Submit Anonymous Feedback</h2>
+      </div>
+      <form id="fb-submit-form" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+          <div>
+            <label for="fb-category" class="form-label">Category</label>
+            <select id="fb-category" class="form-input" required>
+              <option value="teacher">Teacher (Class Faculty)</option>
+              <option value="subject">Subject / Course</option>
+              <option value="facility">Campus Facility</option>
+              <option value="general">General Suggestion</option>
+              <option value="safety">Campus Safety &amp; Wellbeing</option>
+            </select>
+          </div>
+          <div id="fb-target-teacher-wrap">
+            <label for="fb-target-teacher" class="form-label">Select Class Teacher</label>
+            <select id="fb-target-teacher" class="form-input"></select>
+          </div>
+          <div id="fb-target-subject-wrap" style="display: none;">
+            <label for="fb-target-subject" class="form-label">Select Class Subject</label>
+            <select id="fb-target-subject" class="form-input"></select>
+          </div>
+        </div>
+
+        <div id="fb-rating-wrap">
+          <label class="form-label">Rating (Required for Teacher / Subject)</label>
+          <div class="fb-star-row" id="fb-star-row">
+            <button type="button" class="fb-star-btn" data-rating="1">1 ★</button>
+            <button type="button" class="fb-star-btn" data-rating="2">2 ★</button>
+            <button type="button" class="fb-star-btn" data-rating="3">3 ★</button>
+            <button type="button" class="fb-star-btn" data-rating="4">4 ★</button>
+            <button type="button" class="fb-star-btn active" data-rating="5">5 ★</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label for="fb-text" class="form-label">Feedback Message</label>
+            <small id="fb-char-counter" class="text-muted">0 / 1000</small>
+          </div>
+          <textarea id="fb-text" class="form-input" rows="4" maxlength="1000" placeholder="Share constructive feedback without personal identifiers..."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="submit" id="btn-fb-submit" class="btn-primary">Submit Anonymously</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.9rem;">
+        <h2 class="section-title" style="margin: 0;">📣 You Said, We Did</h2>
+      </div>
+      <div id="fb-student-responses" class="fb-card-list"></div>
+    </div>
+  </section>
+
+  <!-- TEACHER VIEW -->
+  <section id="fb-teacher-view" class="fb-stack" style="display: none;">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Reviewed Responses</div>
+          <div class="kpi-value" id="fb-tr-count">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">💬</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Average Rating</div>
+          <div class="kpi-value" id="fb-tr-avg">0.00 / 5</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">⭐</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.75rem;">
+        <h2 class="section-title" style="margin: 0;">Monthly Rating Trend</h2>
+      </div>
+      <div class="fb-chart-wrap"><canvas id="fb-teacher-chart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.75rem;">
+        <h2 class="section-title" style="margin: 0;">Reviewed Anonymous Comments (Shuffled, Month Only)</h2>
+      </div>
+      <div id="fb-tr-comments-notice" class="empty-state" style="display: none;"></div>
+      <div id="fb-tr-comments-list" class="fb-card-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.9rem;">
+        <h2 class="section-title" style="margin: 0;">📣 You Said, We Did</h2>
+      </div>
+      <div id="fb-teacher-responses" class="fb-card-list"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN VIEW -->
+  <section id="fb-admin-view" style="display: none;">
+    <div class="fb-tabs">
+      <button type="button" class="fb-tab-btn active" data-fb-tab="inbox">📥 Inbox (Urgent First)</button>
+      <button type="button" class="fb-tab-btn" data-fb-tab="stats">📊 Stats &amp; Charts</button>
+      <button type="button" class="fb-tab-btn" data-fb-tab="responses">📣 You Said, We Did</button>
+    </div>
+
+    <div id="fb-tab-inbox" class="fb-stack">
+      <div class="card">
+        <div class="bp-toolbar" style="margin-bottom: 0;">
+          <div class="bp-toolbar-filters">
+            <select id="fb-adm-category" class="form-input" style="max-width: 150px;">
+              <option value="">All Categories</option>
+              <option value="teacher">Teacher</option>
+              <option value="subject">Subject</option>
+              <option value="facility">Facility</option>
+              <option value="general">General</option>
+              <option value="safety">Safety</option>
+            </select>
+            <select id="fb-adm-status" class="form-input" style="max-width: 140px;">
+              <option value="">All Status</option>
+              <option value="new">New</option>
+              <option value="reviewed">Reviewed</option>
+              <option value="actioned">Actioned</option>
+              <option value="hidden">Hidden</option>
+            </select>
+            <select id="fb-adm-urgent" class="form-input" style="max-width: 135px;">
+              <option value="">All Priority</option>
+              <option value="true">Urgent Only</option>
+            </select>
+            <select id="fb-adm-flagged" class="form-input" style="max-width: 135px;">
+              <option value="">All Flags</option>
+              <option value="true">Flagged Only</option>
+            </select>
+            <input type="month" id="fb-adm-month" class="form-input" style="max-width: 165px;">
+            <button type="button" id="btn-fb-adm-filter" class="btn btn-outline btn-sm">Filter</button>
+          </div>
+          <button type="button" id="btn-fb-adm-csv" class="btn btn-outline btn-sm">⬇️ Export CSV</button>
+        </div>
+      </div>
+
+      <div id="fb-adm-inbox-list" class="fb-card-list"></div>
+    </div>
+
+    <div id="fb-tab-stats" class="fb-stack" style="display: none;">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div><div class="kpi-label">Total Submissions</div><div class="kpi-value" id="fb-st-total">0</div></div><div class="kpi-icon">💬</div></div>
+        <div class="kpi-card"><div><div class="kpi-label">Urgent / Safety</div><div class="kpi-value" id="fb-st-urgent">0</div></div><div class="kpi-icon">🚨</div></div>
+        <div class="kpi-card"><div><div class="kpi-label">Keyword Flagged</div><div class="kpi-value" id="fb-st-flagged">0</div></div><div class="kpi-icon">🚩</div></div>
+      </div>
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.75rem;">
+          <h2 class="section-title" style="margin: 0;">Average Teacher Ratings</h2>
+        </div>
+        <div class="fb-chart-wrap"><canvas id="fb-admin-chart"></canvas></div>
+      </div>
+    </div>
+
+    <div id="fb-tab-responses" class="card" style="display: none;">
+      <div class="module-card-header" style="margin-bottom: 0.9rem;">
+        <h2 class="section-title" style="margin: 0;">Published Public Responses</h2>
+      </div>
+      <div id="fb-admin-responses" class="fb-card-list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Admin Moderation Modal -->
+<div id="modal-fb-moderate" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-label="Moderate Feedback">
+  <div class="modal-dialog" style="max-width: 520px;">
+    <div class="modal-header">
+      <h3>Moderate Feedback #<span id="mod-fb-id"></span></h3>
+      <button type="button" id="btn-close-mod-modal" class="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <form id="fb-moderate-form" class="modal-body" style="display: flex; flex-direction: column; gap: 0.85rem;">
+      <div>
+        <label for="mod-fb-status" class="form-label">Moderation Status</label>
+        <select id="mod-fb-status" class="form-input">
+          <option value="new">New (Hidden from Teacher)</option>
+          <option value="reviewed">Reviewed (Visible to Teacher)</option>
+          <option value="actioned">Actioned (Visible to Teacher)</option>
+          <option value="hidden">Hidden (Never Shown)</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 1rem;">
+        <label style="display: flex; align-items: center; gap: 0.35rem;"><input type="checkbox" id="mod-fb-urgent"> Urgent</label>
+        <label style="display: flex; align-items: center; gap: 0.35rem;"><input type="checkbox" id="mod-fb-flagged"> Flagged</label>
+        <label style="display: flex; align-items: center; gap: 0.35rem;"><input type="checkbox" id="mod-fb-published"> Publish "You said, we did"</label>
+      </div>
+      <div>
+        <label for="mod-fb-note" class="form-label">Internal Admin Note</label>
+        <input type="text" id="mod-fb-note" class="form-input">
+      </div>
+      <div>
+        <label for="mod-fb-response" class="form-label">Official Campus Response</label>
+        <textarea id="mod-fb-response" class="form-input" rows="3"></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <button type="button" id="btn-cancel-mod-modal" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="submit" class="btn-primary">Save Moderation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/static/js/feedback.js?v=20261205"></script>
+{{template "footer" .}}
