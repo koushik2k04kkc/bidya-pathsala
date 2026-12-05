@@ -69,11 +69,11 @@
                 <span class="bp-dd-desc">Marks entry &amp; 5.0 GPA grading</span>
               </span>
             </a>
-            <a href="#fees" class="bp-dropdown-link disabled" onclick="return false;">
+            <a href="/fees" class="bp-dropdown-link" data-roles="admin,student">
               <span class="bp-dd-icon">💳</span>
               <span class="bp-dd-text">
-                <span class="bp-dd-title">Fee Management <span class="bp-soon-badge">Soon</span></span>
-                <span class="bp-dd-desc">Tuition billing &amp; payment history</span>
+                <span class="bp-dd-title">Fee Management</span>
+                <span class="bp-dd-desc">Tuition billing, online payment &amp; receipts</span>
               </span>
             </a>
           </div>
@@ -139,6 +139,13 @@
               <span class="bp-dd-text">
                 <span class="bp-dd-title">Peer Tutor</span>
                 <span class="bp-dd-desc">Student mentoring &amp; study matching</span>
+              </span>
+            </a>
+            <a href="/achievements" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🔥</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Study Streaks &amp; Badges</span>
+                <span class="bp-dd-desc">Attendance streaks, badges &amp; progress</span>
               </span>
             </a>
           </div>
@@ -229,6 +236,20 @@
                 <span class="bp-dd-desc">Database &amp; upload archive snapshots</span>
               </span>
             </a>
+            <a href="/feedback" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">💬</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Feedback Box</span>
+                <span class="bp-dd-desc">Anonymous feedback &amp; You said, we did</span>
+              </span>
+            </a>
+            <a href="/assistant" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🤖</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">AI Assistant</span>
+                <span class="bp-dd-desc">Instant answers on school records</span>
+              </span>
+            </a>
           </div>
         </li>
       </ul>
@@ -262,6 +283,7 @@
         <a href="/dashboard" class="bp-mobile-link">🏠 Dashboard</a>
         <a href="/students" class="bp-mobile-link" data-roles="admin,teacher">🎒 Students</a>
         <a href="/teachers" class="bp-mobile-link" data-roles="admin,teacher,student">👨‍🏫 Teachers</a>
+        <a href="/fees" class="bp-mobile-link" data-roles="admin,student">💳 Fee Management</a>
       </div>
     </div>
     <div class="bp-mobile-group">
@@ -275,6 +297,7 @@
         <a href="/merit" class="bp-mobile-link" data-roles="admin,teacher,student">🏆 Merit List</a>
         <a href="/analytics" class="bp-mobile-link" data-roles="admin,teacher">📊 Result Analytics</a>
         <a href="/peer-tutor" class="bp-mobile-link">🤝 Peer Tutor</a>
+        <a href="/achievements" class="bp-mobile-link" data-roles="admin,teacher,student">🔥 Study Streaks &amp; Badges</a>
       </div>
     </div>
     <div class="bp-mobile-group">
@@ -290,6 +313,8 @@
         <a href="/clubs" class="bp-mobile-link" data-roles="admin,teacher,student">🎭 Clubs</a>
         <a href="/yearly-report" class="bp-mobile-link" data-roles="admin">🗒️ Yearly Report</a>
         <a href="/backups" class="bp-mobile-link" data-roles="admin">💾 Backups</a>
+        <a href="/feedback" class="bp-mobile-link" data-roles="admin,teacher,student">💬 Feedback Box</a>
+        <a href="/assistant" class="bp-mobile-link" data-roles="admin,teacher,student">🤖 AI Assistant</a>
       </div>
     </div>
   </div>
@@ -400,6 +425,7 @@
       { title: "Dashboard Overview", icon: "🏠", group: "Overview", href: "/dashboard" },
       { title: "Students Directory", icon: "🎒", group: "Directory", href: "/students", roles: "admin,teacher" },
       { title: "Teachers Directory", icon: "👨‍🏫", group: "Directory", href: "/teachers" },
+      { title: "Fee Management", icon: "💳", group: "Directory", href: "/fees", roles: "admin,student" },
       { title: "Grade Forecaster", icon: "📈", group: "Academics", href: "/forecast" },
       { title: "Exam Seating Planner", icon: "🪑", group: "Academics", href: "/seating" },
       { title: "Exam Halls Setup", icon: "🏛️", group: "Academics", href: "/seating/halls", roles: "admin" },
@@ -408,6 +434,7 @@
       { title: "Merit List", icon: "🏆", group: "Academics", href: "/merit", roles: "admin,teacher,student" },
       { title: "Result Analytics", icon: "📊", group: "Academics", href: "/analytics", roles: "admin,teacher" },
       { title: "Peer Tutor", icon: "🤝", group: "Academics", href: "/peer-tutor" },
+      { title: "Study Streaks & Badges", icon: "🔥", group: "Academics", href: "/achievements", roles: "admin,teacher,student" },
       { title: "Gate QR Scanner", icon: "🚪", group: "Attendance", href: "/gate", roles: "admin,gate_staff" },
       { title: "ID Cards & QR Passes", icon: "🪪", group: "Attendance", href: "/gate/cards", roles: "admin,student" },
       { title: "Attendance Margin Tracker", icon: "📊", group: "Attendance", href: "/margin" },
@@ -418,6 +445,8 @@
       { title: "Clubs & Events Hub", icon: "🎭", group: "Campus", href: "/clubs" },
       { title: "Yearly Report", icon: "🗒️", group: "Campus", href: "/yearly-report", roles: "admin" },
       { title: "Backups", icon: "💾", group: "Campus", href: "/backups", roles: "admin" },
+      { title: "Feedback Box", icon: "💬", group: "Campus", href: "/feedback", roles: "admin,teacher,student" },
+      { title: "AI Assistant", icon: "🤖", group: "Campus", href: "/assistant", roles: "admin,teacher,student" },
     ];
 
     function renderCmd(q) {
