@@ -434,6 +434,18 @@ func ExamTypeLabel(examType string) string {
 	}
 }
 
+// EvaluateSubjectScore computes scaled percentage, letter grade, grade point, and pass/fail status
+// using the canonical 5.0 grade scale in utils/grade.go.
+func EvaluateSubjectScore(marksObtained, fullMarks float64) (pct float64, grade string, gp float64, isFail bool) {
+	if fullMarks <= 0 {
+		fullMarks = 100.0
+	}
+	pct = RoundTo2((marksObtained / fullMarks) * 100.0)
+	grade, gp = utils.CalculateGradeFromScore(marksObtained, fullMarks)
+	isFail = (grade == "F" || gp == 0.0)
+	return pct, grade, gp, isFail
+}
+
 // CheckTeacherClassAccess verifies whether a teacher is assigned to classID.
 func (s *MeritService) CheckTeacherClassAccess(userID, classID uint) error {
 	ok, err := s.repo.IsTeacherAssignedToClass(userID, classID)
