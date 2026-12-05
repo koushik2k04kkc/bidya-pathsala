@@ -28,6 +28,7 @@
 
 - [x] **Merit List & Rank Generator** — Automated class/section rankings, tie flags, subject-wise highest scorers, publish toggle, and PDF/CSV exports
 - [x] **Result Analytics** — Pass rates, hardest-to-easiest subject difficulty, GPA & grade distributions, section comparison, and exam/session trends with 60s caching
+- [x] **Peer Tutor Matching** — Privacy-first same-class peer tutoring with opt-in mentors, anonymous pending requests, and aggregate staff stats
 
 ### Badhon's Modules
 
@@ -280,6 +281,17 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/analytics/trend | Exam progression (`class_test -> term -> final`) & previous session diff (admin/assigned teacher) |
 | GET | /api/analytics/export.csv | Download CSV result analytics summary (admin/assigned teacher) |
 | GET | /analytics | Result Analytics web UI |
+| GET | /api/peer/me | Authenticated student's weak/eligible subjects & opt-in status |
+| PUT | /api/peer/profile | Toggle peer tutor opt-in preference per subject (student) |
+| GET | /api/peer/suggestions | Suggested same-class opt-in tutors without marks exposure (student) |
+| GET | /api/peer/requests | List incoming or outgoing tutoring requests (requester hidden until accept) |
+| POST | /api/peer/requests | Create a peer tutoring request (student) |
+| POST | /api/peer/requests/:id/accept | Accept an incoming request (tutor student) |
+| POST | /api/peer/requests/:id/decline | Decline an incoming request (tutor student) |
+| POST | /api/peer/requests/:id/cancel | Cancel an outgoing pending request (requester student) |
+| POST | /api/peer/requests/:id/complete | Mark an accepted tutoring session completed (student) |
+| GET | /api/peer/stats | Anonymized aggregate tutoring stats (admin/teacher) |
+| GET | /peer-tutor | Peer Tutor Matching web UI |
 
 ---
 
@@ -377,6 +389,19 @@ Seeder: `go run ./cmd/seed-merit` (30 students in `Class 8 Merit`, tie ranks, su
 | `ANALYTICS_CACHE_TTL_SECONDS` | `60` | In-memory `sync.RWMutex` TTL cache duration (in seconds) for analytics responses |
 
 Seeder: `go run ./cmd/seed-analytics` (28 students across uneven sections in `Class 9 Analytics`, 2 sessions, `class_test -> term -> final`).
+
+---
+
+### Peer Tutor Matching Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `STRONG_PERCENT` | `80` | Minimum average percentage required to become an eligible peer tutor |
+| `WEAK_PERCENT` | `50` | Threshold below which a student's own subject is flagged as focus area |
+| `MIN_RESULTS_FOR_ELIGIBILITY` | `2` | Minimum number of exam results needed in a subject for tutor eligibility |
+| `MAX_PENDING_REQUESTS` | `3` | Maximum simultaneous outgoing pending tutoring requests per student |
+
+Seeder: `go run ./cmd/seed-peer` (`Class 7 Peer` with learner, opted-in/out mentors, and sample requests).
 
 ---
 
