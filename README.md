@@ -341,6 +341,13 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/fees/export.csv | Download CSV export of fee ledger rows (admin only) |
 | GET | /api/payments | List all online & cash payments with filters (admin only) |
 | GET | /fees | Fee Management, Checkout & Receipts web UI |
+| GET | /api/engage/me | Student's current/longest streak, 8-week calendar, badges & next progress (student) |
+| GET | /api/engage/badges | Full badge catalog with student's earned flags (student/teacher/admin) |
+| PUT | /api/engage/board-optin | Opt in or out of same-class streak leaderboard (student) |
+| GET | /api/engage/board | Opt-in same-class streak leaderboard without marks or absences (student) |
+| GET | /api/engage/overview | Aggregate streak/badge stats and weekly broken streaks (admin/assigned teacher) |
+| POST | /api/engage/recalculate | Batch recalculate all students' streaks & badges (admin only) |
+| GET | /achievements | Study Streaks & Badges web UI |
 
 ---
 
@@ -513,6 +520,20 @@ Seeder: `go run ./cmd/seed-yearly`.
 | `LATE_FINE_PER_DAY` | `0` | Optional informational daily overdue fine in BDT |
 
 Seeder: `go run ./cmd/seed-fees`.
+
+---
+
+### Study Streaks & Badges Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SCHOOL_DAY_MIN_COVERAGE` | `0.3` | Minimum active-student attendance ratio for a date to count as a school day |
+| `STREAK_COUNTS_LATE` | `true` | Count `late` arrivals as attended when calculating streaks |
+| `EARLY_BIRD_BEFORE` | `08:00` | Local `GATE_TZ` arrival cutoff (`HH:MM`) for the Early Bird QR badge |
+| `ENGAGE_CRON` | `30 0 * * *` | Daily cron schedule in `GATE_TZ` (`Asia/Dhaka`) for badge evaluation |
+| `ENGAGE_ENABLED` | `true` | Enable or disable daily background streak evaluation |
+
+Seeder: `go run ./cmd/seed-engage`.
 
 ---
 
