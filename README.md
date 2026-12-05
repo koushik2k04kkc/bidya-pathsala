@@ -31,6 +31,7 @@
 - [x] **Peer Tutor Matching** — Privacy-first same-class peer tutoring with opt-in mentors, anonymous pending requests, and aggregate staff stats
 - [x] **Visitor Gate Pass** — Domain-separated `VPVIS1:` QR visitor passes, masked IDs, A6 printable PDFs, cooldown-protected check-in/out scans, and overstay alerts
 - [x] **Activity Backups** — Scheduled and on-demand gzipped `pg_dump` database backups and uploads zips with SHA256 verification and retention control
+- [x] **Yearly School Report** — Multi-section annual executive report aggregating enrollment, attendance/QR arrivals, published academics, fees, alerts, and safety into interactive charts and downloadable A4 PDF
 
 ### Badhon's Modules
 
@@ -314,6 +315,11 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/backups/:id/download | Download verified backup archive safely inside `BACKUP_DIR` (admin only) |
 | DELETE | /api/backups/:id | Delete archive file and backup record (admin only) |
 | GET | /backups | Activity Backups management web UI |
+| GET | /api/yearly-report/lookups | Distinct known academic sessions across modules (admin only) |
+| GET | /api/yearly-report | Full yearly report snapshot JSON (`?session=&force=&report_id=`, 60s cache) (admin only) |
+| GET | /api/yearly-report/history | Previously generated yearly report snapshots (admin only) |
+| GET | /api/yearly-report/pdf | Downloadable A4 yearly school report PDF (`?session=&force=&report_id=`) (admin only) |
+| GET | /yearly-report | Yearly School Report web UI |
 
 ---
 
@@ -459,6 +465,18 @@ unzip backups/vp_YYYYMMDDTHHMMSSZ_xxxxxxxx_uploads.zip -d uploads/
 ```
 
 Seeder: `go run ./cmd/seed-backups`.
+
+---
+
+### Yearly School Report Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `YEARLY_REPORT_CACHE_SECONDS` | `60` | Snapshot cache window in seconds per academic session (bypassed with `?force=true`) |
+| `SCHOOL_NAME` | `Bidya Pathsala` | Institution heading printed on the A4 cover page and report header |
+| `PRINCIPAL_NAME` | `Headmaster / Principal` | Signatory name printed on the cover sheet and official PDF signature block |
+
+Seeder: `go run ./cmd/seed-yearly`.
 
 ---
 
