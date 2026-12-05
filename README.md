@@ -29,6 +29,7 @@
 - [x] **Merit List & Rank Generator** — Automated class/section rankings, tie flags, subject-wise highest scorers, publish toggle, and PDF/CSV exports
 - [x] **Result Analytics** — Pass rates, hardest-to-easiest subject difficulty, GPA & grade distributions, section comparison, and exam/session trends with 60s caching
 - [x] **Peer Tutor Matching** — Privacy-first same-class peer tutoring with opt-in mentors, anonymous pending requests, and aggregate staff stats
+- [x] **Visitor Gate Pass** — Domain-separated `VPVIS1:` QR visitor passes, masked IDs, A6 printable PDFs, cooldown-protected check-in/out scans, and overstay alerts
 
 ### Badhon's Modules
 
@@ -292,6 +293,19 @@ To support parallel development across 10+ modules by multiple developers withou
 | POST | /api/peer/requests/:id/complete | Mark an accepted tutoring session completed (student) |
 | GET | /api/peer/stats | Anonymized aggregate tutoring stats (admin/teacher) |
 | GET | /peer-tutor | Peer Tutor Matching web UI |
+| POST | /api/visitors/passes | Issue a new visitor gate pass with masked ID (admin/gate_staff) |
+| GET | /api/visitors/passes | List visitor passes with filters (admin/gate_staff) |
+| GET | /api/visitors/passes/:id | Visitor pass details and audit scan logs (admin/gate_staff) |
+| POST | /api/visitors/passes/:id/cancel | Cancel a visitor pass (admin/gate_staff) |
+| POST | /api/visitors/passes/:id/regenerate | Bump pass version and invalidate previous QR (admin/gate_staff) |
+| GET | /api/visitors/passes/:id/qr | Fetch visitor signed token or PNG (`?format=png`) (admin/gate_staff) |
+| GET | /api/visitors/passes/:id/pdf | Download printable A6 visitor pass PDF (admin/gate_staff) |
+| POST | /api/visitors/scan | Scan `VPVIS1:` QR pass for check-in/out with cooldown (admin/gate_staff) |
+| GET | /api/visitors/today | Today's visitor metrics and recent scan logs (admin/gate_staff) |
+| GET | /api/visitors/inside | Currently checked-in visitors with overstay flags (admin/gate_staff) |
+| GET | /api/visitors/lookups | Host options and validity defaults (admin/gate_staff) |
+| GET | /api/visitors/export.csv | Download CSV of visitor passes (admin only) |
+| GET | /visitors | Visitor Gate Pass web UI |
 
 ---
 
@@ -402,6 +416,18 @@ Seeder: `go run ./cmd/seed-analytics` (28 students across uneven sections in `Cl
 | `MAX_PENDING_REQUESTS` | `3` | Maximum simultaneous outgoing pending tutoring requests per student |
 
 Seeder: `go run ./cmd/seed-peer` (`Class 7 Peer` with learner, opted-in/out mentors, and sample requests).
+
+---
+
+### Visitor Gate Pass Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VISITOR_DEFAULT_VALID_HOURS` | `8` | Default visitor pass validity window in hours |
+| `VISITOR_MAX_STAY_HOURS` | `4` | Stay threshold in hours before flagging overstay |
+| `GATE_TZ` | `Asia/Dhaka` | Reused timezone for validity windows, scan timestamps, and daily counters |
+
+Seeder: `go run ./cmd/seed-visitors` (5 sample passes including overstay inside visitor).
 
 ---
 
