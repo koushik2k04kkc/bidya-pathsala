@@ -8,9 +8,9 @@ import (
 )
 
 const (
-	DefaultChatbotEnabled         = true
-	// Verify current Anthropic model identifier in official Anthropic docs when deploying.
-	DefaultChatbotModel           = "claude-haiku-5-5"
+	DefaultChatbotEnabled = true
+	// Verify current OpenAI model identifier in OpenAI docs when deploying.
+	DefaultChatbotModel           = "gpt-4o-mini"
 	DefaultChatbotDailyLimit      = 30
 	DefaultChatbotPerMinute       = 6
 	DefaultChatbotMaxInputChars   = 500
@@ -49,9 +49,9 @@ func LoadChatbotConfig() ChatbotConfig {
 		}
 	}
 
-	apiKey := strings.TrimSpace(os.Getenv("ANTHROPIC_API_KEY"))
+	apiKey := strings.TrimSpace(os.Getenv("OPENAI_API_KEY"))
 
-	// Note: Verify current model name in Anthropic documentation (default: claude-haiku-5-5).
+	// Note: Verify current model name in OpenAI documentation (default: gpt-4o-mini).
 	model := strings.TrimSpace(os.Getenv("CHATBOT_MODEL"))
 	if model == "" {
 		model = DefaultChatbotModel

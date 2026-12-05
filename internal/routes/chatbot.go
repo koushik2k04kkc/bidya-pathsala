@@ -20,7 +20,7 @@ func RegisterChatbotRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	repo := services.NewGORMChatbotRepository(db)
 	var llm services.LLMClient
 	if cfg.APIKey != "" {
-		llm = services.NewHTTPAnthropicClient(cfg.APIKey, cfg.Timeout)
+		llm = services.NewHTTPOpenAIClient(cfg.APIKey, cfg.Timeout)
 	}
 	svc := services.NewChatbotService(repo, llm, cfg)
 	handler := handlers.NewChatbotHandler(svc)

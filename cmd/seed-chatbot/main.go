@@ -97,7 +97,7 @@ func main() {
 	repo := services.NewGORMChatbotRepository(db)
 	var llm services.LLMClient
 	if chatCfg.APIKey != "" {
-		llm = services.NewHTTPAnthropicClient(chatCfg.APIKey, chatCfg.Timeout)
+		llm = services.NewHTTPOpenAIClient(chatCfg.APIKey, chatCfg.Timeout)
 	}
 	svc := services.NewChatbotService(repo, llm, chatCfg)
 	status, err := svc.GetStatus(models.RoleStudent, su.ID)

@@ -375,81 +375,71 @@ func (r *GORMChatbotRepository) GetSchoolStats() (*ChatSchoolStats, error) {
 	return &st, nil
 }
 
-// AllowedToolsForRole returns Anthropic tool schemas scoped to the caller role.
-func AllowedToolsForRole(role string) []AnthropicToolDef {
-	emptyProps := map[string]interface{}{"type": "object", "properties": map[string]interface{}{}}
-	base := []AnthropicToolDef{
-		{Name: "get_school_info", Description: "Get Vidya Pathsala school name, contact, grading scale, and currency info.", InputSchema: emptyProps},
-		{
-			Name: "get_upcoming_events", Description: "Get upcoming school exams, holidays, and calendar events.",
-			InputSchema: map[string]interface{}{
-				"type":       "object",
-				"properties": map[string]interface{}{"limit": map[string]interface{}{"type": "integer"}},
-			},
+func openAITool(name, description string, params map[string]interface{}) OpenAIToolDef {
+	return OpenAIToolDef{
+		Type: "function",
+		Function: OpenAIFunctionDef{
+			Name:        name,
+			Description: description,
+			Parameters:  params,
 		},
+	}
+}
+
+// AllowedToolsForRole returns OpenAI function tool schemas scoped to the caller role.
+func AllowedToolsForRole(role string) []OpenAIToolDef {
+	emptyProps := map[string]interface{}{"type": "object", "properties": map[string]interface{}{}}
+	base := []OpenAIToolDef{
+		openAITool("get_school_info", "Get Vidya Pathsala school name, contact, grading scale, and currency info.", emptyProps),
+		openAITool("get_upcoming_events", "Get upcoming school exams, holidays, and calendar events.", map[string]interface{}{
+			"type":       "object",
+			"properties": map[string]interface{}{"limit": map[string]interface{}{"type": "integer"}},
+		}),
 	}
 
 	switch role {
 	case models.RoleStudent:
 		return append(base,
-			AnthropicToolDef{Name: "get_my_profile", Description: "Get the signed-in student's profile.", InputSchema: emptyProps},
-			AnthropicToolDef{
-				Name: "get_my_attendance", Description: "Get the signed-in student's attendance counts and rate.",
-				InputSchema: map[string]interface{}{
-					"type":       "object",
-					"properties": map[string]interface{}{"period": map[string]interface{}{"type": "string", "enum": []string{"this_month", "last_30_days", "all"}}},
-				},
-			},
-			AnthropicToolDef{Name: "get_my_attendance_margin", Description: "Calculate safe bunks or classes needed for 75% attendance.", InputSchema: emptyProps},
-			AnthropicToolDef{Name: "get_my_fee_dues", Description: "Check the signed-in student's due fees in BDT.", InputSchema: emptyProps},
-			AnthropicToolDef{
-				Name: "get_my_results", Description: "Fetch the signed-in student's exam marks and grades.",
-				InputSchema: map[string]interface{}{
-					"type":       "object",
-					"properties": map[string]interface{}{"session": map[string]interface{}{"type": "string"}},
-				},
-			},
-			AnthropicToolDef{Name: "get_my_streak", Description: "Check the signed-in student's study streak and badge count.", InputSchema: emptyProps},
+			openAITool("get_my_profile", "Get the signed-in student's profile.", emptyProps),
+			openAITool("get_my_attendance", "Get the signed-in student's attendance counts and rate.", map[string]interface{}{
+				"type":       "object",
+				"properties": map[string]interface{}{"period": map[string]interface{}{"type": "string", "enum": []string{"this_month", "last_30_days", "all"}}},
+			}),
+			openAITool("get_my_attendance_margin", "Calculate safe bunks or classes needed for 75% attendance.", emptyProps),
+			openAITool("get_my_fee_dues", "Check the signed-in student's due fees in BDT.", emptyProps),
+			openAITool("get_my_results", "Fetch the signed-in student's exam marks and grades.", map[string]interface{}{
+				"type":       "object",
+				"properties": map[string]interface{}{"session": map[string]interface{}{"type": "string"}},
+			}),
+			openAITool("get_my_streak", "Check the signed-in student's study streak and badge count.", emptyProps),
 		)
 	case models.RoleTeacher:
 		return append(base,
-			AnthropicToolDef{Name: "get_my_classes", Description: "List classes and subjects assigned to the signed-in teacher.", InputSchema: emptyProps},
-			AnthropicToolDef{
-				Name: "find_student", Description: "Find students by name or roll within the teacher's assigned classes.",
-				InputSchema: map[string]interface{}{
-					"type":       "object",
-					"properties": map[string]interface{}{"name": map[string]interface{}{"type": "string"}},
-					"required":   []string{"name"},
-				},
-			},
-			AnthropicToolDef{
-				Name: "get_student_summary", Description: "Get summary metrics for a student in the teacher's assigned class.",
-				InputSchema: map[string]interface{}{
-					"type":       "object",
-					"properties": map[string]interface{}{"student_id": map[string]interface{}{"type": "integer"}},
-					"required":   []string{"student_id"},
-				},
-			},
+			openAITool("get_my_classes", "List classes and subjects assigned to the signed-in teacher.", emptyProps),
+			openAITool("find_student", "Find students by name or roll within the teacher's assigned classes.", map[string]interface{}{
+				"type":       "object",
+				"properties": map[string]interface{}{"name": map[string]interface{}{"type": "string"}},
+				"required":   []string{"name"},
+			}),
+			openAITool("get_student_summary", "Get summary metrics for a student in the teacher's assigned class.", map[string]interface{}{
+				"type":       "object",
+				"properties": map[string]interface{}{"student_id": map[string]interface{}{"type": "integer"}},
+				"required":   []string{"student_id"},
+			}),
 		)
 	case models.RoleAdmin:
 		return append(base,
-			AnthropicToolDef{Name: "get_school_stats", Description: "Get live school-wide KPI totals.", InputSchema: emptyProps},
-			AnthropicToolDef{
-				Name: "find_student", Description: "Search any student by name or roll number.",
-				InputSchema: map[string]interface{}{
-					"type":       "object",
-					"properties": map[string]interface{}{"name": map[string]interface{}{"type": "string"}},
-					"required":   []string{"name"},
-				},
-			},
-			AnthropicToolDef{
-				Name: "get_student_summary", Description: "Get full student summary by student_id.",
-				InputSchema: map[string]interface{}{
-					"type":       "object",
-					"properties": map[string]interface{}{"student_id": map[string]interface{}{"type": "integer"}},
-					"required":   []string{"student_id"},
-				},
-			},
+			openAITool("get_school_stats", "Get live school-wide KPI totals.", emptyProps),
+			openAITool("find_student", "Search any student by name or roll number.", map[string]interface{}{
+				"type":       "object",
+				"properties": map[string]interface{}{"name": map[string]interface{}{"type": "string"}},
+				"required":   []string{"name"},
+			}),
+			openAITool("get_student_summary", "Get full student summary by student_id.", map[string]interface{}{
+				"type":       "object",
+				"properties": map[string]interface{}{"student_id": map[string]interface{}{"type": "integer"}},
+				"required":   []string{"student_id"},
+			}),
 		)
 	default:
 		return nil
@@ -458,7 +448,7 @@ func AllowedToolsForRole(role string) []AnthropicToolDef {
 
 func isToolAllowedForRole(role, toolName string) bool {
 	for _, t := range AllowedToolsForRole(role) {
-		if t.Name == toolName {
+		if t.Function.Name == toolName {
 			return true
 		}
 	}

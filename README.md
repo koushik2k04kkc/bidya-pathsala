@@ -573,13 +573,13 @@ Seeder: `go run ./cmd/seed-feedback`.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `CHATBOT_ENABLED` | `true` | Enable or disable `/api/chat` and `/assistant` (503 when disabled) |
-| `ANTHROPIC_API_KEY` | `""` | Optional Anthropic API key; runs zero-dependency `basic` rule-based mode when empty |
-| `CHATBOT_MODEL` | `claude-haiku-5-5` | Anthropic Messages API model identifier used in `ai` mode |
+| `OPENAI_API_KEY` | `""` | Optional OpenAI API key; runs zero-dependency `basic` rule-based mode when empty |
+| `CHATBOT_MODEL` | `gpt-4o-mini` | OpenAI Chat Completions model identifier used in `ai` mode |
 | `CHATBOT_DAILY_LIMIT` | `30` | Maximum messages per user per Dhaka calendar day |
 | `CHATBOT_PER_MINUTE` | `6` | In-memory per-user burst rate limit per minute |
 | `CHATBOT_MAX_INPUT_CHARS` | `500` | Maximum characters accepted in a single user prompt |
 | `CHATBOT_MAX_TOKENS` | `600` | Maximum output tokens requested from the model |
-| `CHATBOT_TIMEOUT_SECONDS` | `20` | HTTP request timeout in seconds for Anthropic API calls |
+| `CHATBOT_TIMEOUT_SECONDS` | `20` | HTTP request timeout in seconds for OpenAI API calls |
 | `CHATBOT_MAX_TOOL_ROUNDS` | `4` | Maximum consecutive tool-call rounds before stopping |
 | `CHATBOT_HISTORY_MESSAGES` | `10` | Number of client-supplied prior turns accepted per request (chat text is never saved in PostgreSQL) |
 

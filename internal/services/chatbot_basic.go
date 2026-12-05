@@ -9,7 +9,7 @@ import (
 )
 
 // answerInBasicMode executes deterministic keyword intents backed by real role-scoped tools
-// whenever ANTHROPIC_API_KEY is unset or the external API is temporarily unavailable.
+// whenever OPENAI_API_KEY is unset or the external API is temporarily unavailable.
 func (s *ChatbotService) answerInBasicMode(role string, userID uint, message string) (string, []ChatSuggestion) {
 	lower := strings.ToLower(strings.TrimSpace(message))
 	const suffix = "\n\n(Note: AI mode is off — answered in basic mode from live school records.)"

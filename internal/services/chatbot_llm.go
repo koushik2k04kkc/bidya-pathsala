@@ -13,78 +13,87 @@ import (
 )
 
 const (
-	anthropicMessagesURL = "https://api.anthropic.com/v1/messages"
-	anthropicAPIVersion  = "2023-06-01"
+	openAIChatCompletionsURL = "https://api.openai.com/v1/chat/completions"
 )
 
 var (
-	ErrLLMNotConfigured = errors.New("anthropic API key is not configured")
+	ErrLLMNotConfigured = errors.New("OpenAI API key is not configured")
 )
 
-type AnthropicToolDef struct {
+type OpenAIFunctionDef struct {
 	Name        string                 `json:"name"`
 	Description string                 `json:"description"`
-	InputSchema map[string]interface{} `json:"input_schema"`
+	Parameters  map[string]interface{} `json:"parameters"`
 }
 
-type AnthropicContentBlock struct {
-	Type      string                 `json:"type"` // text | tool_use | tool_result
-	Text      string                 `json:"text,omitempty"`
-	ID        string                 `json:"id,omitempty"`
-	Name      string                 `json:"name,omitempty"`
-	Input     map[string]interface{} `json:"input,omitempty"`
-	ToolUseID string                 `json:"tool_use_id,omitempty"`
-	Content   string                 `json:"content,omitempty"`
-	IsError   bool                   `json:"is_error,omitempty"`
+type OpenAIToolDef struct {
+	Type     string            `json:"type"` // "function"
+	Function OpenAIFunctionDef `json:"function"`
 }
 
-type AnthropicMessage struct {
-	Role    string                  `json:"role"` // user | assistant
-	Content []AnthropicContentBlock `json:"content"`
+type OpenAIToolCallFunction struct {
+	Name      string `json:"name"`
+	Arguments string `json:"arguments"`
 }
 
-type AnthropicRequest struct {
-	Model     string             `json:"model"`
-	MaxTokens int                `json:"max_tokens"`
-	System    string             `json:"system,omitempty"`
-	Messages  []AnthropicMessage `json:"messages"`
-	Tools     []AnthropicToolDef `json:"tools,omitempty"`
+type OpenAIToolCall struct {
+	ID       string                 `json:"id"`
+	Type     string                 `json:"type"` // "function"
+	Function OpenAIToolCallFunction `json:"function"`
 }
 
-type AnthropicUsage struct {
-	InputTokens  int `json:"input_tokens"`
-	OutputTokens int `json:"output_tokens"`
+type OpenAIMessage struct {
+	Role       string           `json:"role"` // system | user | assistant | tool
+	Content    string           `json:"content,omitempty"`
+	ToolCalls  []OpenAIToolCall `json:"tool_calls,omitempty"`
+	ToolCallID string           `json:"tool_call_id,omitempty"`
 }
 
-type AnthropicResponse struct {
-	ID         string                  `json:"id"`
-	Type       string                  `json:"type"`
-	Role       string                  `json:"role"`
-	Model      string                  `json:"model"`
-	StopReason string                  `json:"stop_reason"`
-	Content    []AnthropicContentBlock `json:"content"`
-	Usage      AnthropicUsage          `json:"usage"`
+type OpenAIChatRequest struct {
+	Model     string          `json:"model"`
+	MaxTokens int             `json:"max_tokens,omitempty"`
+	Messages  []OpenAIMessage `json:"messages"`
+	Tools     []OpenAIToolDef `json:"tools,omitempty"`
 }
 
-// LLMClient abstracts Anthropic Messages API communication so unit tests inject fakes without HTTP calls.
+type OpenAIUsage struct {
+	PromptTokens     int `json:"prompt_tokens"`
+	CompletionTokens int `json:"completion_tokens"`
+	TotalTokens      int `json:"total_tokens,omitempty"`
+}
+
+type OpenAIChoice struct {
+	Index        int           `json:"index"`
+	Message      OpenAIMessage `json:"message"`
+	FinishReason string        `json:"finish_reason"` // stop | tool_calls | length | content_filter
+}
+
+type OpenAIChatResponse struct {
+	ID      string         `json:"id"`
+	Model   string         `json:"model"`
+	Choices []OpenAIChoice `json:"choices"`
+	Usage   OpenAIUsage    `json:"usage"`
+}
+
+// LLMClient abstracts OpenAI Chat Completions API communication so unit tests inject fakes without network calls.
 type LLMClient interface {
-	CreateMessage(ctx context.Context, req AnthropicRequest) (*AnthropicResponse, error)
+	CreateChatCompletion(ctx context.Context, req OpenAIChatRequest) (*OpenAIChatResponse, error)
 }
 
-// HTTPAnthropicClient executes Anthropic Messages API requests using stdlib net/http only.
-type HTTPAnthropicClient struct {
+// HTTPOpenAIClient executes OpenAI Chat Completions API requests using stdlib net/http only.
+type HTTPOpenAIClient struct {
 	apiKey     string
 	endpoint   string
 	httpClient *http.Client
 }
 
-func NewHTTPAnthropicClient(apiKey string, timeout time.Duration) *HTTPAnthropicClient {
+func NewHTTPOpenAIClient(apiKey string, timeout time.Duration) *HTTPOpenAIClient {
 	if timeout <= 0 {
 		timeout = DefaultChatbotTimeoutSeconds * time.Second
 	}
-	return &HTTPAnthropicClient{
+	return &HTTPOpenAIClient{
 		apiKey:   strings.TrimSpace(apiKey),
-		endpoint: anthropicMessagesURL,
+		endpoint: openAIChatCompletionsURL,
 		httpClient: &http.Client{
 			Timeout: timeout,
 		},
@@ -98,7 +107,7 @@ func sanitizeSecretString(s, secret string) string {
 	return strings.ReplaceAll(s, secret, "[REDACTED]")
 }
 
-func (c *HTTPAnthropicClient) CreateMessage(ctx context.Context, req AnthropicRequest) (*AnthropicResponse, error) {
+func (c *HTTPOpenAIClient) CreateChatCompletion(ctx context.Context, req OpenAIChatRequest) (*OpenAIChatResponse, error) {
 	if c.apiKey == "" {
 		return nil, ErrLLMNotConfigured
 	}
@@ -111,9 +120,8 @@ func (c *HTTPAnthropicClient) CreateMessage(ctx context.Context, req AnthropicRe
 	if err != nil {
 		return nil, fmt.Errorf("failed creating LLM request: %s", sanitizeSecretString(err.Error(), c.apiKey))
 	}
-	httpReq.Header.Set("x-api-key", c.apiKey)
-	httpReq.Header.Set("anthropic-version", anthropicAPIVersion)
-	httpReq.Header.Set("content-type", "application/json")
+	httpReq.Header.Set("Authorization", "Bearer "+c.apiKey)
+	httpReq.Header.Set("Content-Type", "application/json")
 
 	resp, err := c.httpClient.Do(httpReq)
 	if err != nil {
@@ -131,7 +139,7 @@ func (c *HTTPAnthropicClient) CreateMessage(ctx context.Context, req AnthropicRe
 		return nil, fmt.Errorf("LLM provider returned HTTP %d", resp.StatusCode)
 	}
 
-	var parsed AnthropicResponse
+	var parsed OpenAIChatResponse
 	if err := json.Unmarshal(rawBody, &parsed); err != nil {
 		return nil, fmt.Errorf("failed decoding LLM response")
 	}
