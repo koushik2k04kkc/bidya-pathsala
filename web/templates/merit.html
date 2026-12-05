@@ -1,0 +1,221 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/merit.css?v=20261205">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>🏆 Merit List &amp; Rank Generator</h1>
+      <p>Automated class &amp; section merit ranking, tie handling, subject toppers, and official PDF/CSV sheets.</p>
+    </div>
+    <div id="merit-staff-actions" class="merit-header-actions" style="display: none;">
+      <button type="button" id="btn-merit-csv" class="btn btn-outline btn-sm">⬇️ Export CSV</button>
+      <button type="button" id="btn-merit-pdf" class="btn btn-outline btn-sm">📄 Export PDF</button>
+      <button type="button" id="btn-merit-publish" class="btn-primary" style="display: none;">Publish Merit List</button>
+    </div>
+  </div>
+
+  <div id="merit-error-box" class="alert-box alert-error" style="display: none;"></div>
+  <div id="merit-pub-banner" class="alert-box alert-info" style="display: none;"></div>
+
+  <!-- Admin / Teacher Workspace -->
+  <section id="merit-staff-view" style="display: none;">
+    <div class="card" style="margin-bottom: 1.35rem;">
+      <div class="bp-toolbar" style="margin-bottom: 0;">
+        <div class="bp-toolbar-filters">
+          <select id="merit-class-select" class="form-input" style="max-width: 190px;" aria-label="Select Class">
+            <option value="">Select Class</option>
+          </select>
+          <select id="merit-section-select" class="form-input" style="max-width: 175px;" aria-label="Select Section">
+            <option value="">All Sections</option>
+          </select>
+          <select id="merit-session-select" class="form-input" style="max-width: 145px;" aria-label="Select Session">
+            <option value="">Select Session</option>
+          </select>
+          <select id="merit-exam-select" class="form-input" style="max-width: 210px;" aria-label="Select Exam Type">
+            <option value="all">All Exams Combined</option>
+            <option value="final">Annual Final Exam</option>
+            <option value="term">Mid-Term Exam</option>
+            <option value="class_test">Class Test</option>
+          </select>
+          <input type="text" id="merit-search-input" class="form-input" style="max-width: 230px;" placeholder="Search student name or roll...">
+          <button type="button" id="btn-merit-load" class="btn btn-primary">Generate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="kpi-grid" style="margin-bottom: 1.35rem;">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Ranked Students</div>
+          <div class="kpi-value" id="merit-kpi-ranked">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">🏅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Failed Excluded</div>
+          <div class="kpi-value" id="merit-kpi-failed">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">⚠️</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Incomplete Data</div>
+          <div class="kpi-value" id="merit-kpi-incomplete">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">📋</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Pass Rate / Top GPA</div>
+          <div class="kpi-value" id="merit-kpi-passrate">0%</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">🎓</div>
+      </div>
+    </div>
+
+    <div id="merit-loading" class="card empty-state" style="display: none;">Generating merit list and calculating rankings...</div>
+    <div id="merit-empty" class="card empty-state" style="display: none;">Select a class and session to generate merit rankings, or no exam results are recorded for this selection.</div>
+
+    <div id="merit-results-container" class="merit-section-stack" style="display: none;">
+      <!-- Toppers Highlight Cards -->
+      <div>
+        <h2 class="section-title">🥇 Class Toppers</h2>
+        <div id="merit-toppers-grid" class="merit-toppers-grid"></div>
+      </div>
+
+      <!-- Main Merit Table -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 1rem;">
+          <h2 class="section-title" style="margin: 0;">📜 Ranked Merit List</h2>
+          <span id="merit-ranked-badge" class="badge badge-info">0 Ranked</span>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Class Rank</th>
+                <th>Section Rank</th>
+                <th>Student</th>
+                <th>Roll</th>
+                <th>Section</th>
+                <th>Total Marks</th>
+                <th>Percentage</th>
+                <th>GPA</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+            <tbody id="merit-tbody"></tbody>
+          </table>
+        </div>
+        <div class="merit-pagination">
+          <span id="merit-page-info">Showing 0-0 of 0</span>
+          <div style="display: flex; gap: 0.45rem; align-items: center;">
+            <button type="button" id="merit-prev-page" class="btn btn-outline btn-sm">&larr; Previous</button>
+            <span id="merit-page-label">Page 1</span>
+            <button type="button" id="merit-next-page" class="btn btn-outline btn-sm">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Failed List -->
+      <div id="merit-failed-card" class="card" style="display: none;">
+        <div class="module-card-header" style="margin-bottom: 1rem;">
+          <h2 class="section-title" style="margin: 0;">⚠️ Failed Students (Excluded from Merit Rank)</h2>
+          <span id="merit-failed-badge" class="badge badge-danger">0 Failed</span>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Roll</th>
+                <th>Section</th>
+                <th>Total Marks</th>
+                <th>Percentage</th>
+                <th>GPA</th>
+                <th>Failed Subjects</th>
+              </tr>
+            </thead>
+            <tbody id="merit-failed-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Incomplete List -->
+      <div id="merit-incomplete-card" class="card" style="display: none;">
+        <div class="module-card-header" style="margin-bottom: 1rem;">
+          <h2 class="section-title" style="margin: 0;">📋 Incomplete Results (Missing Subject Marks)</h2>
+          <span id="merit-incomplete-badge" class="badge badge-amber">0 Incomplete</span>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Roll</th>
+                <th>Section</th>
+                <th>Partial Marks</th>
+                <th>Missing Subjects</th>
+              </tr>
+            </thead>
+            <tbody id="merit-incomplete-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Subject-Wise Highest Scorers -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 1rem;">
+          <h2 class="section-title" style="margin: 0;">🌟 Subject-Wise Highest Scorers</h2>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Code</th>
+                <th>Highest Marks</th>
+                <th>Percentage</th>
+                <th>Top Scorer(s)</th>
+              </tr>
+            </thead>
+            <tbody id="merit-subject-highest-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Student Self View ("Your Rank") -->
+  <section id="merit-student-view" style="display: none;">
+    <div class="card merit-student-rank-card">
+      <div class="module-card-header" style="margin-bottom: 1rem;">
+        <h2 class="section-title" style="margin: 0;">🎓 Your Merit Standing</h2>
+        <span class="badge badge-info">Private View</span>
+      </div>
+
+      <div class="bp-toolbar" style="margin-bottom: 1rem;">
+        <div class="bp-toolbar-filters">
+          <select id="student-merit-session" class="form-input" style="max-width: 150px;" aria-label="Session"></select>
+          <select id="student-merit-exam" class="form-input" style="max-width: 210px;" aria-label="Exam Type">
+            <option value="all">All Exams Combined</option>
+            <option value="final">Annual Final Exam</option>
+            <option value="term">Mid-Term Exam</option>
+            <option value="class_test">Class Test</option>
+          </select>
+          <button type="button" id="btn-student-merit-load" class="btn btn-primary">Check Rank</button>
+        </div>
+      </div>
+
+      <div id="student-merit-loading" class="empty-state" style="display: none;">Checking published merit list...</div>
+      <div id="student-merit-unpublished" class="alert-box alert-info" style="display: none;"></div>
+      <div id="student-merit-card-body" style="display: none;"></div>
+    </div>
+  </section>
+</main>
+
+<script src="/static/js/merit.js?v=20261205"></script>
+{{template "footer" .}}

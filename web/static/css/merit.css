@@ -1,0 +1,156 @@
+/* Merit List & Rank Generator Page Styles */
+
+.merit-toppers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.merit-topper-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.merit-topper-card.merit-rank-1 {
+  border-color: var(--warning);
+  background: linear-gradient(135deg, var(--warning-light), var(--bg-card));
+}
+
+.merit-topper-card.merit-rank-2 {
+  border-color: var(--primary);
+  background: linear-gradient(135deg, var(--primary-light), var(--bg-card));
+}
+
+.merit-topper-card.merit-rank-3 {
+  border-color: var(--success);
+  background: linear-gradient(135deg, var(--success-light), var(--bg-card));
+}
+
+.merit-topper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.merit-medal {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.merit-topper-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.merit-topper-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.merit-topper-scores {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.merit-student-rank-card {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.merit-rank-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  border: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.merit-rank-number {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.merit-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.merit-metric-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+}
+
+.merit-metric-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.merit-metric-val {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 0.2rem;
+}
+
+.merit-section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.merit-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.merit-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+html[data-theme="dark"] .merit-metric-box {
+  background: var(--bg-page);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .merit-topper-card {
+  border-color: var(--border);
+}
