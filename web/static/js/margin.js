@@ -15,13 +15,10 @@ const marginError = document.getElementById("marginError");
 const resultCard = document.getElementById("resultCard");
 const historyCard = document.getElementById("historyCard");
 const historyBody = document.getElementById("historyBody");
-const markCard = document.getElementById("markCard");
-const markForm = document.getElementById("markForm");
-const markDate = document.getElementById("markDate");
-const markStatus = document.getElementById("markStatus");
-const markMsg = document.getElementById("markMsg");
 
 // 3-Layer Check-in Elements
+const alreadyCheckedInBanner = document.getElementById("alreadyCheckedInBanner");
+const checkinFlowWrap = document.getElementById("checkinFlowWrap");
 const locBadge = document.getElementById("locBadge");
 const wifiBadge = document.getElementById("wifiBadge");
 const faceBadge = document.getElementById("faceBadge");
@@ -37,14 +34,14 @@ const FACE_MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
 let isStaff = false;
 let currentStudentId = 0;
 let hasFaceRegistered = false;
+let checkedInToday = false;
+let checkpointUnlocked = false;
 let lastCoords = null;
 let modelsLoaded = false;
 let videoStream = null;
 
 async function init() {
   const today = new Date();
-  markDate.value = today.toISOString().split("T")[0];
-
   const defaultEnd = new Date(today);
   defaultEnd.setMonth(defaultEnd.getMonth() + 1);
   endDateInput.value = defaultEnd.toISOString().split("T")[0];
@@ -54,7 +51,6 @@ async function init() {
     if (res.ok) {
       const data = await res.json();
       isStaff = true;
-      markCard.classList.remove("hidden");
       studentSelect.innerHTML = "";
       (data.students || []).forEach((s) => {
         const opt = document.createElement("option");
@@ -104,6 +100,7 @@ async function fetchMargin() {
 function renderResult(data) {
   currentStudentId = data.student_id || 0;
   hasFaceRegistered = Boolean(data.has_face_registered);
+  checkedInToday = Boolean(data.checked_in_today);
 
   resultCard.classList.remove("hidden");
   document.getElementById("studentTitle").textContent = data.student_name || "Student";
@@ -114,11 +111,8 @@ function renderResult(data) {
   document.getElementById("remainingDays").textContent = data.remaining_working_days ?? 0;
 
   const safeBunksEl = document.getElementById("futureSafeBunks");
-  if (data.future_safe_bunks < 0) {
-    safeBunksEl.textContent = "0 (Short)";
-  } else {
-    safeBunksEl.textContent = data.future_safe_bunks ?? data.can_bunk;
-  }
+  safeBunksEl.textContent =
+    data.future_safe_bunks < 0 ? "0 (Short)" : (data.future_safe_bunks ?? data.can_bunk);
 
   document.getElementById("mustAttend").textContent = data.future_must_attend ?? data.must_attend;
 
@@ -127,6 +121,7 @@ function renderResult(data) {
   badge.textContent = (data.status || "no_data").replace("_", " ").toUpperCase();
 
   renderHistory(data.history || []);
+  syncCheckinUI();
 }
 
 function renderHistory(history) {
@@ -156,6 +151,42 @@ function renderHistory(history) {
 }
 
 // --- 3-Layer Smart Check-in Logic ---
+
+function stopCamera() {
+  if (videoStream) {
+    videoStream.getTracks().forEach((t) => t.stop());
+    videoStream = null;
+  }
+  faceVideo.srcObject = null;
+  cameraWrap.classList.add("hidden");
+}
+
+function syncCheckinUI() {
+  if (checkedInToday) {
+    stopCamera();
+    alreadyCheckedInBanner.classList.remove("hidden");
+    checkinFlowWrap.classList.add("hidden");
+    setCheckinMsg("", "");
+    return;
+  }
+
+  alreadyCheckedInBanner.classList.add("hidden");
+  checkinFlowWrap.classList.remove("hidden");
+
+  if (!checkpointUnlocked) {
+    registerFaceBtn.classList.add("hidden");
+    faceCheckinBtn.classList.add("hidden");
+    return;
+  }
+
+  if (hasFaceRegistered) {
+    registerFaceBtn.classList.add("hidden");
+    faceCheckinBtn.classList.remove("hidden");
+  } else {
+    registerFaceBtn.classList.remove("hidden");
+    faceCheckinBtn.classList.add("hidden");
+  }
+}
 
 function setCheckinMsg(text, type = "") {
   checkinMsg.textContent = text;
@@ -209,6 +240,8 @@ async function captureFaceDescriptor() {
 }
 
 verifyCheckpointBtn.addEventListener("click", async () => {
+  if (checkedInToday) return;
+
   setCheckinMsg("Checking school location and Wi-Fi...", "");
   try {
     const coords = await getBrowserLocation();
@@ -236,22 +269,24 @@ verifyCheckpointBtn.addEventListener("click", async () => {
       : `📶 School Wi-Fi: Blocked (${data.client_ip})`;
 
     if (!data.unlocked) {
+      checkpointUnlocked = false;
       faceBadge.className = "badge danger";
       faceBadge.textContent = "📷 Facecam: Locked";
+      syncCheckinUI();
       setCheckinMsg("Pass both Location and School Wi-Fi checkpoints to unlock camera.", "error");
       return;
     }
 
     await ensureFaceModelsAndCamera();
+    checkpointUnlocked = true;
     faceBadge.className = "badge safe";
     faceBadge.textContent = "📷 Facecam: Unlocked";
-    registerFaceBtn.classList.remove("hidden");
-    faceCheckinBtn.classList.remove("hidden");
+    syncCheckinUI();
 
     setCheckinMsg(
       hasFaceRegistered
-        ? "Checkpoints passed! Click 'Scan Face & Check-in'."
-        : "Checkpoints passed! First click 'Register Face', then 'Scan Face & Check-in'.",
+        ? "Checkpoints passed! Click '2. Mark Attendance'."
+        : "Checkpoints passed! First click 'Register Face' (one-time setup).",
       "success"
     );
   } catch (err) {
@@ -260,7 +295,7 @@ verifyCheckpointBtn.addEventListener("click", async () => {
 });
 
 registerFaceBtn.addEventListener("click", async () => {
-  setCheckinMsg("Capturing face for registration...", "");
+  setCheckinMsg("Capturing face for one-time registration...", "");
   try {
     const descriptor = await captureFaceDescriptor();
     const res = await fetch("/api/attendance/face/register", {
@@ -277,7 +312,8 @@ registerFaceBtn.addEventListener("click", async () => {
       return;
     }
     hasFaceRegistered = true;
-    setCheckinMsg("Face registered! Now click 'Scan Face & Check-in'.", "success");
+    syncCheckinUI();
+    setCheckinMsg("Face registered! Now click '2. Mark Attendance'.", "success");
   } catch (err) {
     setCheckinMsg(err.message || "Face capture error.", "error");
   }
@@ -306,54 +342,19 @@ faceCheckinBtn.addEventListener("click", async () => {
       setCheckinMsg(data.error || "Face check-in failed.", "error");
       return;
     }
-    setCheckinMsg(`Attendance marked Present! (Face match distance: ${data.face_distance})`, "success");
+    checkedInToday = true;
+    syncCheckinUI();
     fetchMargin();
   } catch (err) {
     setCheckinMsg(err.message || "Face check-in error.", "error");
   }
 });
 
-// --- Manual Quick Mark (Admin/Teacher) ---
-
-markForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  markMsg.textContent = "";
-  markMsg.className = "msg";
-
-  const sid = Number(studentSelect.value);
-  if (!sid) {
-    markMsg.textContent = "Select a student first.";
-    markMsg.classList.add("error");
-    return;
-  }
-
-  try {
-    const res = await fetch("/api/attendance/mark", {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({
-        student_id: sid,
-        date: markDate.value,
-        status: markStatus.value,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      markMsg.textContent = data.error || "Failed to save attendance.";
-      markMsg.classList.add("error");
-      return;
-    }
-    markMsg.textContent = "Attendance saved!";
-    markMsg.classList.add("success");
-    fetchMargin();
-  } catch (err) {
-    markMsg.textContent = "Network error while saving attendance.";
-    markMsg.classList.add("error");
-  }
-});
-
 checkBtn.addEventListener("click", fetchMargin);
-studentSelect.addEventListener("change", fetchMargin);
+studentSelect.addEventListener("change", () => {
+  setCheckinMsg("", "");
+  fetchMargin();
+});
 endDateInput.addEventListener("change", fetchMargin);
 
 init();
