@@ -31,9 +31,9 @@ func main() {
 	}
 
 	var existing int64
-	db.Model(&models.BackupRecord{}).Where("status = ?", models.BackupStatusSuccess).Count(&existing)
+	db.Model(&models.BackupRecord{}).Where("status = ? AND kind IN ?", models.BackupStatusSuccess, []string{models.BackupKindManual, models.BackupKindScheduled}).Count(&existing)
 	if existing > 0 {
-		fmt.Printf("ℹ️  Backup snapshot already present (%d successful record(s)). Nothing to do.\n", existing)
+		fmt.Printf("ℹ️  Backup snapshot already present (%d successful DB record(s)). Nothing to do.\n", existing)
 		return
 	}
 

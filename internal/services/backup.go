@@ -50,39 +50,76 @@ type ParsedDatabaseTarget struct {
 }
 
 // ParseDatabaseURL parses DATABASE_URL with net/url so credentials are never assembled into a shell string.
+// When DATABASE_URL uses libpq key=value format (no scheme), falls back to extracting fields safely.
 func ParseDatabaseURL(rawURL string) (ParsedDatabaseTarget, error) {
 	rawURL = strings.TrimSpace(rawURL)
 	if rawURL == "" {
 		return ParsedDatabaseTarget{}, fmt.Errorf("%w: DATABASE_URL is empty", ErrBackupConfigInvalid)
 	}
 	u, err := url.Parse(rawURL)
+	if err == nil && (u.Scheme == "postgres" || u.Scheme == "postgresql") {
+		dbName := strings.TrimPrefix(u.Path, "/")
+		if dbName == "" {
+			return ParsedDatabaseTarget{}, fmt.Errorf("%w: database name missing in URL", ErrBackupConfigInvalid)
+		}
+
+		target := ParsedDatabaseTarget{
+			Host:     u.Hostname(),
+			Port:     u.Port(),
+			Database: dbName,
+			SSLMode:  u.Query().Get("sslmode"),
+		}
+		if u.User != nil {
+			target.User = u.User.Username()
+			if pw, has := u.User.Password(); has {
+				target.Password = pw
+			}
+		}
+		if target.Host == "" && u.Query().Get("host") != "" {
+			target.Host = u.Query().Get("host")
+		}
+		return target, nil
+	}
+
+	if (err == nil && u.Scheme == "") && strings.Contains(rawURL, "=") {
+		target := parseKeyValueDSN(rawURL)
+		if target.Database != "" {
+			return target, nil
+		}
+		return ParsedDatabaseTarget{}, fmt.Errorf("%w: database name missing in DSN", ErrBackupConfigInvalid)
+	}
+
 	if err != nil {
 		return ParsedDatabaseTarget{}, fmt.Errorf("%w: malformed DATABASE_URL", ErrBackupConfigInvalid)
 	}
-	if u.Scheme != "postgres" && u.Scheme != "postgresql" {
-		return ParsedDatabaseTarget{}, fmt.Errorf("%w: unsupported database scheme %q", ErrBackupConfigInvalid, u.Scheme)
-	}
-	dbName := strings.TrimPrefix(u.Path, "/")
-	if dbName == "" {
-		return ParsedDatabaseTarget{}, fmt.Errorf("%w: database name missing in URL", ErrBackupConfigInvalid)
-	}
+	return ParsedDatabaseTarget{}, fmt.Errorf("%w: unsupported database scheme %q", ErrBackupConfigInvalid, u.Scheme)
+}
 
-	target := ParsedDatabaseTarget{
-		Host:     u.Hostname(),
-		Port:     u.Port(),
-		Database: dbName,
-		SSLMode:  u.Query().Get("sslmode"),
-	}
-	if u.User != nil {
-		target.User = u.User.Username()
-		if pw, has := u.User.Password(); has {
-			target.Password = pw
+func parseKeyValueDSN(dsn string) ParsedDatabaseTarget {
+	var target ParsedDatabaseTarget
+	for _, tok := range strings.Fields(dsn) {
+		kv := strings.SplitN(tok, "=", 2)
+		if len(kv) != 2 {
+			continue
+		}
+		k := strings.ToLower(strings.TrimSpace(kv[0]))
+		v := strings.Trim(strings.TrimSpace(kv[1]), `"'`)
+		switch k {
+		case "host":
+			target.Host = v
+		case "port":
+			target.Port = v
+		case "user":
+			target.User = v
+		case "password":
+			target.Password = v
+		case "dbname", "database":
+			target.Database = v
+		case "sslmode":
+			target.SSLMode = v
 		}
 	}
-	if target.Host == "" && u.Query().Get("host") != "" {
-		target.Host = u.Query().Get("host")
-	}
-	return target, nil
+	return target
 }
 
 // SanitizeBackupMessage removes database passwords or connection strings from error text before logging or storing.
