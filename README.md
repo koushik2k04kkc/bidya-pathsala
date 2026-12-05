@@ -27,6 +27,7 @@
 ### Smart Campus Suite
 
 - [x] **Merit List & Rank Generator** — Automated class/section rankings, tie flags, subject-wise highest scorers, publish toggle, and PDF/CSV exports
+- [x] **Result Analytics** — Pass rates, hardest-to-easiest subject difficulty, GPA & grade distributions, section comparison, and exam/session trends with 60s caching
 
 ### Badhon's Modules
 
@@ -271,6 +272,14 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/merit/export.csv | Download CSV merit sheet (admin/assigned teacher) |
 | GET | /api/merit/export.pdf | Download A4 PDF merit sheet (admin/assigned teacher) |
 | GET | /merit | Merit List & Rank Generator web UI |
+| GET | /api/analytics/lookups | Classes, sections, sessions, exam types (admin/teacher) |
+| GET | /api/analytics/overview | Pass/fail, avg GPA, avg %, highest/lowest total (admin/assigned teacher) |
+| GET | /api/analytics/subjects | Subject stats ranked hardest to easiest (admin/assigned teacher) |
+| GET | /api/analytics/distribution | GPA buckets & A+..F letter grade counts (admin/assigned teacher) |
+| GET | /api/analytics/sections | Section comparison metrics (admin/assigned teacher) |
+| GET | /api/analytics/trend | Exam progression (`class_test -> term -> final`) & previous session diff (admin/assigned teacher) |
+| GET | /api/analytics/export.csv | Download CSV result analytics summary (admin/assigned teacher) |
+| GET | /analytics | Result Analytics web UI |
 
 ---
 
@@ -358,6 +367,16 @@ The standalone widget in `web/static/js/qr-card.js` automatically detects `#prof
 | `MERIT_TOPPER_COUNT` | `3` | Number of top rank levels displayed in toppers cards |
 
 Seeder: `go run ./cmd/seed-merit` (30 students in `Class 8 Merit`, tie ranks, subject tie, failed student, incomplete student).
+
+---
+
+### Result Analytics Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ANALYTICS_CACHE_TTL_SECONDS` | `60` | In-memory `sync.RWMutex` TTL cache duration (in seconds) for analytics responses |
+
+Seeder: `go run ./cmd/seed-analytics` (28 students across uneven sections in `Class 9 Analytics`, 2 sessions, `class_test -> term -> final`).
 
 ---
 
