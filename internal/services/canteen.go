@@ -10,7 +10,10 @@ import (
 	"gorm.io/gorm"
 )
 
-const DefaultCanteenMonthlyLimit = 2000.0
+const (
+	DefaultCanteenMonthlyLimit = 2000.0
+	DefaultCanteenPin          = "1234"
+)
 
 type CanteenCartItem struct {
 	ItemID   uint `json:"item_id"`
@@ -18,18 +21,24 @@ type CanteenCartItem struct {
 }
 
 type StudentCanteenSummary struct {
-	StudentID       uint                  `json:"student_id"`
-	StudentName     string                `json:"student_name"`
-	RollNumber      string                `json:"roll_number"`
-	MonthlyLimit    float64               `json:"monthly_limit"`
-	UnpaidDue       float64               `json:"unpaid_due"`
-	RemainingCredit float64               `json:"remaining_credit"`
-	Orders          []models.CanteenOrder `json:"orders"`
+	StudentID       uint                         `json:"student_id"`
+	StudentName     string                       `json:"student_name"`
+	RollNumber      string                       `json:"roll_number"`
+	MonthlyLimit    float64                      `json:"monthly_limit"`
+	UnpaidDue       float64                      `json:"unpaid_due"`
+	RemainingCredit float64                      `json:"remaining_credit"`
+	Orders          []models.CanteenOrder        `json:"orders"`
+	Notifications   []models.CanteenNotification `json:"notifications"`
 }
 
 // InitCanteenStorage auto-migrates canteen tables and seeds default menu items if empty.
 func InitCanteenStorage(db *gorm.DB) error {
-	if err := db.AutoMigrate(&models.CanteenItem{}, &models.CanteenAccount{}, &models.CanteenOrder{}); err != nil {
+	if err := db.AutoMigrate(
+		&models.CanteenItem{},
+		&models.CanteenAccount{},
+		&models.CanteenOrder{},
+		&models.CanteenNotification{},
+	); err != nil {
 		return err
 	}
 
@@ -56,7 +65,6 @@ func LookupStudentByQRorRoll(db *gorm.DB, code string) (*models.Student, error) 
 		return nil, errors.New("please scan QR code or enter roll number")
 	}
 
-	// Strip common QR prefix like "VP-" if present
 	rollCandidate := strings.TrimPrefix(strings.ToUpper(clean), "VP-")
 
 	var student models.Student
@@ -79,16 +87,29 @@ func getOrCreateCanteenAccount(db *gorm.DB, studentID uint) (*models.CanteenAcco
 		acc = models.CanteenAccount{
 			StudentID:    studentID,
 			MonthlyLimit: DefaultCanteenMonthlyLimit,
+			Pin:          DefaultCanteenPin,
 		}
 		if createErr := db.Create(&acc).Error; createErr != nil {
 			return nil, createErr
 		}
 		return &acc, nil
 	}
+	if err == nil && strings.TrimSpace(acc.Pin) == "" {
+		acc.Pin = DefaultCanteenPin
+		_ = db.Model(&acc).Update("pin", DefaultCanteenPin).Error
+	}
 	return &acc, err
 }
 
-// GetStudentCanteenSummary returns credit limit, unpaid due, remaining credit, and order history.
+func createParentNotification(db *gorm.DB, studentID uint, notifType, message string) {
+	_ = db.Create(&models.CanteenNotification{
+		StudentID: studentID,
+		Type:      notifType,
+		Message:   message,
+	}).Error
+}
+
+// GetStudentCanteenSummary returns credit limit, unpaid due, remaining credit, order history, and parent notifications.
 func GetStudentCanteenSummary(db *gorm.DB, studentID uint) (*StudentCanteenSummary, error) {
 	var student models.Student
 	if err := db.Preload("User").First(&student, studentID).Error; err != nil {
@@ -104,6 +125,9 @@ func GetStudentCanteenSummary(db *gorm.DB, studentID uint) (*StudentCanteenSumma
 	if err := db.Where("student_id = ?", studentID).Order("created_at DESC").Find(&orders).Error; err != nil {
 		return nil, err
 	}
+
+	var notifs []models.CanteenNotification
+	_ = db.Where("student_id = ?", studentID).Order("created_at DESC").Limit(10).Find(&notifs).Error
 
 	var unpaidDue float64
 	for _, o := range orders {
@@ -130,13 +154,23 @@ func GetStudentCanteenSummary(db *gorm.DB, studentID uint) (*StudentCanteenSumma
 		UnpaidDue:       unpaidDue,
 		RemainingCredit: remaining,
 		Orders:          orders,
+		Notifications:   notifs,
 	}, nil
 }
 
-// CheckoutCanteenOrder validates the monthly credit limit and creates an unpaid canteen order.
-func CheckoutCanteenOrder(db *gorm.DB, studentID uint, cart []CanteenCartItem) (*models.CanteenOrder, error) {
+// CheckoutCanteenOrder verifies the 4-digit PIN, checks the monthly credit limit, creates the order, and notifies the parent.
+func CheckoutCanteenOrder(db *gorm.DB, studentID uint, pin string, cart []CanteenCartItem) (*models.CanteenOrder, error) {
 	if len(cart) == 0 {
 		return nil, errors.New("cart is empty")
+	}
+
+	acc, err := getOrCreateCanteenAccount(db, studentID)
+	if err != nil {
+		return nil, err
+	}
+
+	if strings.TrimSpace(pin) != acc.Pin {
+		return nil, errors.New("invalid 4-digit student PIN! Purchase blocked to prevent unauthorized use")
 	}
 
 	summary, err := GetStudentCanteenSummary(db, studentID)
@@ -165,32 +199,71 @@ func CheckoutCanteenOrder(db *gorm.DB, studentID uint, cart []CanteenCartItem) (
 	}
 
 	if summary.UnpaidDue+total > summary.MonthlyLimit {
+		createParentNotification(
+			db,
+			studentID,
+			models.CanteenNotifAlert,
+			fmt.Sprintf(
+				"LIMIT REACHED: %s (Roll %s) tried to spend %.0f BDT, exceeding the %.0f BDT monthly limit (Current Due: %.0f BDT). Please clear due to resume canteen access.",
+				summary.StudentName, summary.RollNumber, total, summary.MonthlyLimit, summary.UnpaidDue,
+			),
+		)
 		return nil, fmt.Errorf(
-			"monthly credit limit exceeded! Current due: %.0f BDT, Order: %.0f BDT, Limit: %.0f BDT. Parent must clear due first",
+			"monthly credit limit exceeded! Current due: %.0f BDT, Order: %.0f BDT, Limit: %.0f BDT. Parent has been notified",
 			summary.UnpaidDue, total, summary.MonthlyLimit,
 		)
 	}
 
+	itemsSummary := strings.Join(parts, ", ")
 	order := &models.CanteenOrder{
 		StudentID:    studentID,
-		ItemsSummary: strings.Join(parts, ", "),
+		ItemsSummary: itemsSummary,
 		TotalAmount:  total,
 		Status:       models.CanteenOrderUnpaid,
 	}
 	if err := db.Create(order).Error; err != nil {
 		return nil, err
 	}
+
+	newDue := summary.UnpaidDue + total
+	createParentNotification(
+		db,
+		studentID,
+		models.CanteenNotifInfo,
+		fmt.Sprintf("Purchase Alert: %s bought %s (Total: %.0f BDT). Current Unpaid Due: %.0f / %.0f BDT.",
+			summary.StudentName, itemsSummary, total, newDue, summary.MonthlyLimit),
+	)
+
+	if newDue >= summary.MonthlyLimit*0.8 {
+		createParentNotification(
+			db,
+			studentID,
+			models.CanteenNotifWarning,
+			fmt.Sprintf("80%% Limit Warning: %s has used %.0f BDT out of %.0f BDT monthly canteen limit.",
+				summary.StudentName, newDue, summary.MonthlyLimit),
+		)
+	}
+
 	return order, nil
 }
 
-// PayStudentCanteenDue marks all unpaid canteen orders for a student as paid, resetting their credit limit.
-func PayStudentCanteenDue(db *gorm.DB, studentID uint) (int64, float64, error) {
+// PayStudentCanteenDue marks all unpaid orders as paid with payment method & receipt number, and notifies parent.
+func PayStudentCanteenDue(db *gorm.DB, studentID uint, method, receiptNo string) (int64, float64, error) {
 	var unpaid []models.CanteenOrder
 	if err := db.Where("student_id = ? AND status = ?", studentID, models.CanteenOrderUnpaid).Find(&unpaid).Error; err != nil {
 		return 0, 0, err
 	}
 	if len(unpaid) == 0 {
 		return 0, 0, errors.New("no unpaid canteen due found for this student")
+	}
+
+	method = strings.TrimSpace(method)
+	if method == "" {
+		method = "School Counter Cash"
+	}
+	receiptNo = strings.TrimSpace(receiptNo)
+	if receiptNo == "" {
+		receiptNo = fmt.Sprintf("RCPT-%d", time.Now().Unix()%1000000)
 	}
 
 	var paidAmount float64
@@ -202,21 +275,53 @@ func PayStudentCanteenDue(db *gorm.DB, studentID uint) (int64, float64, error) {
 	res := db.Model(&models.CanteenOrder{}).
 		Where("student_id = ? AND status = ?", studentID, models.CanteenOrderUnpaid).
 		Updates(map[string]interface{}{
-			"status":  models.CanteenOrderPaid,
-			"paid_at": &now,
+			"status":         models.CanteenOrderPaid,
+			"payment_method": method,
+			"receipt_no":     receiptNo,
+			"paid_at":        &now,
 		})
+
+	if res.Error == nil {
+		createParentNotification(
+			db,
+			studentID,
+			models.CanteenNotifInfo,
+			fmt.Sprintf("Payment Confirmed: %.0f BDT cleared via %s (Receipt: %s). Monthly credit limit restored.",
+				paidAmount, method, receiptNo),
+		)
+	}
+
 	return res.RowsAffected, paidAmount, res.Error
 }
 
 // UpdateStudentCanteenLimit updates a student's monthly canteen credit limit.
 func UpdateStudentCanteenLimit(db *gorm.DB, studentID uint, newLimit float64) error {
-	if newLimit < 100 {
-		return errors.New("monthly limit must be at least 100 BDT")
+	if newLimit < 1 {
+		return errors.New("monthly limit must be at least 1 BDT")
 	}
-	acc, err := getOrCreateCanteenAccount(db, studentID)
-	if err != nil {
+	if _, err := getOrCreateCanteenAccount(db, studentID); err != nil {
 		return err
 	}
-	acc.MonthlyLimit = newLimit
-	return db.Save(acc).Error
+	return db.Model(&models.CanteenAccount{}).
+		Where("student_id = ?", studentID).
+		Update("monthly_limit", newLimit).Error
+}
+
+// UpdateStudentCanteenPin updates a student's 4-digit canteen security PIN.
+func UpdateStudentCanteenPin(db *gorm.DB, studentID uint, newPin string) error {
+	clean := strings.TrimSpace(newPin)
+	if len(clean) != 4 {
+		return errors.New("PIN must be exactly 4 digits")
+	}
+	for _, ch := range clean {
+		if ch < '0' || ch > '9' {
+			return errors.New("PIN must contain only numbers (0-9)")
+		}
+	}
+	if _, err := getOrCreateCanteenAccount(db, studentID); err != nil {
+		return err
+	}
+	return db.Model(&models.CanteenAccount{}).
+		Where("student_id = ?", studentID).
+		Update("pin", clean).Error
 }
