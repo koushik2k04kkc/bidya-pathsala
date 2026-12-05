@@ -16,6 +16,7 @@ type MarginHandler struct {
 }
 
 func NewMarginHandler(db *gorm.DB) *MarginHandler {
+	_ = db.AutoMigrate(&models.StudentFace{})
 	return &MarginHandler{db: db}
 }
 
