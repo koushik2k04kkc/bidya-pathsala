@@ -14,4 +14,5 @@ func RegisterCanteenRoutes(r *gin.Engine, db *gorm.DB) {
 	r.POST("/canteen/checkout", h.CheckoutForm)
 	r.POST("/canteen/pay", h.PayDueForm)
 	r.POST("/canteen/limit", h.UpdateLimitForm)
+	r.POST("/canteen/pin", h.UpdatePinForm)
 }
