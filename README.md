@@ -348,6 +348,16 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/engage/overview | Aggregate streak/badge stats and weekly broken streaks (admin/assigned teacher) |
 | POST | /api/engage/recalculate | Batch recalculate all students' streaks & badges (admin only) |
 | GET | /achievements | Study Streaks & Badges web UI |
+| GET | /api/feedback/lookups | Class-scoped teachers & subjects for student feedback submission (student) |
+| POST | /api/feedback | Submit truly anonymous feedback (date-only, HMAC throttled 5/day & 1/teacher/week) (student) |
+| GET | /api/feedback/responses | Public "You said, we did" published responses (student/teacher/admin) |
+| GET | /api/feedback/teacher/summary | Own reviewed feedback count, average rating & monthly trend (teacher) |
+| GET | /api/feedback/teacher/comments | Own shuffled month-only reviewed comments when >= `FEEDBACK_MIN_RESPONSES` (teacher) |
+| GET | /api/feedback | Filtered admin moderation inbox ordered urgent-first (admin only) |
+| PATCH | /api/feedback/:id | Moderate feedback status, flags, internal notes & publish responses (admin only) |
+| GET | /api/feedback/stats | Aggregate feedback counts and per-teacher rating averages (admin only) |
+| GET | /api/feedback/export.csv | Download CSV export of feedback at date-only granularity (admin only) |
+| GET | /feedback | Anonymous Feedback Box web UI |
 
 ---
 
@@ -534,6 +544,18 @@ Seeder: `go run ./cmd/seed-fees`.
 | `ENGAGE_ENABLED` | `true` | Enable or disable daily background streak evaluation |
 
 Seeder: `go run ./cmd/seed-engage`.
+
+---
+
+### Anonymous Feedback Box Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `FEEDBACK_MIN_RESPONSES` | `5` | Minimum reviewed responses before comments appear to a teacher |
+| `FEEDBACK_MAX_PER_DAY` | `5` | Maximum daily submissions per user via unlinkable HMAC throttle tokens |
+| `FEEDBACK_THROTTLE_SECRET` | `""` | HMAC-SHA256 secret for rate-limit tokens (derives from `JWT_SECRET` if unset) |
+
+Seeder: `go run ./cmd/seed-feedback`.
 
 ---
 
