@@ -1,0 +1,137 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/backups.css?v=20261205">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>💾 Activity Backups</h1>
+      <p>Automated and on-demand gzipped PostgreSQL snapshots, upload archives, and SHA256 verification.</p>
+    </div>
+    <div id="bk-header-actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+      <button type="button" id="btn-bk-manual" class="btn-primary">
+        <span id="bk-manual-spin" class="bk-spinner" style="display:none;"></span>
+        <span>🗄️ Create DB Backup</span>
+      </button>
+      <button type="button" id="btn-bk-uploads" class="btn btn-outline btn-sm">
+        <span id="bk-uploads-spin" class="bk-spinner" style="display:none;"></span>
+        <span>📦 Backup Uploads</span>
+      </button>
+      <button type="button" id="btn-bk-refresh" class="btn btn-outline btn-sm">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <div id="bk-error-box" class="alert-box alert-error" style="display:none;"></div>
+
+  <div id="bk-workspace" style="display:none;">
+    <!-- Ephemeral Disk Notice -->
+    <div class="bk-banner-warning">
+      <strong>⚠️ Important Hosting Notice (Ephemeral Disks):</strong>
+      On container/cloud hosts with ephemeral local filesystems (such as Render Free tier), files stored under <code>backups/</code> will be lost on server restart or redeploy. <strong>Download critical backup archives immediately after creation!</strong>
+    </div>
+
+    <!-- Status KPI Cards -->
+    <div class="kpi-grid" style="margin-bottom:1.35rem;">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Scheduler</div>
+          <div class="kpi-value" id="bk-kpi-sched" style="font-size:1.15rem;">-</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--primary-light);color:var(--primary);">⏰</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">pg_dump Tool</div>
+          <div class="kpi-value" id="bk-kpi-tool" style="font-size:1.15rem;">-</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--success-light);color:var(--success);">🛠️</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Stored Archives</div>
+          <div class="kpi-value" id="bk-kpi-count">0</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--primary-light);color:var(--primary);">💾</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Last Run Status</div>
+          <div class="kpi-value" id="bk-kpi-last" style="font-size:1.15rem;">None</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--warning-light);color:var(--warning);">📊</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Free Disk Space</div>
+          <div class="kpi-value" id="bk-kpi-disk" style="font-size:1.15rem;">-</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--success-light);color:var(--success);">💽</div>
+      </div>
+    </div>
+
+    <!-- Archives Table -->
+    <div class="card" style="margin-bottom:1.35rem;">
+      <div class="module-card-header" style="margin-bottom:1rem;">
+        <h2 class="section-title" style="margin:0;">📜 Backup Archives History</h2>
+        <span id="bk-retention-note" class="badge badge-muted">Retention: 14d (min 3)</span>
+      </div>
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>File Name</th>
+              <th>Kind</th>
+              <th>Size</th>
+              <th>SHA256</th>
+              <th>Status</th>
+              <th>Started At</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bk-tbody">
+            <tr><td colspan="7" class="empty-state">Loading backups...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Read-Only Manual Restore Instructions (No web restore execution) -->
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom:0.75rem;">
+        <h2 class="section-title" style="margin:0;">📖 Manual Restore Instructions (Read-Only)</h2>
+        <span class="badge badge-info">CLI Only</span>
+      </div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.75rem;">
+        Direct database restore through the web portal is disabled by design for safety. To restore a downloaded archive manually from a trusted terminal:
+      </p>
+      <div class="bk-code-block"># 1. Verify downloaded archive checksum
+sha256sum vp_YYYYMMDDTHHMMSSZ_xxxxxxxx.sql.gz
+
+# 2. Restore PostgreSQL SQL dump into target database
+gunzip -c vp_YYYYMMDDTHHMMSSZ_xxxxxxxx.sql.gz | psql "$DATABASE_URL"
+
+# 3. Restore uploaded files archive (if using uploads zip)
+unzip vp_YYYYMMDDTHHMMSSZ_xxxxxxxx_uploads.zip -d uploads/</div>
+    </div>
+  </div>
+</main>
+
+<!-- Confirm Delete Modal -->
+<div id="bk-del-modal" class="bp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bk-del-title">
+  <div class="bp-modal" style="max-width:440px;">
+    <div class="bp-modal-header">
+      <h2 id="bk-del-title" class="bp-modal-title">Confirm Backup Deletion</h2>
+      <button type="button" class="bp-modal-close" id="btn-bk-del-close">&times;</button>
+    </div>
+    <div class="bp-modal-body">
+      <p id="bk-del-text" style="font-size:0.9rem;color:var(--text-main);">Are you sure you want to permanently remove this backup file?</p>
+    </div>
+    <div class="bp-modal-footer">
+      <button type="button" class="btn btn-outline" id="btn-bk-del-cancel">Cancel</button>
+      <button type="button" class="btn-primary" style="background:var(--danger);" id="btn-bk-del-confirm">Delete Backup</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/backups.js?v=20261205"></script>
+{{template "footer" .}}
