@@ -40,6 +40,7 @@ type AttendanceMarginResult struct {
 	FutureSafeBunks      int                     `json:"future_safe_bunks"`
 	FutureMustAttend     int                     `json:"future_must_attend"`
 	HasFaceRegistered    bool                    `json:"has_face_registered"`
+	CheckedInToday       bool                    `json:"checked_in_today"`
 	Advice               string                  `json:"advice"`
 	History              []AttendanceHistoryItem `json:"history"`
 }
@@ -112,10 +113,17 @@ func GetStudentAttendanceMargin(db *gorm.DB, studentID uint, targetPercent float
 		return nil, err
 	}
 
+	todayStr := time.Now().Format("2006-01-02")
+	checkedInToday := false
+
 	var present, late, absent int
 	history := make([]AttendanceHistoryItem, 0, len(records))
 
 	for _, r := range records {
+		dateStr := r.Date.Format("2006-01-02")
+		if dateStr == todayStr {
+			checkedInToday = true
+		}
 		switch r.Status {
 		case models.AttendanceStatusPresent:
 			present++
@@ -125,7 +133,7 @@ func GetStudentAttendanceMargin(db *gorm.DB, studentID uint, targetPercent float
 			absent++
 		}
 		history = append(history, AttendanceHistoryItem{
-			Date:   r.Date.Format("2006-01-02"),
+			Date:   dateStr,
 			Day:    r.Date.Weekday().String(),
 			Status: r.Status,
 			Source: r.Source,
@@ -171,6 +179,7 @@ func GetStudentAttendanceMargin(db *gorm.DB, studentID uint, targetPercent float
 		FutureSafeBunks:      futureSafeBunks,
 		FutureMustAttend:     futureMustAttend,
 		HasFaceRegistered:    faceCount > 0,
+		CheckedInToday:       checkedInToday,
 		History:              history,
 	}
 
@@ -300,8 +309,17 @@ func EuclideanDistance(a, b []float64) (float64, error) {
 	return math.Sqrt(sum), nil
 }
 
-// VerifyAndCheckInFace runs all 3 checkpoints and marks today's attendance as present.
+// VerifyAndCheckInFace runs all 3 checkpoints, blocks duplicate check-ins for today, and marks attendance present.
 func VerifyAndCheckInFace(db *gorm.DB, studentID uint, descriptor []float64, lat, lng float64, clientIP string) (*models.Attendance, float64, error) {
+	now := time.Now()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+
+	var existingCount int64
+	db.Model(&models.Attendance{}).Where("student_id = ? AND date = ?", studentID, today).Count(&existingCount)
+	if existingCount > 0 {
+		return nil, 0, errors.New("attendance already marked for today")
+	}
+
 	locOK, wifiOK, _ := VerifyLocationAndWiFi(lat, lng, clientIP)
 	if !locOK {
 		return nil, 0, errors.New("location check failed: you are outside school area")
@@ -328,7 +346,7 @@ func VerifyAndCheckInFace(db *gorm.DB, studentID uint, descriptor []float64, lat
 		return nil, dist, errors.New("face did not match registered profile")
 	}
 
-	record, err := MarkDailyAttendance(db, studentID, time.Now(), models.AttendanceStatusPresent, models.AttendanceSourceFace)
+	record, err := MarkDailyAttendance(db, studentID, now, models.AttendanceStatusPresent, models.AttendanceSourceFace)
 	return record, math.Round(dist*1000) / 1000, err
 }
 
