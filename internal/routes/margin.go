@@ -8,14 +8,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// RegisterMarginRoutes registers Attendance Margin Calculator (Safe Bunk Tracker) endpoints.
-//
-// Endpoints:
-// GET  /api/attendance/margin              - Margin for logged-in student or ?student_id=
-// GET  /api/attendance/margin/students     - Student list for picker dropdown (admin/teacher)
-// GET  /api/attendance/margin/:student_id  - Margin projection for a specific student
-// POST /api/attendance/mark                - Record or update daily attendance (admin/teacher)
-// GET  /margin                             - Attendance Margin Calculator web UI
+// RegisterMarginRoutes registers Attendance Margin Calculator & 3-Layer Smart Check-in endpoints.
 func RegisterMarginRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	handler := handlers.NewMarginHandler(db)
 
@@ -25,6 +18,9 @@ func RegisterMarginRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 
 	rg.GET("/attendance/margin", handler.GetMyOrQueryMargin)
 	rg.GET("/attendance/margin/:student_id", handler.GetStudentMargin)
+	rg.POST("/attendance/verify-checkpoint", handler.VerifyCheckpoint)
+	rg.POST("/attendance/face/register", handler.RegisterFace)
+	rg.POST("/attendance/face/checkin", handler.FaceCheckIn)
 
 	engine := getEngine(rg)
 	if engine != nil {
