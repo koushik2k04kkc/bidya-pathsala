@@ -21,7 +21,7 @@ func NewCanteenHandler(db *gorm.DB) *CanteenHandler {
 	return &CanteenHandler{db: db}
 }
 
-// ServeCanteenPage renders GET /canteen?code=1001&msg=...&err=...
+// ServeCanteenPage renders GET /canteen?code=102&msg=...&err=...
 func (h *CanteenHandler) ServeCanteenPage(c *gin.Context) {
 	var items []models.CanteenItem
 	_ = h.db.Where("available = ?", true).Order("category ASC, name ASC").Find(&items).Error
@@ -58,6 +58,7 @@ func (h *CanteenHandler) ServeCanteenPage(c *gin.Context) {
 // CheckoutForm handles POST /canteen/checkout
 func (h *CanteenHandler) CheckoutForm(c *gin.Context) {
 	code := c.PostForm("code")
+	pin := c.PostForm("pin")
 	sid, err := strconv.ParseUint(c.PostForm("student_id"), 10, 64)
 	if err != nil || sid == 0 {
 		redirectCanteen(c, code, "", "Please scan or load a student first.")
@@ -84,30 +85,32 @@ func (h *CanteenHandler) CheckoutForm(c *gin.Context) {
 		return
 	}
 
-	if _, err := services.CheckoutCanteenOrder(h.db, uint(sid), cart); err != nil {
+	if _, err := services.CheckoutCanteenOrder(h.db, uint(sid), pin, cart); err != nil {
 		redirectCanteen(c, code, "", err.Error())
 		return
 	}
 
-	redirectCanteen(c, code, "Order charged to student canteen account!", "")
+	redirectCanteen(c, code, "PIN verified & order charged! Parent notification sent.", "")
 }
 
 // PayDueForm handles POST /canteen/pay
 func (h *CanteenHandler) PayDueForm(c *gin.Context) {
 	code := c.PostForm("code")
+	method := c.PostForm("payment_method")
+	receiptNo := c.PostForm("receipt_no")
 	sid, err := strconv.ParseUint(c.PostForm("student_id"), 10, 64)
 	if err != nil || sid == 0 {
 		redirectCanteen(c, code, "", "Invalid student.")
 		return
 	}
 
-	_, amount, err := services.PayStudentCanteenDue(h.db, uint(sid))
+	_, amount, err := services.PayStudentCanteenDue(h.db, uint(sid), method, receiptNo)
 	if err != nil {
 		redirectCanteen(c, code, "", err.Error())
 		return
 	}
 
-	redirectCanteen(c, code, fmt.Sprintf("Paid %.0f BDT! Credit limit restored.", amount), "")
+	redirectCanteen(c, code, fmt.Sprintf("Paid %.0f BDT via %s! Credit limit restored & parent notified.", amount, method), "")
 }
 
 // UpdateLimitForm handles POST /canteen/limit
@@ -125,7 +128,25 @@ func (h *CanteenHandler) UpdateLimitForm(c *gin.Context) {
 		return
 	}
 
-	redirectCanteen(c, code, "Monthly credit limit updated!", "")
+	redirectCanteen(c, code, fmt.Sprintf("Monthly credit limit updated to %.0f BDT!", limit), "")
+}
+
+// UpdatePinForm handles POST /canteen/pin
+func (h *CanteenHandler) UpdatePinForm(c *gin.Context) {
+	code := c.PostForm("code")
+	newPin := c.PostForm("new_pin")
+	sid, err := strconv.ParseUint(c.PostForm("student_id"), 10, 64)
+	if err != nil || sid == 0 {
+		redirectCanteen(c, code, "", "Invalid student.")
+		return
+	}
+
+	if err := services.UpdateStudentCanteenPin(h.db, uint(sid), newPin); err != nil {
+		redirectCanteen(c, code, "", err.Error())
+		return
+	}
+
+	redirectCanteen(c, code, "Student 4-digit canteen PIN updated!", "")
 }
 
 func redirectCanteen(c *gin.Context, code, msg, errMsg string) {
