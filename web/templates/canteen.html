@@ -1,0 +1,154 @@
+{{template "header" .}}
+<style>
+  .canteen-wrap { max-width: 980px; margin: 0 auto; }
+  .c-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; background: #fff; box-shadow: var(--shadow-sm); }
+  .c-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; }
+  .c-input { padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; }
+  .alert-ok { padding: 0.75rem 1rem; border-radius: 8px; background: #dcfce7; color: #166534; font-weight: 600; margin-bottom: 1rem; }
+  .alert-err { padding: 0.75rem 1rem; border-radius: 8px; background: #fee2e2; color: #991b1b; font-weight: 600; margin-bottom: 1rem; }
+  .credit-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+  .credit-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem; text-align: center; }
+  .credit-val { font-size: 1.3rem; font-weight: 800; margin-top: 0.25rem; }
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.85rem; margin-bottom: 1rem; }
+  .menu-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem; background: #f8fafc; display: flex; flex-direction: column; gap: 0.45rem; }
+  .menu-item h4 { margin: 0; font-size: 0.95rem; }
+  .menu-price { font-weight: 800; color: #0f172a; }
+  .qty-row { display: flex; align-items: center; justify-content: space-between; margin-top: 0.35rem; }
+  .qty-input { width: 68px; padding: 0.35rem; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; }
+  .c-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .c-table th, .c-table td { padding: 0.6rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  .badge-unpaid { background: #fee2e2; color: #991b1b; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 600; font-size: 0.78rem; }
+  .badge-paid { background: #dcfce7; color: #166534; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 600; font-size: 0.78rem; }
+</style>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="canteen-wrap">
+    <div class="bp-page-header">
+      <div>
+        <h1>🍽️ Smart Cashless Canteen</h1>
+        <p>Scan student QR / enter roll number to charge canteen items directly to their monthly credit account.</p>
+      </div>
+    </div>
+
+    {{if .Msg}}<div class="alert-ok">✅ {{.Msg}}</div>{{end}}
+    {{if .Err}}<div class="alert-err">⚠️ {{.Err}}</div>{{end}}
+
+    <!-- Step 1: Scan Student ID / Roll -->
+    <div class="c-card">
+      <form method="GET" action="/canteen" class="c-row">
+        <div style="flex:1; min-width:220px;">
+          <label for="code" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Scan Student QR / Enter Roll Number</label>
+          <input type="text" id="code" name="code" value="{{.Code}}" placeholder="e.g. VP-1001 or 1001" class="c-input" style="width:100%;" required />
+        </div>
+        <button type="submit" class="btn-primary">Scan / Load Student</button>
+      </form>
+    </div>
+
+    {{if .Student}}
+    <!-- Student Credit Account & Parent Controls -->
+    <div class="c-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <h2 style="margin:0; font-size:1.25rem;">{{.Student.StudentName}}</h2>
+          <small style="color:#64748b;">Roll: {{.Student.RollNumber}}</small>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <form method="POST" action="/canteen/limit" style="display:flex; gap:0.4rem; align-items:center;">
+            <input type="hidden" name="code" value="{{.Code}}" />
+            <input type="hidden" name="student_id" value="{{.Student.StudentID}}" />
+            <input type="number" name="monthly_limit" value="{{printf "%.0f" .Student.MonthlyLimit}}" min="100" step="100" class="c-input" style="width:105px; padding:0.4rem;" />
+            <button type="submit" class="btn-secondary">Set Limit</button>
+          </form>
+
+          <form method="POST" action="/canteen/pay">
+            <input type="hidden" name="code" value="{{.Code}}" />
+            <input type="hidden" name="student_id" value="{{.Student.StudentID}}" />
+            <button type="submit" class="btn-primary">💳 Parent Pay Due</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="credit-stats">
+        <div class="credit-box">
+          <div style="font-size:0.8rem; color:#64748b;">Monthly Limit</div>
+          <div class="credit-val">{{printf "%.0f" .Student.MonthlyLimit}} BDT</div>
+        </div>
+        <div class="credit-box">
+          <div style="font-size:0.8rem; color:#64748b;">Current Unpaid Due</div>
+          <div class="credit-val" style="color:#dc2626;">{{printf "%.0f" .Student.UnpaidDue}} BDT</div>
+        </div>
+        <div class="credit-box">
+          <div style="font-size:0.8rem; color:#64748b;">Remaining Credit</div>
+          <div class="credit-val" style="color:#16a34a;">{{printf "%.0f" .Student.RemainingCredit}} BDT</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Canteen Menu Checkout Form -->
+    <div class="c-card">
+      <h3 style="margin:0 0 0.85rem;">🍔 Select Canteen Items</h3>
+      <form method="POST" action="/canteen/checkout">
+        <input type="hidden" name="code" value="{{.Code}}" />
+        <input type="hidden" name="student_id" value="{{.Student.StudentID}}" />
+
+        <div class="menu-grid">
+          {{range .Menu}}
+          <div class="menu-item">
+            <small style="color:#64748b;">{{.Category}}</small>
+            <h4>{{.Name}}</h4>
+            <div class="qty-row">
+              <span class="menu-price">{{printf "%.0f" .Price}} ৳</span>
+              <input type="number" name="qty_{{.ID}}" value="0" min="0" max="20" class="qty-input" />
+            </div>
+          </div>
+          {{end}}
+        </div>
+
+        <button type="submit" class="btn-primary">Confirm &amp; Charge Student Card</button>
+      </form>
+    </div>
+
+    <!-- Step 3: Monthly Bill & Order History -->
+    <div class="c-card">
+      <h3 style="margin:0 0 0.85rem;">🧾 Monthly Canteen Bill &amp; History</h3>
+      <div style="overflow-x:auto;">
+        <table class="c-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Items</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{if .Student.Orders}}
+              {{range .Student.Orders}}
+              <tr>
+                <td>{{.CreatedAt.Format "2006-01-02"}}</td>
+                <td>{{.ItemsSummary}}</td>
+                <td><strong>{{printf "%.0f" .TotalAmount}} BDT</strong></td>
+                <td>
+                  {{if eq .Status "paid"}}
+                    <span class="badge-paid">PAID</span>
+                  {{else}}
+                    <span class="badge-unpaid">UNPAID</span>
+                  {{end}}
+                </td>
+              </tr>
+              {{end}}
+            {{else}}
+              <tr>
+                <td colspan="4" style="text-align:center; color:#64748b;">No canteen orders yet.</td>
+              </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {{end}}
+  </div>
+</main>
+{{template "footer" .}}
