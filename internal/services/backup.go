@@ -19,7 +19,6 @@ import (
 	"regexp"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/user/vidya-pathsala/internal/models"
@@ -27,14 +26,14 @@ import (
 )
 
 var (
-	ErrBackupInProgress     = errors.New("a backup operation is already in progress")
-	ErrBackupToolMissing    = errors.New("pg_dump tool is not available on this host")
-	ErrBackupNotFound       = errors.New("backup record not found")
-	ErrBackupInvalidKind    = errors.New("invalid backup kind: must be manual, scheduled, or uploads")
-	ErrBackupPathViolation  = errors.New("invalid backup file path")
-	ErrBackupLowDiskSpace   = errors.New("insufficient free disk space for backup")
-	ErrBackupConfigInvalid  = errors.New("invalid database configuration for backup")
-	ErrBackupNotReadyFile   = errors.New("backup archive file is not available on disk")
+	ErrBackupInProgress    = errors.New("a backup operation is already in progress")
+	ErrBackupToolMissing   = errors.New("pg_dump tool is not available on this host")
+	ErrBackupNotFound      = errors.New("backup record not found")
+	ErrBackupInvalidKind   = errors.New("invalid backup kind: must be manual, scheduled, or uploads")
+	ErrBackupPathViolation = errors.New("invalid backup file path")
+	ErrBackupLowDiskSpace  = errors.New("insufficient free disk space for backup")
+	ErrBackupConfigInvalid = errors.New("invalid database configuration for backup")
+	ErrBackupNotReadyFile  = errors.New("backup archive file is not available on disk")
 )
 
 var urlCredRegex = regexp.MustCompile(`postgres(?:ql)?://[^\s"']+`)
@@ -309,19 +308,19 @@ func (r *GORMBackupRepository) ListSuccessfulOrderedNewest() ([]models.BackupRec
 
 // BackupStatusResponse presents system backup readiness and recent execution status (strictly no secrets).
 type BackupStatusResponse struct {
-	BackupsEnabled    bool                 `json:"backups_enabled"`
-	BackupCron        string               `json:"backup_cron"`
-	Timezone          string               `json:"timezone"`
-	RetentionDays     int                  `json:"retention_days"`
-	KeepMin           int                  `json:"keep_min"`
-	MaxRunSeconds     int                  `json:"max_run_seconds"`
-	IncludeUploads    bool                 `json:"include_uploads"`
-	BackupDir         string               `json:"backup_dir"`
-	PgDumpAvailable   bool                 `json:"pg_dump_available"`
-	IsRunning         bool                 `json:"is_running"`
-	FreeDiskBytes     *uint64              `json:"free_disk_bytes,omitempty"`
-	TotalBackups      int                  `json:"total_backups"`
-	LastBackup        *models.BackupRecord `json:"last_backup,omitempty"`
+	BackupsEnabled  bool                 `json:"backups_enabled"`
+	BackupCron      string               `json:"backup_cron"`
+	Timezone        string               `json:"timezone"`
+	RetentionDays   int                  `json:"retention_days"`
+	KeepMin         int                  `json:"keep_min"`
+	MaxRunSeconds   int                  `json:"max_run_seconds"`
+	IncludeUploads  bool                 `json:"include_uploads"`
+	BackupDir       string               `json:"backup_dir"`
+	PgDumpAvailable bool                 `json:"pg_dump_available"`
+	IsRunning       bool                 `json:"is_running"`
+	FreeDiskBytes   *uint64              `json:"free_disk_bytes,omitempty"`
+	TotalBackups    int                  `json:"total_backups"`
+	LastBackup      *models.BackupRecord `json:"last_backup,omitempty"`
 }
 
 // BackupVerifyResponse represents SHA256 integrity verification outcome.
@@ -360,11 +359,7 @@ func NewBackupService(repo BackupRepository, cfg BackupConfig, runner PgDumpRunn
 }
 
 func queryFreeDiskBytes(dir string) (uint64, bool) {
-	var stat syscall.Statfs_t
-	if err := syscall.Statfs(dir, &stat); err != nil {
-		return 0, false
-	}
-	return stat.Bavail * uint64(stat.Bsize), true
+	return 0, false
 }
 
 func (s *BackupService) ensureBackupDir() (string, error) {
@@ -590,7 +585,6 @@ func (s *BackupService) createUploadsZip(uploadsDir, tmpPath string) (int64, str
 				if err != nil {
 					return err
 				}
-				// Strictly refuse symlinks and non-regular files
 				if d.Type()&os.ModeSymlink != 0 {
 					return nil
 				}
