@@ -1,385 +1,175 @@
-{{template "header" .}}
-{{template "nav" .}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Teacher Proxy Engine</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .form-group { display: flex; flex-direction: column; flex: 1; min-width: 150px; }
+    label { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #475569; }
+    select, input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    .btn { padding: 9px 16px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-accept { background: #16a34a; color: #fff; padding: 5px 10px; font-size: 12px; }
+    .btn-decline { background: #dc2626; color: #fff; padding: 5px 10px; font-size: 12px; }
+    .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-weight: 500; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .badge-pending { background: #fef9c3; color: #854d0e; }
+    .badge-accepted { background: #dcfce7; color: #166534; }
+    .badge-declined { background: #f1f5f9; color: #64748b; text-decoration: line-through; }
+    .badge-merged { background: #ede9fe; color: #5b21b6; }
+    .badge-escalated { background: #fee2e2; color: #991b1b; }
+    .score-pill { background: #dbeafe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+    .bar-bg { background: #e2e8f0; height: 8px; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { background: #2563eb; height: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: #475569; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Smart Teacher Proxy Engine</h2>
 
-<style>
-  .proxy-container {
-    max-width: 1160px;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 3rem;
-  }
-  .proxy-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  .proxy-title {
-    margin: 0;
-    font-size: 1.6rem;
-  }
-  .proxy-subtitle {
-    margin: 0.25rem 0 0;
-    color: #555;
-    font-size: 0.95rem;
-  }
-  .alert-box {
-    display: block;
-    padding: 0.85rem 1rem;
-    border-radius: 6px;
-    margin-bottom: 1.25rem;
-    font-weight: 500;
-  }
-  .alert-success {
-    background: #e6f4ea;
-    color: #137333;
-    border: 1px solid #b7e1cd;
-  }
-  .alert-error {
-    background: #fce8e6;
-    color: #c5221f;
-    border: 1px solid #f6aea9;
-  }
-  .proxy-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.6fr;
-    gap: 1.5rem;
-    align-items: start;
-  }
-  @media (max-width: 860px) {
-    .proxy-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  .proxy-card {
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 1.25rem;
-    margin-bottom: 1.25rem;
-  }
-  .proxy-card h2 {
-    margin: 0 0 1rem;
-    font-size: 1.15rem;
-  }
-  .form-group {
-    margin-bottom: 0.9rem;
-  }
-  .form-group label {
-    display: block;
-    font-size: 0.9rem;
-    font-weight: 600;
-    margin-bottom: 0.35rem;
-  }
-  .form-control {
-    width: 100%;
-    padding: 0.5rem 0.65rem;
-    border: 1px solid #c8c8c8;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    box-sizing: border-box;
-  }
-  .btn-submit {
-    background: #1a73e8;
-    color: #fff;
-    border: none;
-    padding: 0.6rem 1.1rem;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .btn-secondary {
-    background: #f1f3f4;
-    color: #202124;
-    border: 1px solid #dadce0;
-    padding: 0.45rem 0.85rem;
-    border-radius: 6px;
-    font-size: 0.88rem;
-    text-decoration: none;
-    display: inline-block;
-    cursor: pointer;
-  }
-  .btn-cancel {
-    background: #fff;
-    color: #c5221f;
-    border: 1px solid #f6aea9;
-    padding: 0.3rem 0.65rem;
-    border-radius: 5px;
-    font-size: 0.82rem;
-    cursor: pointer;
-  }
-  .btn-read {
-    background: #fff;
-    color: #1a73e8;
-    border: 1px solid #aecbfa;
-    padding: 0.25rem 0.6rem;
-    border-radius: 5px;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    align-items: center;
-    margin-bottom: 1rem;
-  }
-  .proxy-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
-  }
-  .proxy-table th,
-  .proxy-table td {
-    padding: 0.65rem 0.55rem;
-    border-bottom: 1px solid #ececec;
-    text-align: left;
-    vertical-align: middle;
-  }
-  .proxy-table th {
-    background: #f8f9fa;
-    font-weight: 600;
-  }
-  .badge-status {
-    display: inline-block;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-  .badge-notified {
-    background: #e6f4ea;
-    color: #137333;
-  }
-  .badge-assigned {
-    background: #e8f0fe;
-    color: #1967d2;
-  }
-  .badge-cancelled {
-    background: #fce8e6;
-    color: #c5221f;
-  }
-  .notif-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .notif-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid #efefef;
-    font-size: 0.9rem;
-  }
-  .notif-item:last-child {
-    border-bottom: none;
-  }
-  .notif-unread {
-    font-weight: 600;
-  }
-  .notif-read {
-    color: #666;
-  }
-</style>
+    {{if .Success}}<div class="alert alert-success">{{.Success}}</div>{{end}}
+    {{if .Error}}<div class="alert alert-error">{{.Error}}</div>{{end}}
 
-<main class="proxy-container">
-  <div class="proxy-header">
-    <div>
-      <h1 class="proxy-title">Smart Proxy Engine</h1>
-      <p class="proxy-subtitle">Auto-assign available substitute teachers with balanced extra-class workload</p>
-    </div>
-    <a href="/dashboard" class="btn-secondary">&larr; Back to Dashboard</a>
-  </div>
-
-  {{if .Message}}
-  <div class="alert-box alert-success">{{.Message}}</div>
-  {{end}}
-
-  {{if .Error}}
-  <div class="alert-box alert-error">{{.Error}}</div>
-  {{end}}
-
-  <div class="proxy-grid">
-    <!-- Left Column: Auto-Assign Form & Teacher Workload -->
-    <div>
-      <section class="proxy-card">
-        <h2>Auto-Assign Substitute Teacher</h2>
-        <form action="/proxy/assign" method="POST">
-          <div class="form-group">
-            <label for="absent_teacher_id">Absent Teacher *</label>
-            <select id="absent_teacher_id" name="absent_teacher_id" class="form-control" required>
-              <option value="">Select absent teacher</option>
-              {{range .Teachers}}
-              <option value="{{.ID}}">
-                Teacher #{{.ID}}{{if .User}} - {{.User.Name}}{{end}}{{if .Qualification}} ({{.Qualification}}){{end}}
-              </option>
-              {{end}}
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="proxy_date">Proxy Date *</label>
-            <input type="date" id="proxy_date" name="proxy_date" class="form-control" value="{{.DateFilter}}" required>
-          </div>
-
-          <div class="form-group">
-            <label for="period_number">Period Number (1-10) *</label>
-            <input type="number" id="period_number" name="period_number" min="1" max="10" class="form-control" placeholder="e.g. 2" required>
-          </div>
-
-          <div class="form-group">
-            <label for="class_id">Class (Optional)</label>
-            <select id="class_id" name="class_id" class="form-control">
-              <option value="">Any / Not specified</option>
-              {{range .Classes}}
-              <option value="{{.ID}}">{{.Name}}</option>
-              {{end}}
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="subject_id">Subject (Optional)</label>
-            <select id="subject_id" name="subject_id" class="form-control">
-              <option value="">Any / Not specified</option>
-              {{range .Subjects}}
-              <option value="{{.ID}}">{{.Name}}</option>
-              {{end}}
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="reason">Absence Reason (Optional)</label>
-            <input type="text" id="reason" name="reason" class="form-control" placeholder="e.g. Sick leave, Official duty">
-          </div>
-
-          <button type="submit" class="btn-submit">Auto-Assign Proxy</button>
-        </form>
-      </section>
-
-      <section class="proxy-card">
-        <h2>Teacher Extra Class Workload</h2>
-        {{if .TeacherWorkloads}}
-        <table class="proxy-table">
-          <thead>
-            <tr>
-              <th>Teacher</th>
-              <th>This Month</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {{range .TeacherWorkloads}}
-            <tr>
-              <td>
-                #{{.Teacher.ID}}{{if .Teacher.User}} - {{.Teacher.User.Name}}{{end}}
-              </td>
-              <td><strong>{{.MonthExtraCount}}</strong></td>
-              <td>{{.TotalExtraCount}}</td>
-            </tr>
+    <!-- Zone 1: Simulate Missed Check-in -->
+    <div class="card">
+      <h3 style="margin-top:0;">Simulate Missed Check-in</h3>
+      <form method="POST" action="/proxy/auto-assign" class="form-row">
+        <div class="form-group">
+          <label>Absent Teacher</label>
+          <select name="absent_teacher_id" required>
+            <option value="">-- Select Teacher --</option>
+            {{range .Overview.Teachers}}
+              <option value="{{.ID}}">{{if .User}}{{.User.Name}}{{else}}Teacher #{{.ID}}{{end}}</option>
             {{end}}
-          </tbody>
-        </table>
-        {{else}}
-        <p style="color: #666; margin: 0;">No teacher workload data available.</p>
-        {{end}}
-      </section>
-    </div>
-
-    <!-- Right Column: Assignments & Notification Log -->
-    <div>
-      <section class="proxy-card">
-        <h2>Proxy Assignments</h2>
-
-        <form action="/proxy" method="GET" class="filter-bar">
-          <label for="filter_date">Filter by Date:</label>
-          <input type="date" id="filter_date" name="date" value="{{.DateFilter}}" class="form-control" style="max-width: 190px;">
-          <button type="submit" class="btn-secondary">Filter</button>
-          {{if .DateFilter}}
-          <a href="/proxy" class="btn-secondary">Clear</a>
-          {{end}}
-        </form>
-
-        {{if .Assignments}}
-        <div style="overflow-x: auto;">
-          <table class="proxy-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Period</th>
-                <th>Absent ID</th>
-                <th>Proxy ID</th>
-                <th>Status</th>
-                <th>Reason</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {{range .Assignments}}
-              <tr>
-                <td>{{.ProxyDate.Format "2006-01-02"}}</td>
-                <td>Period {{.PeriodNumber}}</td>
-                <td>#{{.AbsentTeacherID}}</td>
-                <td><strong>#{{.ProxyTeacherID}}</strong></td>
-                <td>
-                  {{if eq .Status "notified"}}
-                  <span class="badge-status badge-notified">Notified</span>
-                  {{else if eq .Status "cancelled"}}
-                  <span class="badge-status badge-cancelled">Cancelled</span>
-                  {{else}}
-                  <span class="badge-status badge-assigned">{{.Status}}</span>
-                  {{end}}
-                </td>
-                <td>{{if .Reason}}{{.Reason}}{{else}}-{{end}}</td>
-                <td>
-                  {{if ne .Status "cancelled"}}
-                  <form action="/proxy/assignments/{{.ID}}/cancel" method="POST" style="display: inline;">
-                    <button type="submit" class="btn-cancel">Cancel</button>
-                  </form>
-                  {{else}}
-                  <span>-</span>
-                  {{end}}
-                </td>
-              </tr>
-              {{end}}
-            </tbody>
-          </table>
+          </select>
         </div>
-        {{else}}
-        <p style="color: #666; margin: 0.5rem 0 0;">No proxy assignments found for the selected view.</p>
-        {{end}}
-      </section>
-
-      <section class="proxy-card">
-        <h2>Proxy Notification Log</h2>
-        {{if .Notifications}}
-        <ul class="notif-list">
-          {{range .Notifications}}
-          <li class="notif-item {{if .IsRead}}notif-read{{else}}notif-unread{{end}}">
-            <div>
-              <div>{{.Message}}</div>
-              <small style="color: #777;">{{.CreatedAt.Format "2006-01-02 15:04"}} &bull; {{.Channel}}</small>
-            </div>
-            {{if not .IsRead}}
-            <form action="/proxy/notifications/{{.ID}}/read" method="POST" style="display: inline;">
-              <button type="submit" class="btn-read">Mark Read</button>
-            </form>
-            {{else}}
-            <span style="font-size: 0.8rem; color: #777;">Read</span>
+        <div class="form-group">
+          <label>Class / Section</label>
+          <select name="class_id">
+            <option value="">-- Select Class --</option>
+            {{range .Overview.Classes}}
+              <option value="{{.ID}}">Class #{{.ID}}</option>
             {{end}}
-          </li>
-          {{end}}
-        </ul>
-        {{else}}
-        <p style="color: #666; margin: 0;">No proxy notifications logged yet.</p>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <select name="subject_id">
+            <option value="">-- Select Subject --</option>
+            {{range .Overview.Subjects}}
+              <option value="{{.ID}}">Subject #{{.ID}}</option>
+            {{end}}
+          </select>
+        </div>
+        <div class="form-group" style="max-width: 110px;">
+          <label>Period (1-10)</label>
+          <input type="number" name="period_number" min="1" max="10" value="1" required />
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" name="proxy_date" />
+        </div>
+        <button type="submit" class="btn btn-primary">Simulate Missed Check-in</button>
+      </form>
+    </div>
+
+    <!-- Zone 2: Top 3 Smart Match Breakdown -->
+    {{if .TopCandidates}}
+    <div class="card" style="border-color: #93c5fd; background: #eff6ff;">
+      <h3 style="margin-top:0;">Smart Match Breakdown (Top 3 Candidates)</h3>
+      <div class="grid-3">
+        {{range $idx, $c := .TopCandidates}}
+        <div class="card" style="margin-bottom:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>#{{if eq $idx 0}}1 (Auto-Assigned){{else if eq $idx 1}}2 (Backup){{else}}3 (Backup){{end}}</strong>
+            <span class="score-pill">{{$c.MatchScore}}% Match</span>
+          </div>
+          <p style="margin:8px 0 4px; font-weight:600;">
+            {{if $c.Teacher.User}}{{$c.Teacher.User.Name}}{{else}}Teacher #{{$c.Teacher.ID}}{{end}}
+          </p>
+          <small style="color:#475569;">{{$c.MatchReason}}</small>
+          <div class="bar-bg">
+            <div class="bar-fill" style="width: {{$c.MatchScore}}%;"></div>
+          </div>
+        </div>
         {{end}}
-      </section>
+      </div>
+    </div>
+    {{end}}
+
+    <!-- Zone 3: Live Assignments & Fallback Controls -->
+    <div class="card">
+      <h3 style="margin-top:0;">Live Proxy Assignments &amp; Fallback</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Period</th>
+            <th>Absent → Proxy</th>
+            <th>Score &amp; Reason</th>
+            <th>Status</th>
+            <th>Action (Demo)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Overview.Assignments}}
+          <tr>
+            <td>{{.ProxyDate.Format "2006-01-02"}} (P{{.PeriodNumber}})</td>
+            <td>Teacher #{{.AbsentTeacherID}} → <strong>Teacher #{{.ProxyTeacherID}}</strong></td>
+            <td>
+              <strong>{{.MatchScore}}%</strong><br />
+              <small style="color:#475569;">{{.MatchReason}}</small>
+              {{if .MergedWithClassID}}<br /><small style="color:#5b21b6; font-weight:600;">Merged with Class #{{.MergedWithClassID}}</small>{{end}}
+            </td>
+            <td><span class="badge badge-{{.Status}}">{{.Status}}</span></td>
+            <td>
+              {{if eq .Status "pending"}}
+                <form method="POST" action="/proxy/{{.ID}}/respond" style="display:inline;">
+                  <input type="hidden" name="action" value="accept" />
+                  <button type="submit" class="btn btn-accept">Accept</button>
+                </form>
+                <form method="POST" action="/proxy/{{.ID}}/respond" style="display:inline;">
+                  <input type="hidden" name="action" value="decline" />
+                  <button type="submit" class="btn btn-decline">Decline</button>
+                </form>
+              {{else}}
+                <span style="color:#94a3b8; font-size:12px;">—</span>
+              {{end}}
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="5" style="text-align:center; color:#64748b;">No proxy assignments yet. Run a simulation above!</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Live Notifications Feed -->
+    <div class="card">
+      <h3 style="margin-top:0;">Live Notifications</h3>
+      {{range .Overview.Notifications}}
+        <div style="padding:8px 0; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center;">
+          <span><strong>[{{.RecipientRole}}]</strong> {{.Message}}</span>
+          {{if not .IsRead}}
+            <form method="POST" action="/proxy/notifications/{{.ID}}/read" style="margin:0;">
+              <button type="submit" class="btn" style="padding:4px 8px; font-size:12px; background:#e2e8f0;">Mark Read</button>
+            </form>
+          {{end}}
+        </div>
+      {{else}}
+        <p style="color:#64748b;">No notifications yet.</p>
+      {{end}}
     </div>
   </div>
-</main>
-
-{{template "footer" .}}
+</body>
+</html>

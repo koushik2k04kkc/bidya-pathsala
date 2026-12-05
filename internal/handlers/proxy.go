@@ -2,153 +2,139 @@ package handlers
 
 import (
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/user/vidya-pathsala/internal/services"
-	"gorm.io/gorm"
 )
 
 type ProxyHandler struct {
 	service *services.ProxyService
 }
 
-func NewProxyHandler(db *gorm.DB) *ProxyHandler {
-	return &ProxyHandler{
-		service: services.NewProxyService(db),
-	}
+func NewProxyHandler(service *services.ProxyService) *ProxyHandler {
+	return &ProxyHandler{service: service}
 }
 
-func currentUserID(c *gin.Context) uint {
-	val, exists := c.Get("user_id")
-	if !exists {
-		return 0
-	}
-	switch v := val.(type) {
-	case uint:
-		return v
-	case int:
-		if v > 0 {
-			return uint(v)
-		}
-	case float64:
-		if v > 0 {
-			return uint(v)
-		}
-	}
-	return 0
-}
-
-func parseOptionalUintForm(c *gin.Context, field string) *uint {
-	raw := c.PostForm(field)
-	if raw == "" {
-		return nil
-	}
-	parsed, err := strconv.ParseUint(raw, 10, 64)
-	if err != nil || parsed == 0 {
-		return nil
-	}
-	val := uint(parsed)
-	return &val
-}
-
-func (h *ProxyHandler) ProxyPage(c *gin.Context) {
+func (h *ProxyHandler) RenderPage(c *gin.Context) {
 	dateFilter := c.Query("date")
-	flashMsg := c.Query("msg")
-	flashErr := c.Query("err")
-
 	overview, err := h.service.GetOverview(dateFilter)
 	if err != nil {
 		c.HTML(http.StatusInternalServerError, "proxy.html", gin.H{
-			"Title":      "Smart Proxy Engine",
-			"DateFilter": dateFilter,
-			"Error":      err.Error(),
+			"Error": "Failed to load proxy dashboard: " + err.Error(),
 		})
 		return
 	}
 
 	c.HTML(http.StatusOK, "proxy.html", gin.H{
-		"Title":            "Smart Proxy Engine",
-		"DateFilter":       dateFilter,
-		"Assignments":      overview.Assignments,
-		"Notifications":    overview.Notifications,
-		"Teachers":         overview.Teachers,
-		"Classes":          overview.Classes,
-		"Subjects":         overview.Subjects,
-		"TeacherWorkloads": overview.TeacherWorkloads,
-		"Message":          flashMsg,
-		"Error":            flashErr,
+		"Title":      "Smart Proxy Engine",
+		"Overview":   overview,
+		"DateFilter": dateFilter,
+		"Success":    c.Query("success"),
+		"Error":      c.Query("error"),
 	})
 }
 
-func (h *ProxyHandler) AutoAssignForm(c *gin.Context) {
-	absentRaw := c.PostForm("absent_teacher_id")
-	periodRaw := c.PostForm("period_number")
-	dateRaw := c.PostForm("proxy_date")
-	reason := c.PostForm("reason")
-
-	absentID64, err := strconv.ParseUint(absentRaw, 10, 64)
-	if err != nil || absentID64 == 0 {
-		c.Redirect(http.StatusSeeOther, "/proxy?err=Invalid+absent+teacher")
+func (h *ProxyHandler) AutoAssign(c *gin.Context) {
+	absentID, err := strconv.ParseUint(c.PostForm("absent_teacher_id"), 10, 64)
+	if err != nil || absentID == 0 {
+		c.Redirect(http.StatusSeeOther, "/proxy?error="+url.QueryEscape("Please select an absent teacher"))
 		return
 	}
 
-	periodNum, err := strconv.Atoi(periodRaw)
+	period, err := strconv.Atoi(c.PostForm("period_number"))
 	if err != nil {
-		c.Redirect(http.StatusSeeOther, "/proxy?err=Invalid+period+number")
+		c.Redirect(http.StatusSeeOther, "/proxy?error="+url.QueryEscape("Invalid period number"))
 		return
 	}
 
 	proxyDate := time.Now()
-	if dateRaw != "" {
-		parsedDate, parseErr := time.Parse("2006-01-02", dateRaw)
-		if parseErr != nil {
-			c.Redirect(http.StatusSeeOther, "/proxy?err=Invalid+date+format")
-			return
+	if dateStr := c.PostForm("proxy_date"); dateStr != "" {
+		if parsed, err := time.Parse("2006-01-02", dateStr); err == nil {
+			proxyDate = parsed
 		}
-		proxyDate = parsedDate
 	}
 
-	assignment, err := h.service.AutoAssignProxy(services.AutoAssignRequest{
-		AbsentTeacherID: uint(absentID64),
-		ClassID:         parseOptionalUintForm(c, "class_id"),
-		SubjectID:       parseOptionalUintForm(c, "subject_id"),
+	var classIDPtr *uint
+	if cid, err := strconv.ParseUint(c.PostForm("class_id"), 10, 64); err == nil && cid > 0 {
+		u := uint(cid)
+		classIDPtr = &u
+	}
+
+	var subjectIDPtr *uint
+	if sid, err := strconv.ParseUint(c.PostForm("subject_id"), 10, 64); err == nil && sid > 0 {
+		u := uint(sid)
+		subjectIDPtr = &u
+	}
+
+	req := services.AutoAssignRequest{
+		AbsentTeacherID: uint(absentID),
+		ClassID:         classIDPtr,
+		SubjectID:       subjectIDPtr,
 		ProxyDate:       proxyDate,
-		PeriodNumber:    periodNum,
-		Reason:          reason,
-		CreatedBy:       currentUserID(c),
-	})
+		PeriodNumber:    period,
+		Reason:          c.PostForm("reason"),
+		CreatedBy:       1,
+	}
+
+	result, err := h.service.AutoAssignProxy(req)
 	if err != nil {
-		c.Redirect(http.StatusSeeOther, "/proxy?err="+err.Error())
+		c.Redirect(http.StatusSeeOther, "/proxy?error="+url.QueryEscape(err.Error()))
 		return
 	}
 
-	c.Redirect(http.StatusSeeOther, "/proxy?msg=Proxy+assigned+(ID+"+strconv.FormatUint(uint64(assignment.ID), 10)+")")
+	overview, _ := h.service.GetOverview("")
+	c.HTML(http.StatusOK, "proxy.html", gin.H{
+		"Title":         "Smart Proxy Engine",
+		"Overview":      overview,
+		"TopCandidates": result.TopCandidates,
+		"Success":       "Smart match complete! #1 teacher assigned as Pending.",
+	})
 }
 
-func (h *ProxyHandler) CancelAssignmentForm(c *gin.Context) {
-	id64, err := strconv.ParseUint(c.Param("id"), 10, 64)
-	if err != nil || id64 == 0 {
-		c.Redirect(http.StatusSeeOther, "/proxy?err=Invalid+assignment+ID")
+func (h *ProxyHandler) RespondAssignment(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err != nil {
+		c.Redirect(http.StatusSeeOther, "/proxy?error="+url.QueryEscape("Invalid assignment ID"))
 		return
 	}
 
-	if err := h.service.CancelAssignment(uint(id64)); err != nil {
-		c.Redirect(http.StatusSeeOther, "/proxy?err="+err.Error())
+	action := c.PostForm("action")
+	updated, err := h.service.RespondToProxy(uint(id), action)
+	if err != nil {
+		c.Redirect(http.StatusSeeOther, "/proxy?error="+url.QueryEscape(err.Error()))
 		return
 	}
 
-	c.Redirect(http.StatusSeeOther, "/proxy?msg=Proxy+assignment+cancelled")
+	msg := "Proxy response recorded."
+	switch updated.Status {
+	case "accepted":
+		msg = "Proxy accepted and confirmed!"
+	case "pending":
+		msg = "Teacher declined. Auto-fallback assigned the next best teacher!"
+	case "merged":
+		msg = "All teachers declined. Auto Section Merge triggered!"
+	case "escalated":
+		msg = "All teachers declined & no section available. Escalated to Admin!"
+	}
+
+	c.Redirect(http.StatusSeeOther, "/proxy?success="+url.QueryEscape(msg))
 }
 
-func (h *ProxyHandler) MarkNotificationReadForm(c *gin.Context) {
-	id64, err := strconv.ParseUint(c.Param("id"), 10, 64)
-	if err != nil || id64 == 0 {
-		c.Redirect(http.StatusSeeOther, "/proxy?err=Invalid+notification+ID")
-		return
+func (h *ProxyHandler) CancelAssignment(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err == nil {
+		_ = h.service.CancelAssignment(uint(id))
 	}
+	c.Redirect(http.StatusSeeOther, "/proxy?success="+url.QueryEscape("Assignment cancelled"))
+}
 
-	_ = h.service.MarkNotificationRead(uint(id64))
-	c.Redirect(http.StatusSeeOther, "/proxy?msg=Notification+marked+as+read")
+func (h *ProxyHandler) MarkNotificationRead(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err == nil {
+		_ = h.service.MarkNotificationRead(uint(id))
+	}
+	c.Redirect(http.StatusSeeOther, "/proxy")
 }
