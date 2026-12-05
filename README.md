@@ -24,6 +24,10 @@
 - [x] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
 - [x] **Smart Gate Check-In (QR Attendance)** — Students scan their ID-card QR at the gate; attendance auto-marked, parents get instant arrival alerts
 
+### Smart Campus Suite
+
+- [x] **Merit List & Rank Generator** — Automated class/section rankings, tie flags, subject-wise highest scorers, publish toggle, and PDF/CSV exports
+
 ### Badhon's Modules
 
 - [ ] **Attendance Margin Calculator (Safe Bunk Tracker)** — Live calculation of classes needed to keep 75%, or safely missable classes
@@ -257,6 +261,16 @@ To support parallel development across 10+ modules by multiple developers withou
 | POST | /api/proxy/assign | Assign substitute teacher |
 | GET | /api/events | Club & event feed |
 | GET | /api/question-bank | Past question papers |
+| GET | /api/merit/lookups | Classes, sections, sessions, exam types (admin/teacher/student) |
+| GET | /api/merit | Ranked merit list, failed list, incomplete list (admin/assigned teacher) |
+| GET | /api/merit/toppers | Top rankers for class/session/exam (admin/assigned teacher) |
+| GET | /api/merit/subject-highest | Subject-wise highest scorers with ties (admin/assigned teacher) |
+| GET | /api/merit/mine | Authenticated student's own published rank (student only) |
+| POST | /api/merit/publish | Publish merit list for students (admin only) |
+| DELETE | /api/merit/publish | Unpublish merit list for students (admin only) |
+| GET | /api/merit/export.csv | Download CSV merit sheet (admin/assigned teacher) |
+| GET | /api/merit/export.pdf | Download A4 PDF merit sheet (admin/assigned teacher) |
+| GET | /merit | Merit List & Rank Generator web UI |
 
 ---
 
@@ -333,6 +347,17 @@ go run cmd/seed-gate/main.go
 
 #### Student Profile Integration
 The standalone widget in `web/static/js/qr-card.js` automatically detects `#profile-actions[data-student-id]` if present on the student profile page. It safely mounts a "🪪 Download ID Card" button (and a "🔄 Regenerate QR" button for admins) without editing any shared profile templates.
+
+---
+
+### Merit List Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `MERIT_FAILED_EXCLUDED` | `true` | Exclude students with any `'F'` grade subject from merit rankings |
+| `MERIT_TOPPER_COUNT` | `3` | Number of top rank levels displayed in toppers cards |
+
+Seeder: `go run ./cmd/seed-merit` (30 students in `Class 8 Merit`, tie ranks, subject tie, failed student, incomplete student).
 
 ---
 
