@@ -1,0 +1,51 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/chatbot.css?v=20261205">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>🤖 AI Assistant</h1>
+      <p>Ask questions about your attendance, fees, exam calendar, results, or study streaks inside Vidya Pathsala.</p>
+    </div>
+    <div id="chat-header-meta" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+      <span id="chat-mode-badge" class="badge badge-muted">Loading...</span>
+      <span id="chat-remaining-badge" class="badge badge-muted">Remaining: -</span>
+      <button type="button" id="btn-chat-clear" class="btn btn-outline btn-sm">Clear Chat</button>
+    </div>
+  </div>
+
+  <div class="alert-box alert-info" style="margin-bottom: 1rem;">
+    AI can make mistakes, verify important information. Conversations are stateless and not saved on the server.
+  </div>
+
+  <div id="chat-error-box" class="alert-box alert-error" style="display: none; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+    <span id="chat-error-text"></span>
+    <button type="button" id="btn-chat-retry" class="btn btn-outline btn-sm">Retry</button>
+  </div>
+
+  <section id="chat-workspace" class="card chat-shell" style="display: none;">
+    <div>
+      <div class="text-muted" style="font-size: 0.8rem; margin-bottom: 0.4rem;">Quick starter prompts:</div>
+      <div id="chat-starter-chips" class="chat-chips"></div>
+    </div>
+
+    <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+    <div id="chat-typing" class="chat-typing" style="display: none;">Assistant is checking school records...</div>
+
+    <form id="chat-form" class="chat-composer">
+      <div class="chat-input-wrap">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+          <label for="chat-input" class="form-label" style="margin: 0;">Your Question (English, বাংলা, or Banglish)</label>
+          <small id="chat-char-count" class="text-muted">0 / 500</small>
+        </div>
+        <input type="text" id="chat-input" class="form-input" maxlength="500" placeholder="Ask about attendance, fees due, next exam, or streak..." autocomplete="off">
+      </div>
+      <button type="submit" id="btn-chat-send" class="btn-primary">Send</button>
+    </form>
+  </section>
+</main>
+
+<script src="/static/js/assistant.js?v=20261205"></script>
+{{template "footer" .}}

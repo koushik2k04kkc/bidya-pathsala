@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{if .title}}{{.title}}{{else}}Verify Fee Receipt - Bidya Pathsala{{end}}</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("bidya_theme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/style.css?v=20261207">
+  <link rel="stylesheet" href="/static/css/transcripts.css?v=20261205">
+  <link rel="stylesheet" href="/static/css/fees.css?v=20261205">
+</head>
+<body class="verify-page-body">
+  <div class="verify-card">
+    <div class="verify-card-header">
+      <h2>💳 Bidya Pathsala</h2>
+      <p>Public Fee Receipt Verification Portal</p>
+    </div>
+
+    <div class="verify-card-body">
+      {{if .found}}
+        {{if eq .result.Status "valid"}}
+          <div class="verify-status-banner valid">
+            <span style="font-size: 1.5rem;">✅</span>
+            <div>
+              <strong style="display: block; font-size: 1.05rem;">VALID FEE RECEIPT</strong>
+              <span style="font-size: 0.85rem;">This tuition fee receipt matches our institutional billing ledger.</span>
+            </div>
+          </div>
+        {{else}}
+          <div class="verify-status-banner revoked">
+            <span style="font-size: 1.5rem;">❌</span>
+            <div>
+              <strong style="display: block; font-size: 1.05rem;">VOID RECEIPT</strong>
+              <span style="font-size: 0.85rem;">This receipt has been voided by school administration and is no longer valid.</span>
+            </div>
+          </div>
+        {{end}}
+
+        {{if eq .result.Mode "simulated"}}
+          <div class="fee-sim-disclaimer" style="margin-bottom: 1rem;">
+            DEMO / SIMULATED PAYMENT RECEIPT — No real financial transaction occurred.
+          </div>
+        {{end}}
+
+        <div class="verify-grid">
+          <div class="verify-field">
+            <span class="label">Receipt Number</span>
+            <span class="value">{{.result.ReceiptNumber}}</span>
+          </div>
+          <div class="verify-field">
+            <span class="label">Verification Status</span>
+            <span class="value" style="text-transform: uppercase;">{{.result.Status}}</span>
+          </div>
+          <div class="verify-field">
+            <span class="label">Amount Paid</span>
+            <span class="value">৳{{printf "%.2f" .result.Amount}}</span>
+          </div>
+          <div class="verify-field">
+            <span class="label">Payment Mode</span>
+            <span class="value" style="text-transform: uppercase;">{{.result.Mode}}</span>
+          </div>
+          <div class="verify-field">
+            <span class="label">Date Issued</span>
+            <span class="value">{{.result.Date}}</span>
+          </div>
+          {{if .result.StudentInitials}}
+          <div class="verify-field">
+            <span class="label">Student Initials</span>
+            <span class="value">{{.result.StudentInitials}}</span>
+          </div>
+          {{end}}
+        </div>
+      {{else}}
+        <div class="verify-status-banner notfound">
+          <span style="font-size: 1.5rem;">❓</span>
+          <div>
+            <strong style="display: block; font-size: 1.05rem;">RECEIPT NOT FOUND</strong>
+            <span style="font-size: 0.85rem;">No fee receipt matching "<strong>{{.receipt_number}}</strong>" was found.</span>
+          </div>
+        </div>
+      {{end}}
+
+      <div style="text-align: center; margin-top: 1.25rem;">
+        <a href="/login" class="btn btn-outline btn-sm">Sign In to Portal</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -14,7 +14,7 @@
 - [ ] **Student Management** — Enrollment, profiles, class/section assignment (`/api/students`)
 - [ ] **Teacher Management** — Profiles and subject assignment (`/api/teachers`)
 - [ ] **Exam & Result Management** — Marks entry, grade sheets, GPA calculation on 5.0 scale (`/api/results`)
-- [ ] **Fee Management** — Monthly fees, due tracking, payment history (`/api/fees`)
+- [x] **Fee Management & Receipts** — Monthly tuition billing, simulated online payment gateway, official PDF receipts, and public QR verification (`/fees`)
 
 ### Koushik's Modules
 
@@ -32,6 +32,12 @@
 - [x] **Visitor Gate Pass** — Domain-separated `VPVIS1:` QR visitor passes, masked IDs, A6 printable PDFs, cooldown-protected check-in/out scans, and overstay alerts
 - [x] **Activity Backups** — Scheduled and on-demand gzipped `pg_dump` database backups and uploads zips with SHA256 verification and retention control
 - [x] **Yearly School Report** — Multi-section annual executive report aggregating enrollment, attendance/QR arrivals, published academics, fees, alerts, and safety into interactive charts and downloadable A4 PDF
+
+### Campus Plus Suite
+
+- [x] **Study Streaks & Badges** — Attendance & exam streaks, 7 milestone badges, class opt-in leaderboard, and night scheduler (`/achievements`)
+- [x] **Anonymous Feedback Box** — Unlinkable anonymous teacher/subject/facility feedback with HMAC throttling and admin moderation (`/feedback`)
+- [x] **AI Chatbot Assistant** — Role-scoped campus assistant with tool-calling AI mode, zero-dependency rule-based fallback, and daily rate limits (`/assistant`)
 
 ### Badhon's Modules
 
@@ -320,6 +326,47 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/yearly-report/history | Previously generated yearly report snapshots (admin only) |
 | GET | /api/yearly-report/pdf | Downloadable A4 yearly school report PDF (`?session=&force=&report_id=`) (admin only) |
 | GET | /yearly-report | Yearly School Report web UI |
+| GET | /api/fees/mine | Student's own tuition invoices & outstanding dues (BDT ৳) (student) |
+| POST | /api/payments | Initiate simulated online payment (`fee_ids`, `method`, 5/min/user limit) (student) |
+| GET | /api/payments/:ref | Poll payment status and receipt number (owner student/admin) |
+| GET | /api/payments/mine | Student's own payment attempts history (student) |
+| GET | /api/receipts/mine | Student's issued payment receipts (student) |
+| GET | /api/receipts/:number/pdf | Download official receipt PDF (`no-store`, QR verified) (owner student/admin) |
+| GET | /verify-receipt/:number | Public non-auth receipt verification page |
+| GET | /api/receipts/verify/:number | Public minimal JSON receipt status (`valid`/`void`/`not_found`, initials only) |
+| GET | /pay/sim/:ref | Neutral isolated Demo Payment Gateway checkout UI |
+| POST | /api/pay-sim/:ref/wallet | Submit BD mobile wallet (`01XXXXXXXXX`) in demo checkout |
+| POST | /api/pay-sim/:ref/otp | Verify demo OTP in constant time and trigger signed callback |
+| POST | /api/pay-sim/:ref/cancel | Cancel pending demo payment via signed callback |
+| GET/PUT | /api/fee-structures | List or configure class monthly tuition fee templates (admin only) |
+| POST | /api/fees/generate | Idempotently generate monthly fee invoices from class structure (admin only) |
+| GET | /api/fees | List paginated fees with class/section/status/search filters (admin only) |
+| POST | /api/payments/cash | Record desk cash payment and issue manual receipt (admin only) |
+| POST | /api/receipts/:number/void | Void receipt with required reason and reverse fee balances (admin only) |
+| GET | /api/fees/summary | Monthly billing, collection, and collection rate summary (admin only) |
+| GET | /api/fees/export.csv | Download CSV export of fee ledger rows (admin only) |
+| GET | /api/payments | List all online & cash payments with filters (admin only) |
+| GET | /fees | Fee Management, Checkout & Receipts web UI |
+| GET | /api/engage/me | Student's current/longest streak, 8-week calendar, badges & next progress (student) |
+| GET | /api/engage/badges | Full badge catalog with student's earned flags (student/teacher/admin) |
+| PUT | /api/engage/board-optin | Opt in or out of same-class streak leaderboard (student) |
+| GET | /api/engage/board | Opt-in same-class streak leaderboard without marks or absences (student) |
+| GET | /api/engage/overview | Aggregate streak/badge stats and weekly broken streaks (admin/assigned teacher) |
+| POST | /api/engage/recalculate | Batch recalculate all students' streaks & badges (admin only) |
+| GET | /achievements | Study Streaks & Badges web UI |
+| GET | /api/feedback/lookups | Class-scoped teachers & subjects for student feedback submission (student) |
+| POST | /api/feedback | Submit truly anonymous feedback (date-only, HMAC throttled 5/day & 1/teacher/week) (student) |
+| GET | /api/feedback/responses | Public "You said, we did" published responses (student/teacher/admin) |
+| GET | /api/feedback/teacher/summary | Own reviewed feedback count, average rating & monthly trend (teacher) |
+| GET | /api/feedback/teacher/comments | Own shuffled month-only reviewed comments when >= `FEEDBACK_MIN_RESPONSES` (teacher) |
+| GET | /api/feedback | Filtered admin moderation inbox ordered urgent-first (admin only) |
+| PATCH | /api/feedback/:id | Moderate feedback status, flags, internal notes & publish responses (admin only) |
+| GET | /api/feedback/stats | Aggregate feedback counts and per-teacher rating averages (admin only) |
+| GET | /api/feedback/export.csv | Download CSV export of feedback at date-only granularity (admin only) |
+| GET | /feedback | Anonymous Feedback Box web UI |
+| GET | /api/chat/status | AI Assistant mode (`ai`/`basic`), remaining daily quota & starter chips (student/teacher/admin) |
+| POST | /api/chat | Send prompt to AI Chatbot Assistant (role-scoped tools or basic fallback) (student/teacher/admin) |
+| GET | /assistant | AI Chatbot Assistant web UI |
 
 ---
 
@@ -477,6 +524,66 @@ Seeder: `go run ./cmd/seed-backups`.
 | `PRINCIPAL_NAME` | `Headmaster / Principal` | Signatory name printed on the cover sheet and official PDF signature block |
 
 Seeder: `go run ./cmd/seed-yearly`.
+
+---
+
+### Fee Receipts & Online Payment Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PAYMENT_MODE` | `simulated` | Active payment mode (`simulated` isolated demo gateway) |
+| `PAYMENT_SIM_OTP` | `123456` | Demo OTP checked in constant time on `/pay/sim/:ref` (3 wrong tries = failed) |
+| `PAYMENT_SESSION_MINUTES` | `15` | Expiry window in minutes for open payment checkouts |
+| `ALLOW_PARTIAL_PAYMENT` | `false` | Permit manual partial fee settlements when true |
+| `PAYMENT_WEBHOOK_SECRET` | `""` | HMAC-SHA256 callback signing key (derives with label from `JWT_SECRET` if unset) |
+| `LATE_FINE_PER_DAY` | `0` | Optional informational daily overdue fine in BDT |
+
+Seeder: `go run ./cmd/seed-fees`.
+
+---
+
+### Study Streaks & Badges Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SCHOOL_DAY_MIN_COVERAGE` | `0.3` | Minimum active-student attendance ratio for a date to count as a school day |
+| `STREAK_COUNTS_LATE` | `true` | Count `late` arrivals as attended when calculating streaks |
+| `EARLY_BIRD_BEFORE` | `08:00` | Local `GATE_TZ` arrival cutoff (`HH:MM`) for the Early Bird QR badge |
+| `ENGAGE_CRON` | `30 0 * * *` | Daily cron schedule in `GATE_TZ` (`Asia/Dhaka`) for badge evaluation |
+| `ENGAGE_ENABLED` | `true` | Enable or disable daily background streak evaluation |
+
+Seeder: `go run ./cmd/seed-engage`.
+
+---
+
+### Anonymous Feedback Box Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `FEEDBACK_MIN_RESPONSES` | `5` | Minimum reviewed responses before comments appear to a teacher |
+| `FEEDBACK_MAX_PER_DAY` | `5` | Maximum daily submissions per user via unlinkable HMAC throttle tokens |
+| `FEEDBACK_THROTTLE_SECRET` | `""` | HMAC-SHA256 secret for rate-limit tokens (derives from `JWT_SECRET` if unset) |
+
+Seeder: `go run ./cmd/seed-feedback`.
+
+---
+
+### AI Chatbot Assistant Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CHATBOT_ENABLED` | `true` | Enable or disable `/api/chat` and `/assistant` (503 when disabled) |
+| `OPENAI_API_KEY` | `""` | Optional OpenAI API key; runs zero-dependency `basic` rule-based mode when empty |
+| `CHATBOT_MODEL` | `gpt-4o-mini` | OpenAI Chat Completions model identifier used in `ai` mode |
+| `CHATBOT_DAILY_LIMIT` | `30` | Maximum messages per user per Dhaka calendar day |
+| `CHATBOT_PER_MINUTE` | `6` | In-memory per-user burst rate limit per minute |
+| `CHATBOT_MAX_INPUT_CHARS` | `500` | Maximum characters accepted in a single user prompt |
+| `CHATBOT_MAX_TOKENS` | `600` | Maximum output tokens requested from the model |
+| `CHATBOT_TIMEOUT_SECONDS` | `20` | HTTP request timeout in seconds for OpenAI API calls |
+| `CHATBOT_MAX_TOOL_ROUNDS` | `4` | Maximum consecutive tool-call rounds before stopping |
+| `CHATBOT_HISTORY_MESSAGES` | `10` | Number of client-supplied prior turns accepted per request (chat text is never saved in PostgreSQL) |
+
+Seeder: `go run ./cmd/seed-chatbot`.
 
 ---
 

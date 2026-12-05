@@ -1,0 +1,418 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/fees.css?v=20261205">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{template "nav" .}}
+
+<main class="main-content" id="fee-page-root" data-payment-mode="{{.payment_mode}}">
+  <div class="bp-page-header">
+    <div>
+      <h1>💳 Fee Management &amp; Receipts <span id="fee-demo-badge" class="fee-demo-pill" style="display: none;">DEMO PAYMENTS</span></h1>
+      <p>Tuition ledger in Bangladeshi Taka (৳), simulated online checkout, cash receipts, and public QR verification.</p>
+    </div>
+    <div id="fee-header-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <button type="button" id="btn-fee-refresh" class="btn btn-outline btn-sm">Refresh</button>
+    </div>
+  </div>
+
+  <div id="fee-error-box" class="alert-box alert-error" style="display: none;"></div>
+  <div id="fee-sim-return-banner" class="alert-box" style="display: none;"></div>
+
+  <!-- STUDENT WORKSPACE -->
+  <section id="fee-student-view" class="fee-stack" style="display: none;">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Outstanding Balance</div>
+          <div class="kpi-value" id="st-kpi-due">৳0.00</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">💳</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Total Settled</div>
+          <div class="kpi-value" id="st-kpi-paid">৳0.00</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">✅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Overdue Invoices</div>
+          <div class="kpi-value" id="st-kpi-overdue">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">⚠️</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.9rem;">
+        <h2 class="section-title" style="margin: 0;">My Tuition Invoices</h2>
+        <span class="text-muted" id="st-student-meta" style="font-size: 0.85rem;"></span>
+      </div>
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Period</th>
+              <th>Billed</th>
+              <th>Paid</th>
+              <th>Due Balance</th>
+              <th>Due Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="st-fees-tbody">
+            <tr><td colspan="7" class="empty-state">Loading tuition fees...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fee-checkout-bar">
+        <div>
+          <strong>Selected:</strong> <span id="st-selected-count">0</span> invoice(s) &bull;
+          <strong>Payable Total:</strong> <span id="st-selected-total">৳0.00</span>
+        </div>
+        <button type="button" id="btn-st-open-pay" class="btn-primary" disabled>Pay Selected Online</button>
+      </div>
+    </div>
+
+    <div class="fee-two-col">
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">Payment History</h2>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Method</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="st-payments-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">Official Receipts</h2>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Receipt #</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="st-receipts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN WORKSPACE -->
+  <section id="fee-admin-view" style="display: none;">
+    <div class="fee-tabs" role="tablist">
+      <button type="button" class="fee-tab-btn active" data-fee-tab="overview">📊 Overview</button>
+      <button type="button" class="fee-tab-btn" data-fee-tab="ledger">📋 Fees Ledger</button>
+      <button type="button" class="fee-tab-btn" data-fee-tab="generate">⚙️ Generate Monthly Fees</button>
+      <button type="button" class="fee-tab-btn" data-fee-tab="structures">🏫 Fee Structures</button>
+      <button type="button" class="fee-tab-btn" data-fee-tab="payments">🧾 Payments &amp; Receipts</button>
+    </div>
+
+    <!-- Tab: Overview -->
+    <div id="fee-tab-overview" class="fee-stack">
+      <div class="card">
+        <div class="bp-toolbar" style="margin-bottom: 0;">
+          <div class="bp-toolbar-filters">
+            <label for="adm-summary-year" style="font-weight: 600;">Billing Year:</label>
+            <input type="number" id="adm-summary-year" class="form-input" style="max-width: 130px;" min="2020" max="2099">
+            <button type="button" id="btn-adm-load-summary" class="btn btn-outline btn-sm">Load Summary</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Total Billed</div>
+            <div class="kpi-value" id="adm-kpi-billed">৳0.00</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">📄</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Total Collected</div>
+            <div class="kpi-value" id="adm-kpi-collected">৳0.00</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">💰</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Total Due</div>
+            <div class="kpi-value" id="adm-kpi-due">৳0.00</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">⏳</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Collection Rate</div>
+            <div class="kpi-value" id="adm-kpi-rate">0%</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">📈</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.75rem;">
+          <h2 class="section-title" style="margin: 0;">Month-Wise Billing vs Collection (৳)</h2>
+        </div>
+        <div class="fee-chart-wrap"><canvas id="fee-summary-chart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Tab: Fees Ledger -->
+    <div id="fee-tab-ledger" class="card" style="display: none;">
+      <div class="bp-toolbar">
+        <div class="bp-toolbar-filters">
+          <select id="adm-filter-class" class="form-input" style="max-width: 165px;"><option value="">All Classes</option></select>
+          <select id="adm-filter-section" class="form-input" style="max-width: 155px;"><option value="">All Sections</option></select>
+          <input type="number" id="adm-filter-month" class="form-input" style="max-width: 105px;" placeholder="Month 1-12" min="1" max="12">
+          <input type="number" id="adm-filter-year" class="form-input" style="max-width: 105px;" placeholder="Year">
+          <select id="adm-filter-status" class="form-input" style="max-width: 135px;">
+            <option value="">All Status</option>
+            <option value="due">Due</option>
+            <option value="partial">Partial</option>
+            <option value="paid">Paid</option>
+          </select>
+          <input type="text" id="adm-filter-q" class="form-input" style="max-width: 185px;" placeholder="Name or roll...">
+          <button type="button" id="btn-adm-filter-fees" class="btn btn-outline btn-sm">Filter</button>
+        </div>
+        <button type="button" id="btn-adm-export-csv" class="btn btn-outline btn-sm">⬇️ Export CSV</button>
+      </div>
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Fee ID</th>
+              <th>Student</th>
+              <th>Class</th>
+              <th>Period</th>
+              <th>Billed</th>
+              <th>Paid</th>
+              <th>Due</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adm-fees-tbody"></tbody>
+        </table>
+      </div>
+      <div class="fee-pagination">
+        <span id="adm-fees-page-info" class="text-muted">Page 1</span>
+        <div style="display: flex; gap: 0.45rem;">
+          <button type="button" id="btn-adm-fees-prev" class="btn btn-outline btn-sm">Prev</button>
+          <button type="button" id="btn-adm-fees-next" class="btn btn-outline btn-sm">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Generate Fees -->
+    <div id="fee-tab-generate" class="card" style="display: none;">
+      <div class="module-card-header" style="margin-bottom: 1rem;">
+        <h2 class="section-title" style="margin: 0;">Generate Monthly Tuition Invoices</h2>
+      </div>
+      <form id="adm-generate-form" class="fee-form-grid">
+        <div>
+          <label for="gen-class-id" class="form-label">Class</label>
+          <select id="gen-class-id" class="form-input" required></select>
+        </div>
+        <div>
+          <label for="gen-section-id" class="form-label">Section (Optional)</label>
+          <select id="gen-section-id" class="form-input"><option value="">All Sections</option></select>
+        </div>
+        <div>
+          <label for="gen-month" class="form-label">Month (1-12)</label>
+          <input type="number" id="gen-month" class="form-input" min="1" max="12" required>
+        </div>
+        <div>
+          <label for="gen-year" class="form-label">Year</label>
+          <input type="number" id="gen-year" class="form-input" min="2020" max="2099" required>
+        </div>
+        <button type="submit" class="btn-primary">Generate Idempotently</button>
+      </form>
+      <div id="gen-result-box" class="alert-box" style="display: none; margin-top: 1rem;"></div>
+    </div>
+
+    <!-- Tab: Fee Structures -->
+    <div id="fee-tab-structures" class="fee-stack" style="display: none;">
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 1rem;">
+          <h2 class="section-title" style="margin: 0;">Configure Class Tuition Template</h2>
+        </div>
+        <form id="adm-structure-form" class="fee-form-grid">
+          <div>
+            <label for="fs-class-id" class="form-label">Class</label>
+            <select id="fs-class-id" class="form-input" required></select>
+          </div>
+          <div>
+            <label for="fs-amount" class="form-label">Monthly Amount (৳ BDT)</label>
+            <input type="number" step="0.01" id="fs-amount" class="form-input" min="1" required>
+          </div>
+          <div>
+            <label for="fs-due-day" class="form-label">Due Day of Month (1-28)</label>
+            <input type="number" id="fs-due-day" class="form-input" min="1" max="28" value="10" required>
+          </div>
+          <div>
+            <label for="fs-active" class="form-label">Active</label>
+            <select id="fs-active" class="form-input">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary">Save Structure</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Monthly Fee</th>
+                <th>Due Day</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adm-structures-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Payments & Receipts -->
+    <div id="fee-tab-payments" class="fee-stack" style="display: none;">
+      <div class="fee-two-col">
+        <div class="card">
+          <div class="module-card-header" style="margin-bottom: 0.9rem;">
+            <h2 class="section-title" style="margin: 0;">Record Desk Cash Payment</h2>
+          </div>
+          <form id="adm-cash-form" class="fee-form-grid">
+            <div>
+              <label for="cash-student-id" class="form-label">Student ID</label>
+              <input type="number" id="cash-student-id" class="form-input" min="1" required>
+            </div>
+            <div>
+              <label for="cash-fee-ids" class="form-label">Fee IDs (comma separated)</label>
+              <input type="text" id="cash-fee-ids" class="form-input" placeholder="e.g. 12,13" required>
+            </div>
+            <div>
+              <label for="cash-amount" class="form-label">Amount (৳, 0 = full due)</label>
+              <input type="number" step="0.01" id="cash-amount" class="form-input" min="0" value="0">
+            </div>
+            <div>
+              <label for="cash-note" class="form-label">Office Note</label>
+              <input type="text" id="cash-note" class="form-input" placeholder="Desk receipt note">
+            </div>
+            <button type="submit" class="btn-primary">Issue Cash Receipt</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="module-card-header" style="margin-bottom: 0.9rem;">
+            <h2 class="section-title" style="margin: 0;">Void Receipt (Reverses Fee)</h2>
+          </div>
+          <form id="adm-void-form" class="fee-form-grid">
+            <div>
+              <label for="void-receipt-number" class="form-label">Receipt Number</label>
+              <input type="text" id="void-receipt-number" class="form-input" placeholder="VP-RC-2026-000001" required>
+            </div>
+            <div>
+              <label for="void-reason" class="form-label">Void Reason (Required)</label>
+              <input type="text" id="void-reason" class="form-input" placeholder="Duplicate entry / reversal" required>
+            </div>
+            <button type="submit" class="btn btn-outline" style="color: var(--danger); border-color: var(--danger);">Void Receipt</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="bp-toolbar">
+          <div class="bp-toolbar-filters">
+            <select id="adm-pay-status" class="form-input" style="max-width: 140px;">
+              <option value="">All Status</option>
+              <option value="success">Success</option>
+              <option value="initiated">Initiated</option>
+              <option value="pending">Pending</option>
+              <option value="failed">Failed</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="expired">Expired</option>
+            </select>
+            <select id="adm-pay-method" class="form-input" style="max-width: 140px;">
+              <option value="">All Methods</option>
+              <option value="bkash">bKash</option>
+              <option value="nagad">Nagad</option>
+              <option value="card">Card</option>
+              <option value="cash">Cash</option>
+            </select>
+            <input type="text" id="adm-pay-q" class="form-input" style="max-width: 210px;" placeholder="Ref / Student / Roll">
+            <button type="button" id="btn-adm-filter-payments" class="btn btn-outline btn-sm">Filter</button>
+          </div>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Payment Ref</th>
+                <th>Student</th>
+                <th>Method / Mode</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Receipt / Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adm-payments-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Student Checkout Method Modal -->
+<div id="modal-fee-pay" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-label="Online Fee Checkout">
+  <div class="modal-dialog" style="max-width: 440px;">
+    <div class="modal-header">
+      <h3>Simulated Online Payment</h3>
+      <button type="button" id="btn-close-pay-modal" class="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" style="display: flex; flex-direction: column; gap: 0.9rem;">
+      <p style="margin: 0;">You are paying <strong id="modal-pay-count">0</strong> invoice(s) totaling <strong id="modal-pay-total">৳0.00</strong>.</p>
+      <div>
+        <label for="modal-pay-method" class="form-label">Select Demo Payment Method</label>
+        <select id="modal-pay-method" class="form-input">
+          <option value="bkash">bKash (demo)</option>
+          <option value="nagad">Nagad (demo)</option>
+          <option value="card">Card (demo)</option>
+        </select>
+      </div>
+      <div class="fee-sim-disclaimer" style="margin: 0;">
+        You will be redirected to our isolated Demo Payment Gateway. No real money moves.
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <button type="button" id="btn-cancel-pay-modal" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="button" id="btn-confirm-pay-modal" class="btn-primary">Proceed to Demo Gateway</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/fees.js?v=20261205"></script>
+{{template "footer" .}}
