@@ -6,19 +6,12 @@ import (
 	"gorm.io/gorm"
 )
 
-// RegisterCanteenRoutes mounts the Smart Cashless Canteen page and API endpoints.
-func RegisterCanteenRoutes(r *gin.Engine, api *gin.RouterGroup, db *gorm.DB) {
+// RegisterCanteenRoutes mounts the JS-free Smart Cashless Canteen routes.
+func RegisterCanteenRoutes(r *gin.Engine, db *gorm.DB) {
 	h := handlers.NewCanteenHandler(db)
 
 	r.GET("/canteen", h.ServeCanteenPage)
-
-	canteen := api.Group("/canteen")
-	{
-		canteen.GET("/menu", h.ListMenu)
-		canteen.GET("/lookup", h.LookupStudent)
-		canteen.GET("/student/:id", h.GetStudentSummary)
-		canteen.POST("/checkout", h.Checkout)
-		canteen.POST("/pay", h.PayDue)
-		canteen.POST("/limit", h.UpdateLimit)
-	}
+	r.POST("/canteen/checkout", h.CheckoutForm)
+	r.POST("/canteen/pay", h.PayDueForm)
+	r.POST("/canteen/limit", h.UpdateLimitForm)
 }
