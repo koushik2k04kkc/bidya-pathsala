@@ -1,0 +1,158 @@
+/* Study Streaks & Badges Styles */
+
+.eng-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.eng-streak-banner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  align-items: center;
+}
+
+.eng-flame-box {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--warning-light);
+  border: 1px solid var(--warning);
+}
+
+.eng-flame-icon {
+  font-size: 2.3rem;
+  line-height: 1;
+}
+
+.eng-flame-num {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.05;
+}
+
+.eng-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--border);
+  overflow: hidden;
+  margin-top: 0.45rem;
+}
+
+.eng-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--primary);
+}
+
+.eng-cal-legend {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.85rem;
+}
+
+.eng-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.eng-cal-tile {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.25rem;
+  text-align: center;
+  font-size: 0.72rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.eng-cal-sym {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.eng-day-present {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: var(--text-main);
+}
+
+.eng-day-late {
+  background: var(--warning-light);
+  border-color: var(--warning);
+  color: var(--text-main);
+}
+
+.eng-day-absent {
+  background: var(--danger-light);
+  border-color: var(--danger);
+  color: var(--text-main);
+}
+
+.eng-day-pending {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--text-main);
+}
+
+.eng-day-off {
+  background: var(--bg-page);
+  color: var(--text-muted);
+}
+
+.eng-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.eng-badge-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: var(--bg-page);
+}
+
+.eng-badge-card.earned {
+  border-color: var(--success);
+  background: var(--success-light);
+}
+
+.eng-badge-card.locked {
+  opacity: 0.82;
+}
+
+.eng-chart-wrap {
+  position: relative;
+  height: 270px;
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .eng-cal-grid {
+    gap: 0.25rem;
+  }
+  .eng-cal-tile {
+    font-size: 0.65rem;
+    padding: 0.3rem 0.1rem;
+  }
+}
+
+html[data-theme="dark"] .eng-badge-card,
+html[data-theme="dark"] .eng-day-off {
+  background: rgba(15, 23, 42, 0.55);
+}

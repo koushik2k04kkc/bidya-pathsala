@@ -1,0 +1,178 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/engage.css?v=20261205">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>🔥 Study Streaks &amp; Badges</h1>
+      <p>Track consecutive school-day streaks, unlock achievement badges, and optionally share progress on your class streak board.</p>
+    </div>
+    <div id="eng-header-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <button type="button" id="btn-eng-recalc" class="btn-primary" style="display: none;">Recalculate All Badges</button>
+      <button type="button" id="btn-eng-refresh" class="btn btn-outline btn-sm">Refresh</button>
+    </div>
+  </div>
+
+  <div id="eng-error-box" class="alert-box alert-error" style="display: none;"></div>
+
+  <!-- STUDENT WORKSPACE -->
+  <section id="eng-student-view" class="eng-stack" style="display: none;">
+    <div class="card">
+      <div class="eng-streak-banner">
+        <div class="eng-flame-box">
+          <div class="eng-flame-icon">🔥</div>
+          <div>
+            <div class="kpi-label">Current Streak</div>
+            <div class="eng-flame-num"><span id="eng-st-current">0</span> days</div>
+          </div>
+        </div>
+        <div class="kpi-card" style="box-shadow: none;">
+          <div>
+            <div class="kpi-label">Longest Streak</div>
+            <div class="kpi-value" id="eng-st-longest">0 days</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">🏆</div>
+        </div>
+        <div class="kpi-card" style="box-shadow: none;">
+          <div>
+            <div class="kpi-label">Earned Badges</div>
+            <div class="kpi-value" id="eng-st-badge-count">0</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">🌟</div>
+        </div>
+        <div class="kpi-card" style="box-shadow: none; flex-direction: column; align-items: stretch; gap: 0.25rem;">
+          <div class="kpi-label" id="eng-next-label">Next Streak Milestone</div>
+          <div style="font-size: 0.88rem; font-weight: 700;" id="eng-next-detail">Loading...</div>
+          <div class="eng-progress-track"><div class="eng-progress-fill" id="eng-next-bar" style="width: 0%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8-Week Calendar -->
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.6rem;">
+        <h2 class="section-title" style="margin: 0;">📅 Last 8 Weeks Attendance Calendar</h2>
+        <span class="text-muted" id="eng-cal-tz" style="font-size: 0.82rem;"></span>
+      </div>
+      <div class="eng-cal-legend">
+        <span><strong>✓</strong> Present</span>
+        <span><strong>L</strong> Late</span>
+        <span><strong>✕</strong> Absent</span>
+        <span><strong>…</strong> Today Pending</span>
+        <span><strong>-</strong> Holiday / Weekend (No School)</span>
+      </div>
+      <div id="eng-cal-grid" class="eng-cal-grid"></div>
+    </div>
+
+    <!-- Badges Catalog Grid -->
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.9rem;">
+        <h2 class="section-title" style="margin: 0;">🏅 Achievement Badges</h2>
+        <span class="text-muted" id="eng-early-bird-note" style="font-size: 0.82rem;"></span>
+      </div>
+      <div id="eng-badges-grid" class="eng-badge-grid"></div>
+    </div>
+
+    <!-- Opt-In Class Streak Board -->
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.9rem;">
+        <div>
+          <h2 class="section-title" style="margin: 0;">🤝 Class Streak Board (Opt-In Only)</h2>
+          <p class="text-muted" style="margin: 0.2rem 0 0; font-size: 0.84rem;">Only opted-in classmates appear here. Marks, percentages, and absences are never shown.</p>
+        </div>
+        <label style="display: flex; align-items: center; gap: 0.45rem; cursor: pointer; font-weight: 600;">
+          <input type="checkbox" id="eng-board-optin-toggle">
+          <span>Show me on class board</span>
+        </label>
+      </div>
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Classmate</th>
+              <th>Current Streak</th>
+              <th>Badges</th>
+            </tr>
+          </thead>
+          <tbody id="eng-board-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAFF (ADMIN / TEACHER) WORKSPACE -->
+  <section id="eng-staff-view" class="eng-stack" style="display: none;">
+    <div class="card">
+      <div class="bp-toolbar" style="margin-bottom: 0;">
+        <div class="bp-toolbar-filters">
+          <select id="eng-staff-class-select" class="form-input" style="max-width: 220px;">
+            <option value="">All Assigned Classes</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Active Students</div>
+          <div class="kpi-value" id="eng-ov-students">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">🎒</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Average Current Streak</div>
+          <div class="kpi-value" id="eng-ov-avg-streak">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">🔥</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Total Badges Awarded</div>
+          <div class="kpi-value" id="eng-ov-badges">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">🏅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Streaks Broken This Week</div>
+          <div class="kpi-value" id="eng-ov-broke">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">📉</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.75rem;">
+        <h2 class="section-title" style="margin: 0;">Badges Awarded by Type</h2>
+      </div>
+      <div class="eng-chart-wrap"><canvas id="eng-staff-chart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.75rem;">
+        <h2 class="section-title" style="margin: 0;">Students Whose Streak Broke This Week</h2>
+      </div>
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Roll</th>
+              <th>Class</th>
+              <th>Prior Streak Ended</th>
+            </tr>
+          </thead>
+          <tbody id="eng-broke-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/static/js/achievements.js?v=20261205"></script>
+{{template "footer" .}}
