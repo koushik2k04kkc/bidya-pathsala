@@ -136,10 +136,10 @@
                     {{if gt .DaysOverdue 0}}
                       <span class="badge-err">OVERDUE ({{.DaysOverdue}}d)</span>
                     {{else}}
-                      <span class="badge-warn">ISSUED</span>
+                      <span class="badge-warn">ISSUED (No Request Yet)</span>
                     {{end}}
                   {{else if eq .Status "return_pending"}}
-                    <span class="badge-pending">RETURN PENDING</span>
+                    <span class="badge-pending">RETURN REQUESTED</span>
                   {{else if eq .Status "lost"}}
                     <span class="badge-err">LOST</span>
                   {{else}}
@@ -157,13 +157,15 @@
                 </td>
                 <td>
                   {{if or (eq .Status "issued") (eq .Status "return_pending")}}
-                  <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                  <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+                    {{if eq .Status "return_pending"}}
                     <form method="POST" action="/library/return">
                       <input type="hidden" name="code" value="{{$.Code}}" />
                       <input type="hidden" name="loan_id" value="{{.ID}}" />
                       <button type="submit" class="btn-accept">✅ Accept Return</button>
                     </form>
-                    {{if eq .Status "issued"}}
+                    {{else}}
+                    <small style="color:#64748b; margin-right:0.25rem;">Awaiting student request</small>
                     <form method="POST" action="/library/renew">
                       <input type="hidden" name="code" value="{{$.Code}}" />
                       <input type="hidden" name="loan_id" value="{{.ID}}" />
@@ -218,7 +220,7 @@
                 <td>{{.DueDate.Format "2006-01-02"}}</td>
                 <td>
                   {{if eq .Status "return_pending"}}
-                    <span class="badge-pending">RETURN PENDING</span>
+                    <span class="badge-pending">RETURN REQUESTED</span>
                   {{else if gt .DaysOverdue 0}}
                     <span class="badge-err">OVERDUE ({{.DaysOverdue}}d &bull; {{printf "%.0f" .LiveFine}} ৳)</span>
                   {{else}}
@@ -226,11 +228,15 @@
                   {{end}}
                 </td>
                 <td>
+                  {{if eq .Status "return_pending"}}
                   <form method="POST" action="/library/return" style="display:inline;">
                     <input type="hidden" name="code" value="{{$.Code}}" />
                     <input type="hidden" name="loan_id" value="{{.LoanID}}" />
                     <button type="submit" class="btn-accept">✅ Accept Return</button>
                   </form>
+                  {{else}}
+                    <small style="color:#64748b;">Not requested yet</small>
+                  {{end}}
                 </td>
               </tr>
               {{end}}
