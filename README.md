@@ -30,6 +30,7 @@
 - [x] **Result Analytics** — Pass rates, hardest-to-easiest subject difficulty, GPA & grade distributions, section comparison, and exam/session trends with 60s caching
 - [x] **Peer Tutor Matching** — Privacy-first same-class peer tutoring with opt-in mentors, anonymous pending requests, and aggregate staff stats
 - [x] **Visitor Gate Pass** — Domain-separated `VPVIS1:` QR visitor passes, masked IDs, A6 printable PDFs, cooldown-protected check-in/out scans, and overstay alerts
+- [x] **Activity Backups** — Scheduled and on-demand gzipped `pg_dump` database backups and uploads zips with SHA256 verification and retention control
 
 ### Badhon's Modules
 
@@ -306,6 +307,13 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/visitors/lookups | Host options and validity defaults (admin/gate_staff) |
 | GET | /api/visitors/export.csv | Download CSV of visitor passes (admin only) |
 | GET | /visitors | Visitor Gate Pass web UI |
+| POST | /api/backups | Trigger manual database (`.sql.gz`) or uploads (`.zip`) backup (admin only) |
+| GET | /api/backups | List backup archive records (admin only) |
+| GET | /api/backups/status | Scheduler, disk free space, `pg_dump` availability, and last backup status (admin only) |
+| POST | /api/backups/verify/:id | Recompute and verify archive SHA256 checksum (admin only) |
+| GET | /api/backups/:id/download | Download verified backup archive safely inside `BACKUP_DIR` (admin only) |
+| DELETE | /api/backups/:id | Delete archive file and backup record (admin only) |
+| GET | /backups | Activity Backups management web UI |
 
 ---
 
@@ -428,6 +436,29 @@ Seeder: `go run ./cmd/seed-peer` (`Class 7 Peer` with learner, opted-in/out ment
 | `GATE_TZ` | `Asia/Dhaka` | Reused timezone for validity windows, scan timestamps, and daily counters |
 
 Seeder: `go run ./cmd/seed-visitors` (5 sample passes including overstay inside visitor).
+
+---
+
+### Activity Backups Configuration & Restore
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `BACKUP_DIR` | `backups` | Directory for compressed archives (outside `web/static`, gitignored) |
+| `BACKUP_RETENTION_DAYS` | `14` | Retention age in days for scheduled backups |
+| `BACKUP_KEEP_MIN` | `3` | Minimum number of newest successful backups always kept |
+| `BACKUP_CRON` | `0 2 * * *` | Cron schedule evaluated in `Asia/Dhaka` timezone |
+| `BACKUPS_ENABLED` | `true` | Enable or disable recurring backup scheduler |
+| `BACKUP_INCLUDE_UPLOADS` | `true` | Also archive regular files from `uploads/` during scheduled runs |
+| `PG_DUMP_PATH` | `pg_dump` | Executable path/name for `pg_dump` |
+| `BACKUP_MAX_RUN_SECONDS` | `300` | Execution timeout for backup jobs |
+
+Manual Restore (CLI only — web restore is intentionally disabled):
+```bash
+gunzip -c backups/vp_YYYYMMDDTHHMMSSZ_xxxxxxxx.sql.gz | psql "$DATABASE_URL"
+unzip backups/vp_YYYYMMDDTHHMMSSZ_xxxxxxxx_uploads.zip -d uploads/
+```
+
+Seeder: `go run ./cmd/seed-backups`.
 
 ---
 
