@@ -33,6 +33,12 @@
 - [x] **Activity Backups** — Scheduled and on-demand gzipped `pg_dump` database backups and uploads zips with SHA256 verification and retention control
 - [x] **Yearly School Report** — Multi-section annual executive report aggregating enrollment, attendance/QR arrivals, published academics, fees, alerts, and safety into interactive charts and downloadable A4 PDF
 
+### Campus Plus Suite
+
+- [x] **Study Streaks & Badges** — Attendance & exam streaks, 7 milestone badges, class opt-in leaderboard, and night scheduler (`/achievements`)
+- [x] **Anonymous Feedback Box** — Unlinkable anonymous teacher/subject/facility feedback with HMAC throttling and admin moderation (`/feedback`)
+- [x] **AI Chatbot Assistant** — Role-scoped campus assistant with tool-calling AI mode, zero-dependency rule-based fallback, and daily rate limits (`/assistant`)
+
 ### Badhon's Modules
 
 - [ ] **Attendance Margin Calculator (Safe Bunk Tracker)** — Live calculation of classes needed to keep 75%, or safely missable classes
@@ -358,6 +364,9 @@ To support parallel development across 10+ modules by multiple developers withou
 | GET | /api/feedback/stats | Aggregate feedback counts and per-teacher rating averages (admin only) |
 | GET | /api/feedback/export.csv | Download CSV export of feedback at date-only granularity (admin only) |
 | GET | /feedback | Anonymous Feedback Box web UI |
+| GET | /api/chat/status | AI Assistant mode (`ai`/`basic`), remaining daily quota & starter chips (student/teacher/admin) |
+| POST | /api/chat | Send prompt to AI Chatbot Assistant (role-scoped tools or basic fallback) (student/teacher/admin) |
+| GET | /assistant | AI Chatbot Assistant web UI |
 
 ---
 
@@ -556,6 +565,25 @@ Seeder: `go run ./cmd/seed-engage`.
 | `FEEDBACK_THROTTLE_SECRET` | `""` | HMAC-SHA256 secret for rate-limit tokens (derives from `JWT_SECRET` if unset) |
 
 Seeder: `go run ./cmd/seed-feedback`.
+
+---
+
+### AI Chatbot Assistant Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CHATBOT_ENABLED` | `true` | Enable or disable `/api/chat` and `/assistant` (503 when disabled) |
+| `ANTHROPIC_API_KEY` | `""` | Optional Anthropic API key; runs zero-dependency `basic` rule-based mode when empty |
+| `CHATBOT_MODEL` | `claude-haiku-5-5` | Anthropic Messages API model identifier used in `ai` mode |
+| `CHATBOT_DAILY_LIMIT` | `30` | Maximum messages per user per Dhaka calendar day |
+| `CHATBOT_PER_MINUTE` | `6` | In-memory per-user burst rate limit per minute |
+| `CHATBOT_MAX_INPUT_CHARS` | `500` | Maximum characters accepted in a single user prompt |
+| `CHATBOT_MAX_TOKENS` | `600` | Maximum output tokens requested from the model |
+| `CHATBOT_TIMEOUT_SECONDS` | `20` | HTTP request timeout in seconds for Anthropic API calls |
+| `CHATBOT_MAX_TOOL_ROUNDS` | `4` | Maximum consecutive tool-call rounds before stopping |
+| `CHATBOT_HISTORY_MESSAGES` | `10` | Number of client-supplied prior turns accepted per request (chat text is never saved in PostgreSQL) |
+
+Seeder: `go run ./cmd/seed-chatbot`.
 
 ---
 
