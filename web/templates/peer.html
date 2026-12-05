@@ -1,0 +1,198 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/peer.css?v=20261205">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>🤝 Peer Tutor Matching</h1>
+      <p>Privacy-first same-class peer tutoring connecting students with verified opt-in peer mentors.</p>
+    </div>
+    <div>
+      <button type="button" id="btn-peer-refresh" class="btn btn-outline btn-sm">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <div id="peer-error-box" class="alert-box alert-error" style="display: none;"></div>
+  <div id="peer-info-banner" class="alert-box alert-info" style="display: none;"></div>
+
+  <!-- Student Workspace -->
+  <section id="peer-student-view" style="display: none;">
+    <!-- Privacy Shield Notice -->
+    <div class="alert-box alert-info" style="display: block;">
+      <strong>Privacy Shield Active:</strong> Marks and percentages of other students are never displayed. When you send a request, your identity stays private until the peer tutor accepts.
+    </div>
+
+    <div class="kpi-grid" style="margin-bottom: 1.35rem;">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Class &amp; Section</div>
+          <div class="kpi-value" id="peer-kpi-class" style="font-size: 1.25rem;">-</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">🏫</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Focus Subjects (&lt;50%)</div>
+          <div class="kpi-value" id="peer-kpi-weak">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">📘</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Eligible to Tutor</div>
+          <div class="kpi-value" id="peer-kpi-eligible">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">🌟</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Pending Requests</div>
+          <div class="kpi-value" id="peer-kpi-pending">0 / 3</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">📨</div>
+      </div>
+    </div>
+
+    <!-- Step 1: Suggested Tutors Finder -->
+    <div class="card" style="margin-bottom: 1.35rem;">
+      <div class="module-card-header" style="margin-bottom: 0.75rem;">
+        <h2 class="section-title" style="margin: 0;">🔍 Find a Same-Class Peer Tutor</h2>
+      </div>
+      <div class="bp-toolbar" style="margin-bottom: 0.75rem;">
+        <div class="bp-toolbar-filters">
+          <select id="peer-subject-select" class="form-input" style="max-width: 280px;" aria-label="Choose Subject">
+            <option value="">Select Subject</option>
+          </select>
+          <button type="button" id="btn-peer-find" class="btn-primary">Find Tutors</button>
+        </div>
+      </div>
+      <div id="peer-weak-chips" class="peer-chips-row"></div>
+      <div id="peer-suggestions-grid" class="peer-tutors-grid">
+        <div class="empty-state" style="grid-column: 1 / -1;">Select a subject above to view available opt-in classmates.</div>
+      </div>
+    </div>
+
+    <!-- Step 2: Requests Management -->
+    <div class="card" style="margin-bottom: 1.35rem;">
+      <div class="peer-tabs">
+        <button type="button" class="peer-chip-btn active" id="tab-peer-outgoing">📤 Outgoing Requests</button>
+        <button type="button" class="peer-chip-btn" id="tab-peer-incoming">📥 Incoming Requests (Tutor Inbox)</button>
+      </div>
+      <div id="peer-requests-wrap" class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Classmate</th>
+              <th>Subject</th>
+              <th>Message</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="peer-requests-tbody">
+            <tr><td colspan="6" class="empty-state">Loading requests...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Step 3: Opt-In Mentor Controls -->
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 0.75rem;">
+        <h2 class="section-title" style="margin: 0;">🎓 Become a Peer Tutor (Opt-In)</h2>
+        <span class="badge badge-info">Requires &ge; 80% avg &amp; 2+ results</span>
+      </div>
+      <div id="peer-optin-list">
+        <div class="empty-state">Checking your tutor eligibility...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin / Teacher Aggregate Statistics View -->
+  <section id="peer-staff-view" style="display: none;">
+    <div class="kpi-grid" style="margin-bottom: 1.35rem;">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Opted-In Profiles</div>
+          <div class="kpi-value" id="staff-peer-profiles">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">🤝</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Active Tutor Students</div>
+          <div class="kpi-value" id="staff-peer-tutors">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">🌟</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Pending Requests</div>
+          <div class="kpi-value" id="staff-peer-pending">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">⏳</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Accepted / Completed</div>
+          <div class="kpi-value" id="staff-peer-completed">0 / 0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">✅</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="module-card-header" style="margin-bottom: 1rem;">
+        <h2 class="section-title" style="margin: 0;">📊 Subject Supply &amp; Tutoring Activity (Anonymized)</h2>
+      </div>
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Class</th>
+              <th>Opted-In Tutors</th>
+              <th>Pending</th>
+              <th>Accepted</th>
+              <th>Completed</th>
+            </tr>
+          </thead>
+          <tbody id="staff-peer-tbody">
+            <tr><td colspan="6" class="empty-state">Loading peer tutoring statistics...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Request Tutoring Modal -->
+<div id="peer-req-modal" class="bp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="peer-req-title">
+  <div class="bp-modal">
+    <div class="bp-modal-header">
+      <h2 id="peer-req-title" class="bp-modal-title">Send Peer Tutor Request</h2>
+      <button type="button" class="bp-modal-close" id="btn-peer-modal-close">&times;</button>
+    </div>
+    <form id="peer-req-form">
+      <div class="bp-modal-body">
+        <input type="hidden" id="peer-req-tutor-id">
+        <input type="hidden" id="peer-req-subject-id">
+        <p id="peer-req-summary" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;"></p>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="peer-req-message" class="form-label">Topics or Questions (max 300 chars)</label>
+          <textarea id="peer-req-message" class="form-input" rows="4" maxlength="300" placeholder="Share which chapter or problem you would like to review together..." required></textarea>
+          <div id="peer-msg-counter" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem; text-align: right;">0 / 300</div>
+        </div>
+      </div>
+      <div class="bp-modal-footer">
+        <button type="button" class="btn btn-outline" id="btn-peer-modal-cancel">Cancel</button>
+        <button type="submit" class="btn-primary">Send Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/static/js/peer.js?v=20261205"></script>
+{{template "footer" .}}

@@ -22,3 +22,6 @@ tmp/
 
 # Uploads and user media
 uploads/
+
+# Automated & manual database backups
+backups/

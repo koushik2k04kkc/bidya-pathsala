@@ -1,0 +1,83 @@
+/* Result Analytics Page Styles */
+
+.an-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.an-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.an-chart-wrap {
+  position: relative;
+  height: 290px;
+  width: 100%;
+}
+
+.an-delta-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+}
+
+.an-delta-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.an-delta-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.an-delta-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.an-delta-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.an-bar-track {
+  width: 100%;
+  max-width: 140px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--border);
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.45rem;
+}
+
+.an-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--primary);
+}
+
+@media (max-width: 960px) {
+  .an-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+html[data-theme="dark"] .an-delta-box {
+  background: var(--bg-page);
+  border-color: var(--border);
+}

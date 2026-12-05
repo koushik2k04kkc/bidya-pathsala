@@ -98,4 +98,10 @@ func Register(r *gin.Engine, db *gorm.DB) {
 	RegisterClubRoutes(api, db)
 	RegisterQuestionBankRoutes(api, db)
 	RegisterQuestionBankWebRoutes(r, db)
+	RegisterMeritRoutes(api, db)
+	RegisterAnalyticsRoutes(api, db)
+	RegisterPeerRoutes(api, db)
+	RegisterVisitorRoutes(api, db)
+	RegisterBackupRoutes(api, db)
+	RegisterYearlyRoutes(api, db)
 }

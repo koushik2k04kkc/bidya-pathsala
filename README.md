@@ -24,6 +24,15 @@
 - [x] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
 - [x] **Smart Gate Check-In (QR Attendance)** — Students scan their ID-card QR at the gate; attendance auto-marked, parents get instant arrival alerts
 
+### Smart Campus Suite
+
+- [x] **Merit List & Rank Generator** — Automated class/section rankings, tie flags, subject-wise highest scorers, publish toggle, and PDF/CSV exports
+- [x] **Result Analytics** — Pass rates, hardest-to-easiest subject difficulty, GPA & grade distributions, section comparison, and exam/session trends with 60s caching
+- [x] **Peer Tutor Matching** — Privacy-first same-class peer tutoring with opt-in mentors, anonymous pending requests, and aggregate staff stats
+- [x] **Visitor Gate Pass** — Domain-separated `VPVIS1:` QR visitor passes, masked IDs, A6 printable PDFs, cooldown-protected check-in/out scans, and overstay alerts
+- [x] **Activity Backups** — Scheduled and on-demand gzipped `pg_dump` database backups and uploads zips with SHA256 verification and retention control
+- [x] **Yearly School Report** — Multi-section annual executive report aggregating enrollment, attendance/QR arrivals, published academics, fees, alerts, and safety into interactive charts and downloadable A4 PDF
+
 ### Badhon's Modules
 
 - [ ] **Attendance Margin Calculator (Safe Bunk Tracker)** — Live calculation of classes needed to keep 75%, or safely missable classes
@@ -257,6 +266,60 @@ To support parallel development across 10+ modules by multiple developers withou
 | POST | /api/proxy/assign | Assign substitute teacher |
 | GET | /api/events | Club & event feed |
 | GET | /api/question-bank | Past question papers |
+| GET | /api/merit/lookups | Classes, sections, sessions, exam types (admin/teacher/student) |
+| GET | /api/merit | Ranked merit list, failed list, incomplete list (admin/assigned teacher) |
+| GET | /api/merit/toppers | Top rankers for class/session/exam (admin/assigned teacher) |
+| GET | /api/merit/subject-highest | Subject-wise highest scorers with ties (admin/assigned teacher) |
+| GET | /api/merit/mine | Authenticated student's own published rank (student only) |
+| POST | /api/merit/publish | Publish merit list for students (admin only) |
+| DELETE | /api/merit/publish | Unpublish merit list for students (admin only) |
+| GET | /api/merit/export.csv | Download CSV merit sheet (admin/assigned teacher) |
+| GET | /api/merit/export.pdf | Download A4 PDF merit sheet (admin/assigned teacher) |
+| GET | /merit | Merit List & Rank Generator web UI |
+| GET | /api/analytics/lookups | Classes, sections, sessions, exam types (admin/teacher) |
+| GET | /api/analytics/overview | Pass/fail, avg GPA, avg %, highest/lowest total (admin/assigned teacher) |
+| GET | /api/analytics/subjects | Subject stats ranked hardest to easiest (admin/assigned teacher) |
+| GET | /api/analytics/distribution | GPA buckets & A+..F letter grade counts (admin/assigned teacher) |
+| GET | /api/analytics/sections | Section comparison metrics (admin/assigned teacher) |
+| GET | /api/analytics/trend | Exam progression (`class_test -> term -> final`) & previous session diff (admin/assigned teacher) |
+| GET | /api/analytics/export.csv | Download CSV result analytics summary (admin/assigned teacher) |
+| GET | /analytics | Result Analytics web UI |
+| GET | /api/peer/me | Authenticated student's weak/eligible subjects & opt-in status |
+| PUT | /api/peer/profile | Toggle peer tutor opt-in preference per subject (student) |
+| GET | /api/peer/suggestions | Suggested same-class opt-in tutors without marks exposure (student) |
+| GET | /api/peer/requests | List incoming or outgoing tutoring requests (requester hidden until accept) |
+| POST | /api/peer/requests | Create a peer tutoring request (student) |
+| POST | /api/peer/requests/:id/accept | Accept an incoming request (tutor student) |
+| POST | /api/peer/requests/:id/decline | Decline an incoming request (tutor student) |
+| POST | /api/peer/requests/:id/cancel | Cancel an outgoing pending request (requester student) |
+| POST | /api/peer/requests/:id/complete | Mark an accepted tutoring session completed (student) |
+| GET | /api/peer/stats | Anonymized aggregate tutoring stats (admin/teacher) |
+| GET | /peer-tutor | Peer Tutor Matching web UI |
+| POST | /api/visitors/passes | Issue a new visitor gate pass with masked ID (admin/gate_staff) |
+| GET | /api/visitors/passes | List visitor passes with filters (admin/gate_staff) |
+| GET | /api/visitors/passes/:id | Visitor pass details and audit scan logs (admin/gate_staff) |
+| POST | /api/visitors/passes/:id/cancel | Cancel a visitor pass (admin/gate_staff) |
+| POST | /api/visitors/passes/:id/regenerate | Bump pass version and invalidate previous QR (admin/gate_staff) |
+| GET | /api/visitors/passes/:id/qr | Fetch visitor signed token or PNG (`?format=png`) (admin/gate_staff) |
+| GET | /api/visitors/passes/:id/pdf | Download printable A6 visitor pass PDF (admin/gate_staff) |
+| POST | /api/visitors/scan | Scan `VPVIS1:` QR pass for check-in/out with cooldown (admin/gate_staff) |
+| GET | /api/visitors/today | Today's visitor metrics and recent scan logs (admin/gate_staff) |
+| GET | /api/visitors/inside | Currently checked-in visitors with overstay flags (admin/gate_staff) |
+| GET | /api/visitors/lookups | Host options and validity defaults (admin/gate_staff) |
+| GET | /api/visitors/export.csv | Download CSV of visitor passes (admin only) |
+| GET | /visitors | Visitor Gate Pass web UI |
+| POST | /api/backups | Trigger manual database (`.sql.gz`) or uploads (`.zip`) backup (admin only) |
+| GET | /api/backups | List backup archive records (admin only) |
+| GET | /api/backups/status | Scheduler, disk free space, `pg_dump` availability, and last backup status (admin only) |
+| POST | /api/backups/verify/:id | Recompute and verify archive SHA256 checksum (admin only) |
+| GET | /api/backups/:id/download | Download verified backup archive safely inside `BACKUP_DIR` (admin only) |
+| DELETE | /api/backups/:id | Delete archive file and backup record (admin only) |
+| GET | /backups | Activity Backups management web UI |
+| GET | /api/yearly-report/lookups | Distinct known academic sessions across modules (admin only) |
+| GET | /api/yearly-report | Full yearly report snapshot JSON (`?session=&force=&report_id=`, 60s cache) (admin only) |
+| GET | /api/yearly-report/history | Previously generated yearly report snapshots (admin only) |
+| GET | /api/yearly-report/pdf | Downloadable A4 yearly school report PDF (`?session=&force=&report_id=`) (admin only) |
+| GET | /yearly-report | Yearly School Report web UI |
 
 ---
 
@@ -333,6 +396,87 @@ go run cmd/seed-gate/main.go
 
 #### Student Profile Integration
 The standalone widget in `web/static/js/qr-card.js` automatically detects `#profile-actions[data-student-id]` if present on the student profile page. It safely mounts a "🪪 Download ID Card" button (and a "🔄 Regenerate QR" button for admins) without editing any shared profile templates.
+
+---
+
+### Merit List Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `MERIT_FAILED_EXCLUDED` | `true` | Exclude students with any `'F'` grade subject from merit rankings |
+| `MERIT_TOPPER_COUNT` | `3` | Number of top rank levels displayed in toppers cards |
+
+Seeder: `go run ./cmd/seed-merit` (30 students in `Class 8 Merit`, tie ranks, subject tie, failed student, incomplete student).
+
+---
+
+### Result Analytics Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ANALYTICS_CACHE_TTL_SECONDS` | `60` | In-memory `sync.RWMutex` TTL cache duration (in seconds) for analytics responses |
+
+Seeder: `go run ./cmd/seed-analytics` (28 students across uneven sections in `Class 9 Analytics`, 2 sessions, `class_test -> term -> final`).
+
+---
+
+### Peer Tutor Matching Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `STRONG_PERCENT` | `80` | Minimum average percentage required to become an eligible peer tutor |
+| `WEAK_PERCENT` | `50` | Threshold below which a student's own subject is flagged as focus area |
+| `MIN_RESULTS_FOR_ELIGIBILITY` | `2` | Minimum number of exam results needed in a subject for tutor eligibility |
+| `MAX_PENDING_REQUESTS` | `3` | Maximum simultaneous outgoing pending tutoring requests per student |
+
+Seeder: `go run ./cmd/seed-peer` (`Class 7 Peer` with learner, opted-in/out mentors, and sample requests).
+
+---
+
+### Visitor Gate Pass Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VISITOR_DEFAULT_VALID_HOURS` | `8` | Default visitor pass validity window in hours |
+| `VISITOR_MAX_STAY_HOURS` | `4` | Stay threshold in hours before flagging overstay |
+| `GATE_TZ` | `Asia/Dhaka` | Reused timezone for validity windows, scan timestamps, and daily counters |
+
+Seeder: `go run ./cmd/seed-visitors` (5 sample passes including overstay inside visitor).
+
+---
+
+### Activity Backups Configuration & Restore
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `BACKUP_DIR` | `backups` | Directory for compressed archives (outside `web/static`, gitignored) |
+| `BACKUP_RETENTION_DAYS` | `14` | Retention age in days for scheduled backups |
+| `BACKUP_KEEP_MIN` | `3` | Minimum number of newest successful backups always kept |
+| `BACKUP_CRON` | `0 2 * * *` | Cron schedule evaluated in `Asia/Dhaka` timezone |
+| `BACKUPS_ENABLED` | `true` | Enable or disable recurring backup scheduler |
+| `BACKUP_INCLUDE_UPLOADS` | `true` | Also archive regular files from `uploads/` during scheduled runs |
+| `PG_DUMP_PATH` | `pg_dump` | Executable path/name for `pg_dump` |
+| `BACKUP_MAX_RUN_SECONDS` | `300` | Execution timeout for backup jobs |
+
+Manual Restore (CLI only — web restore is intentionally disabled):
+```bash
+gunzip -c backups/vp_YYYYMMDDTHHMMSSZ_xxxxxxxx.sql.gz | psql "$DATABASE_URL"
+unzip backups/vp_YYYYMMDDTHHMMSSZ_xxxxxxxx_uploads.zip -d uploads/
+```
+
+Seeder: `go run ./cmd/seed-backups`.
+
+---
+
+### Yearly School Report Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `YEARLY_REPORT_CACHE_SECONDS` | `60` | Snapshot cache window in seconds per academic session (bypassed with `?force=true`) |
+| `SCHOOL_NAME` | `Bidya Pathsala` | Institution heading printed on the A4 cover page and report header |
+| `PRINCIPAL_NAME` | `Headmaster / Principal` | Signatory name printed on the cover sheet and official PDF signature block |
+
+Seeder: `go run ./cmd/seed-yearly`.
 
 ---
 

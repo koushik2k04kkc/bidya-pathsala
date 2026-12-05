@@ -1,0 +1,327 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/yearly_report.css?v=20261205">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>🗒️ Yearly School Report</h1>
+      <p>Comprehensive annual executive summary across enrollment, attendance, published academic merits, fees, alerts, and campus safety.</p>
+    </div>
+    <div id="yr-header-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <button type="button" id="btn-yr-pdf" class="btn-primary">📄 Download A4 PDF</button>
+      <button type="button" id="btn-yr-force" class="btn btn-outline btn-sm">🔄 Force Regenerate</button>
+    </div>
+  </div>
+
+  <div id="yr-error-box" class="alert-box alert-error" style="display: none;"></div>
+
+  <div id="yr-workspace" style="display: none;">
+    <!-- Session Selector & Cache Status -->
+    <div class="card" style="margin-bottom: 1.35rem;">
+      <div class="bp-toolbar" style="margin-bottom: 0;">
+        <div class="bp-toolbar-filters">
+          <select id="yr-session-select" class="form-input" style="max-width: 185px;" aria-label="Select Academic Session">
+            <option value="">Select Session</option>
+          </select>
+          <button type="button" id="btn-yr-load" class="btn btn-outline btn-sm">Load Report</button>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <span id="yr-snapshot-meta" class="text-muted" style="font-size: 0.85rem;"></span>
+          <span id="yr-cache-badge" class="badge badge-muted">Snapshot</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="yr-loading" class="card empty-state" style="display: none;">Compiling multi-module annual school report...</div>
+
+    <div id="yr-content" class="yr-stack" style="display: none;">
+      <div id="yr-empty-banner" class="alert-box alert-info" style="display: none;">
+        No recorded enrollment, attendance, academic, fee, or campus safety data exists yet for this session.
+      </div>
+
+      <!-- Executive KPI Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Active Enrollment</div>
+            <div class="kpi-value" id="yr-kpi-students">0</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">🎓</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Attendance Avg Rate</div>
+            <div class="kpi-value" id="yr-kpi-attendance">N/A</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">📅</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Academic Pass Rate</div>
+            <div class="kpi-value" id="yr-kpi-passrate">N/A</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">🏆</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Fee Collection Rate</div>
+            <div class="kpi-value" id="yr-kpi-fees">N/A</div>
+          </div>
+          <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">💳</div>
+        </div>
+      </div>
+
+      <!-- Highlights Card -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">✨ Executive Highlights</h2>
+          <span class="badge badge-muted" id="yr-school-meta"></span>
+        </div>
+        <ul id="yr-highlights-list" class="yr-highlights-list"></ul>
+        <p id="yr-highlights-empty" class="text-muted" style="display: none; margin: 0;">No verifiable metric highlights available for this session.</p>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="yr-charts-grid">
+        <div class="card" id="yr-chart-enr-card">
+          <div class="module-card-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title" style="margin: 0;">👥 Enrollment by Class</h2>
+          </div>
+          <div class="yr-chart-wrap"><canvas id="yr-chart-enrollment"></canvas></div>
+        </div>
+        <div class="card" id="yr-chart-att-card">
+          <div class="module-card-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title" style="margin: 0;">📈 Monthly Attendance Trend (%)</h2>
+          </div>
+          <div class="yr-chart-wrap"><canvas id="yr-chart-attendance"></canvas></div>
+        </div>
+        <div class="card" id="yr-chart-acad-card">
+          <div class="module-card-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title" style="margin: 0;">📚 Class Pass Rate (%)</h2>
+          </div>
+          <div class="yr-chart-wrap"><canvas id="yr-chart-academics"></canvas></div>
+        </div>
+        <div class="card" id="yr-chart-fees-card">
+          <div class="module-card-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title" style="margin: 0;">💰 Monthly Fee Billing vs Collection</h2>
+          </div>
+          <div class="yr-chart-wrap"><canvas id="yr-chart-fees"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Section 1: Enrollment Details -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">1. Enrollment &amp; Demographics</h2>
+        </div>
+        <div id="yr-enr-empty" class="empty-state" style="display: none;">No data available</div>
+        <div id="yr-enr-body" style="display: none;">
+          <div id="yr-enr-metrics" class="yr-metrics-strip"></div>
+          <div class="bp-table-wrap">
+            <table class="bp-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Sections</th>
+                  <th>Male</th>
+                  <th>Female</th>
+                  <th>Other</th>
+                  <th>New Admissions</th>
+                  <th>Total</th>
+                  <th>Share</th>
+                </tr>
+              </thead>
+              <tbody id="yr-enr-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Attendance & QR Punctuality -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">2. Attendance &amp; Gate Arrival Insights</h2>
+        </div>
+        <div id="yr-att-empty" class="empty-state" style="display: none;">No data available</div>
+        <div id="yr-att-body" style="display: none;">
+          <div id="yr-att-metrics" class="yr-metrics-strip"></div>
+          <div class="yr-two-col">
+            <div class="bp-table-wrap">
+              <table class="bp-table">
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Entries</th>
+                    <th>Average Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="yr-att-class-tbody"></tbody>
+              </table>
+            </div>
+            <div class="bp-table-wrap">
+              <table class="bp-table">
+                <thead>
+                  <tr>
+                    <th>Student (&lt;75%)</th>
+                    <th>Roll</th>
+                    <th>Class</th>
+                    <th>Present/Total</th>
+                    <th>Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="yr-att-below-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Academic Performance & Published Toppers -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">3. Academic Results &amp; Published Toppers</h2>
+        </div>
+        <div id="yr-acad-empty" class="empty-state" style="display: none;">No data available</div>
+        <div id="yr-acad-body" style="display: none;">
+          <div id="yr-acad-metrics" class="yr-metrics-strip"></div>
+          <div class="yr-two-col" style="margin-bottom: 1rem;">
+            <div class="bp-table-wrap">
+              <table class="bp-table">
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Appeared</th>
+                    <th>Passed</th>
+                    <th>Failed</th>
+                    <th>Pass Rate</th>
+                    <th>Avg GPA</th>
+                  </tr>
+                </thead>
+                <tbody id="yr-acad-class-tbody"></tbody>
+              </table>
+            </div>
+            <div class="bp-table-wrap">
+              <table class="bp-table">
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Appeared</th>
+                    <th>Pass Rate</th>
+                    <th>Avg %</th>
+                  </tr>
+                </thead>
+                <tbody id="yr-acad-subject-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <h3 class="section-title" style="font-size: 1rem; margin: 0.75rem 0 0.5rem;">🏆 Published Class Merit Toppers</h3>
+          <p id="yr-acad-toppers-empty" class="text-muted" style="display: none;">No merit lists have been published for classes in this session.</p>
+          <div id="yr-acad-toppers-wrap" class="bp-table-wrap" style="display: none;">
+            <table class="bp-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Exam</th>
+                  <th>Rank</th>
+                  <th>Student</th>
+                  <th>Roll</th>
+                  <th>Total</th>
+                  <th>%</th>
+                  <th>GPA / Grade</th>
+                </tr>
+              </thead>
+              <tbody id="yr-acad-toppers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Fees & Due Students -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">4. Fees &amp; Collection Summary</h2>
+        </div>
+        <div id="yr-fees-empty" class="empty-state" style="display: none;">No data available</div>
+        <div id="yr-fees-body" style="display: none;">
+          <div id="yr-fees-metrics" class="yr-metrics-strip"></div>
+          <div class="bp-table-wrap">
+            <table class="bp-table">
+              <thead>
+                <tr>
+                  <th>Student With Due</th>
+                  <th>Roll</th>
+                  <th>Class</th>
+                  <th>Billed</th>
+                  <th>Paid</th>
+                  <th>Due</th>
+                </tr>
+              </thead>
+              <tbody id="yr-fees-due-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 5: Communication & Safety -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">5. Parent Alerts &amp; Campus Gate Safety</h2>
+        </div>
+        <div id="yr-comms-empty" class="empty-state" style="display: none;">No data available</div>
+        <div id="yr-comms-body" style="display: none;">
+          <div id="yr-comms-metrics" class="yr-metrics-strip"></div>
+          <div class="yr-two-col">
+            <div class="bp-table-wrap">
+              <table class="bp-table">
+                <thead>
+                  <tr>
+                    <th>Alert Type</th>
+                    <th>Count</th>
+                  </tr>
+                </thead>
+                <tbody id="yr-comms-alerts-tbody"></tbody>
+              </table>
+            </div>
+            <div class="bp-table-wrap">
+              <table class="bp-table">
+                <thead>
+                  <tr>
+                    <th>Visitor Safety Metric</th>
+                    <th>Count</th>
+                  </tr>
+                </thead>
+                <tbody id="yr-comms-visitors-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Snapshot History -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">🕒 Generated Snapshot History</h2>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Session</th>
+                <th>Generated At</th>
+                <th>Hash</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="yr-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/yearly_report.js?v=20261205"></script>
+{{template "footer" .}}

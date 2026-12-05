@@ -79,7 +79,7 @@
           </div>
         </li>
 
-        <li class="bp-nav-item" data-dropdown data-roles="admin,teacher,student">
+        <li class="bp-nav-item" data-dropdown>
           <button type="button" class="bp-nav-trigger" aria-expanded="false">
             <span>Academics</span>
             <span class="bp-chevron">▼</span>
@@ -120,6 +120,27 @@
                 <span class="bp-dd-desc">Past exam papers &amp; suggestions</span>
               </span>
             </a>
+            <a href="/merit" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🏆</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Merit List</span>
+                <span class="bp-dd-desc">Class rankings, toppers &amp; subject highs</span>
+              </span>
+            </a>
+            <a href="/analytics" class="bp-dropdown-link" data-roles="admin,teacher">
+              <span class="bp-dd-icon">📊</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Result Analytics</span>
+                <span class="bp-dd-desc">Pass rates, GPA distribution &amp; trends</span>
+              </span>
+            </a>
+            <a href="/peer-tutor" class="bp-dropdown-link">
+              <span class="bp-dd-icon">🤝</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Peer Tutor</span>
+                <span class="bp-dd-desc">Student mentoring &amp; study matching</span>
+              </span>
+            </a>
           </div>
         </li>
 
@@ -148,6 +169,13 @@
               <span class="bp-dd-text">
                 <span class="bp-dd-title">Attendance Margin</span>
                 <span class="bp-dd-desc">75% threshold &amp; safe bunk tracker</span>
+              </span>
+            </a>
+            <a href="/visitors" class="bp-dropdown-link" data-roles="admin,gate_staff">
+              <span class="bp-dd-icon">🎫</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Visitor Pass</span>
+                <span class="bp-dd-desc">Campus visitor passes &amp; gate scan</span>
               </span>
             </a>
           </div>
@@ -185,6 +213,20 @@
               <span class="bp-dd-text">
                 <span class="bp-dd-title">Clubs &amp; Events</span>
                 <span class="bp-dd-desc">Student societies &amp; event feed</span>
+              </span>
+            </a>
+            <a href="/yearly-report" class="bp-dropdown-link" data-roles="admin">
+              <span class="bp-dd-icon">🗒️</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Yearly Report</span>
+                <span class="bp-dd-desc">Annual school overview &amp; PDF</span>
+              </span>
+            </a>
+            <a href="/backups" class="bp-dropdown-link" data-roles="admin">
+              <span class="bp-dd-icon">💾</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Backups</span>
+                <span class="bp-dd-desc">Database &amp; upload archive snapshots</span>
               </span>
             </a>
           </div>
@@ -230,6 +272,9 @@
         <a href="/seating/halls" class="bp-mobile-link" data-roles="admin">🏛️ Exam Halls</a>
         <a href="/transcripts" class="bp-mobile-link" data-roles="admin,student">📜 Transcripts</a>
         <a href="/question-bank" class="bp-mobile-link" data-roles="admin,teacher,student">📚 Question Vault</a>
+        <a href="/merit" class="bp-mobile-link" data-roles="admin,teacher,student">🏆 Merit List</a>
+        <a href="/analytics" class="bp-mobile-link" data-roles="admin,teacher">📊 Result Analytics</a>
+        <a href="/peer-tutor" class="bp-mobile-link">🤝 Peer Tutor</a>
       </div>
     </div>
     <div class="bp-mobile-group">
@@ -238,10 +283,13 @@
         <a href="/gate" class="bp-mobile-link" data-roles="admin,gate_staff">🚪 Gate Scanner</a>
         <a href="/gate/cards" class="bp-mobile-link" data-roles="admin,student">🪪 ID Cards</a>
         <a href="/margin" class="bp-mobile-link" data-roles="admin,teacher,student">📊 Bunk Margin</a>
+        <a href="/visitors" class="bp-mobile-link" data-roles="admin,gate_staff">🎫 Visitor Pass</a>
         <a href="/calendar" class="bp-mobile-link" data-roles="admin,teacher,student">📅 Calendar</a>
         <a href="/alerts" class="bp-mobile-link" data-roles="admin">📢 Parent Alerts</a>
         <a href="/proxy" class="bp-mobile-link" data-roles="admin,teacher">🔄 Smart Proxy</a>
         <a href="/clubs" class="bp-mobile-link" data-roles="admin,teacher,student">🎭 Clubs</a>
+        <a href="/yearly-report" class="bp-mobile-link" data-roles="admin">🗒️ Yearly Report</a>
+        <a href="/backups" class="bp-mobile-link" data-roles="admin">💾 Backups</a>
       </div>
     </div>
   </div>
@@ -357,13 +405,19 @@
       { title: "Exam Halls Setup", icon: "🏛️", group: "Academics", href: "/seating/halls", roles: "admin" },
       { title: "Transcripts & Certificates", icon: "📜", group: "Academics", href: "/transcripts", roles: "admin,student" },
       { title: "Question Bank Vault", icon: "📚", group: "Academics", href: "/question-bank" },
+      { title: "Merit List", icon: "🏆", group: "Academics", href: "/merit", roles: "admin,teacher,student" },
+      { title: "Result Analytics", icon: "📊", group: "Academics", href: "/analytics", roles: "admin,teacher" },
+      { title: "Peer Tutor", icon: "🤝", group: "Academics", href: "/peer-tutor" },
       { title: "Gate QR Scanner", icon: "🚪", group: "Attendance", href: "/gate", roles: "admin,gate_staff" },
       { title: "ID Cards & QR Passes", icon: "🪪", group: "Attendance", href: "/gate/cards", roles: "admin,student" },
       { title: "Attendance Margin Tracker", icon: "📊", group: "Attendance", href: "/margin" },
+      { title: "Visitor Pass", icon: "🎫", group: "Attendance", href: "/visitors", roles: "admin,gate_staff" },
       { title: "Academic Calendar", icon: "📅", group: "Campus", href: "/calendar" },
       { title: "Parent Alert Engine", icon: "📢", group: "Campus", href: "/alerts", roles: "admin" },
       { title: "Smart Proxy Engine", icon: "🔄", group: "Campus", href: "/proxy", roles: "admin,teacher" },
       { title: "Clubs & Events Hub", icon: "🎭", group: "Campus", href: "/clubs" },
+      { title: "Yearly Report", icon: "🗒️", group: "Campus", href: "/yearly-report", roles: "admin" },
+      { title: "Backups", icon: "💾", group: "Campus", href: "/backups", roles: "admin" },
     ];
 
     function renderCmd(q) {

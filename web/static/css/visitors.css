@@ -1,0 +1,106 @@
+/* Visitor Gate Pass Page Styles */
+
+.vis-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.vis-tab-btn {
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.vis-tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.vis-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.vis-scanner-box {
+  background: #0f172a;
+  border-radius: var(--radius);
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.vis-scan-result {
+  border-radius: var(--radius);
+  padding: 1.4rem;
+  border: 2px solid var(--border);
+  background: var(--bg-page);
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.55rem;
+  text-align: center;
+}
+
+.vis-scan-result.vis-state-green {
+  border-color: var(--success);
+  background: var(--success-light);
+}
+
+.vis-scan-result.vis-state-amber {
+  border-color: var(--warning);
+  background: var(--warning-light);
+}
+
+.vis-scan-result.vis-state-red {
+  border-color: var(--danger);
+  background: var(--danger-light);
+}
+
+.vis-qr-preview {
+  width: 170px;
+  height: 170px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  padding: 0.4rem;
+  object-fit: contain;
+}
+
+.vis-token-code {
+  font-family: monospace;
+  font-size: 0.78rem;
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.65rem;
+  word-break: break-all;
+}
+
+@media (max-width: 900px) {
+  .vis-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+html[data-theme="dark"] .vis-tab-btn:not(.active),
+html[data-theme="dark"] .vis-token-code,
+html[data-theme="dark"] .vis-scan-result.vis-state-idle {
+  background: var(--bg-page);
+  border-color: var(--border);
+  color: var(--text-main);
+}

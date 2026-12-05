@@ -1,0 +1,98 @@
+/* Peer Tutor Matching Page Styles */
+
+.peer-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.peer-tutors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.peer-tutor-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.peer-tutor-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.peer-tutor-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.peer-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.peer-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.78rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.peer-chip-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.peer-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.peer-optin-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1.6fr auto;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  margin-bottom: 0.65rem;
+}
+
+@media (max-width: 900px) {
+  .peer-grid-2,
+  .peer-optin-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+html[data-theme="dark"] .peer-tutor-card,
+html[data-theme="dark"] .peer-optin-row,
+html[data-theme="dark"] .peer-chip-btn:not(.active) {
+  background: var(--bg-page);
+  border-color: var(--border);
+  color: var(--text-main);
+}

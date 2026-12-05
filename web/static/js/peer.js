@@ -1,0 +1,401 @@
+(() => {
+  "use strict";
+
+  let currentUser = null;
+  let meData = null;
+  let activeRoleTab = "outgoing";
+
+  function esc(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("peer-error-box");
+    if (!el) return;
+    if (!msg) {
+      el.style.display = "none";
+      el.textContent = "";
+      return;
+    }
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const user = await Auth.verifyAuth();
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
+    currentUser = user;
+
+    document.getElementById("btn-peer-refresh")?.addEventListener("click", () => {
+      if (currentUser.role === "student") loadStudentWorkspace();
+      else if (currentUser.role === "admin" || currentUser.role === "teacher") loadStaffStats();
+    });
+
+    if (user.role === "student") {
+      initStudentWorkspace();
+    } else if (user.role === "admin" || user.role === "teacher") {
+      document.getElementById("peer-staff-view").style.display = "block";
+      await loadStaffStats();
+    } else {
+      const info = document.getElementById("peer-info-banner");
+      if (info) {
+        info.textContent = "Peer Tutor Matching connects same-class students with peer mentors. Faculty and admins can review aggregate tutoring metrics from their portals.";
+        info.style.display = "block";
+      }
+    }
+  });
+
+  function initStudentWorkspace() {
+    document.getElementById("peer-student-view").style.display = "block";
+    document.getElementById("btn-peer-find")?.addEventListener("click", loadSuggestions);
+    document.getElementById("peer-subject-select")?.addEventListener("change", loadSuggestions);
+
+    document.getElementById("tab-peer-outgoing")?.addEventListener("click", () => {
+      activeRoleTab = "outgoing";
+      document.getElementById("tab-peer-outgoing").classList.add("active");
+      document.getElementById("tab-peer-incoming").classList.remove("active");
+      loadRequests();
+    });
+    document.getElementById("tab-peer-incoming")?.addEventListener("click", () => {
+      activeRoleTab = "incoming";
+      document.getElementById("tab-peer-incoming").classList.add("active");
+      document.getElementById("tab-peer-outgoing").classList.remove("active");
+      loadRequests();
+    });
+
+    const msgEl = document.getElementById("peer-req-message");
+    if (msgEl) {
+      msgEl.addEventListener("input", () => {
+        document.getElementById("peer-msg-counter").textContent = `${msgEl.value.length} / 300`;
+      });
+    }
+    document.getElementById("btn-peer-modal-close")?.addEventListener("click", closeRequestModal);
+    document.getElementById("btn-peer-modal-cancel")?.addEventListener("click", closeRequestModal);
+    document.getElementById("peer-req-modal")?.addEventListener("click", (e) => {
+      if (e.target.id === "peer-req-modal") closeRequestModal();
+    });
+    document.getElementById("peer-req-form")?.addEventListener("submit", submitRequest);
+
+    loadStudentWorkspace();
+  }
+
+  async function loadStudentWorkspace() {
+    showError("");
+    try {
+      const res = await Auth.fetchWithAuth("/api/peer/me");
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || "Unable to load peer tutor profile.");
+        return;
+      }
+      meData = data;
+      document.getElementById("peer-kpi-class").textContent = `${data.class_name || "-"} (${data.section_name || "-"})`;
+      document.getElementById("peer-kpi-weak").textContent = (data.weak_subjects || []).length;
+      document.getElementById("peer-kpi-eligible").textContent = (data.eligible_subjects || []).length;
+      document.getElementById("peer-kpi-pending").textContent = `${data.pending_outgoing_count ?? 0} / ${data.max_pending_requests ?? 3}`;
+
+      renderSubjectSelectors(data);
+      renderOptInSection(data.eligible_subjects || []);
+      await Promise.all([loadSuggestions(), loadRequests()]);
+    } catch (err) {
+      showError("Network error loading peer tutor data.");
+    }
+  }
+
+  function renderSubjectSelectors(data) {
+    const sel = document.getElementById("peer-subject-select");
+    const chips = document.getElementById("peer-weak-chips");
+    const allSubs = Array.isArray(data.all_class_subjects) ? data.all_class_subjects : [];
+    const weakSubs = Array.isArray(data.weak_subjects) ? data.weak_subjects : [];
+
+    if (sel) {
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">Select Subject</option>` +
+        allSubs.map((s) => `<option value="${s.subject_id}">${esc(s.subject_name)}${s.is_weak ? " (Recommended Focus)" : ""}</option>`).join("");
+      if (prev && allSubs.some((s) => String(s.subject_id) === String(prev))) {
+        sel.value = prev;
+      } else if (weakSubs.length > 0) {
+        sel.value = String(weakSubs[0].subject_id);
+      } else if (allSubs.length > 0) {
+        sel.value = String(allSubs[0].subject_id);
+      }
+    }
+
+    if (chips) {
+      if (weakSubs.length === 0) {
+        chips.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);">No weak subjects detected (&lt;50%). You can still choose any subject above for extra revision!</span>`;
+      } else {
+        chips.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);align-self:center;">Quick focus:</span>` +
+          weakSubs.map((w) => `<button type="button" class="peer-chip-btn" data-sub-chip="${w.subject_id}">📘 ${esc(w.subject_name)}</button>`).join("");
+        chips.querySelectorAll("[data-sub-chip]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (sel) sel.value = btn.getAttribute("data-sub-chip");
+            loadSuggestions();
+          });
+        });
+      }
+    }
+  }
+
+  async function loadSuggestions() {
+    const subID = document.getElementById("peer-subject-select")?.value;
+    const grid = document.getElementById("peer-suggestions-grid");
+    if (!grid) return;
+    if (!subID) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Select a subject to discover available peer tutors.</div>`;
+      return;
+    }
+
+    grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Finding verified peer tutors in your class...</div>`;
+    try {
+      const res = await Auth.fetchWithAuth(`/api/peer/suggestions?subject_id=${encodeURIComponent(subID)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1; color: var(--danger);">${esc(data.error || "Failed to load tutors")}</div>`;
+        return;
+      }
+      const list = Array.isArray(data.tutors) ? data.tutors : [];
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No opt-in peer tutors available for this subject right now.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map((t) => `
+        <div class="peer-tutor-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
+              <span class="badge badge-success">${esc(t.strength_tier)}</span>
+              <span class="badge badge-muted">${t.active_sessions} active</span>
+            </div>
+            <div class="peer-tutor-name">${esc(t.name)}</div>
+            <div class="peer-tutor-meta">${esc(t.section_name || "Same Class")} &bull; ${esc(t.subject_name)}</div>
+            ${t.available_days ? `<div style="font-size:0.78rem;margin-top:0.45rem;">📅 ${esc(t.available_days)}</div>` : ""}
+            ${t.note ? `<p style="font-size:0.8rem;color:var(--text-secondary);margin-top:0.35rem;">"${esc(t.note)}"</p>` : ""}
+          </div>
+          <div>
+            <button type="button" class="btn-primary" style="width:100%;" data-request-tutor="${t.tutor_student_id}" data-tutor-name="${esc(t.name)}" data-sub-id="${t.subject_id}" data-sub-name="${esc(t.subject_name)}">
+              🤝 Request Session
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll("[data-request-tutor]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openRequestModal(
+            btn.getAttribute("data-request-tutor"),
+            btn.getAttribute("data-tutor-name"),
+            btn.getAttribute("data-sub-id"),
+            btn.getAttribute("data-sub-name")
+          );
+        });
+      });
+    } catch (err) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1; color: var(--danger);">Error loading peer tutors.</div>`;
+    }
+  }
+
+  function openRequestModal(tutorID, tutorName, subID, subName) {
+    document.getElementById("peer-req-tutor-id").value = tutorID;
+    document.getElementById("peer-req-subject-id").value = subID;
+    document.getElementById("peer-req-summary").textContent = `Requesting peer study support from ${tutorName} for ${subName}. Your name remains hidden until ${tutorName} accepts.`;
+    document.getElementById("peer-req-message").value = "";
+    document.getElementById("peer-msg-counter").textContent = "0 / 300";
+    document.getElementById("peer-req-modal").classList.add("open");
+  }
+
+  function closeRequestModal() {
+    document.getElementById("peer-req-modal").classList.remove("open");
+  }
+
+  async function submitRequest(e) {
+    e.preventDefault();
+    const tutorStudentID = Number(document.getElementById("peer-req-tutor-id").value);
+    const subjectID = Number(document.getElementById("peer-req-subject-id").value);
+    const message = document.getElementById("peer-req-message").value.trim();
+
+    try {
+      const res = await Auth.fetchWithAuth("/api/peer/requests", {
+        method: "POST",
+        body: JSON.stringify({ tutor_student_id: tutorStudentID, subject_id: subjectID, message }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        UI.showToast(data.error || "Unable to send request", "error");
+        return;
+      }
+      closeRequestModal();
+      UI.showToast("Peer tutor request sent!", "success");
+      await loadStudentWorkspace();
+    } catch (err) {
+      UI.showToast("Network error sending request", "error");
+    }
+  }
+
+  async function loadRequests() {
+    const tbody = document.getElementById("peer-requests-tbody");
+    if (!tbody) return;
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Loading ${activeRoleTab} requests...</td></tr>`;
+
+    try {
+      const res = await Auth.fetchWithAuth(`/api/peer/requests?role=${encodeURIComponent(activeRoleTab)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state" style="color:var(--danger);">${esc(data.error || "Failed to load")}</td></tr>`;
+        return;
+      }
+      const list = Array.isArray(data.requests) ? data.requests : [];
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No ${activeRoleTab} tutoring requests yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((r) => {
+        const badgeCls = r.status === "accepted" ? "badge-success"
+          : r.status === "completed" ? "badge-info"
+          : r.status === "pending" ? "badge-amber"
+          : "badge-muted";
+
+        let actions = "";
+        if (r.role === "incoming" && r.status === "pending") {
+          actions = `
+            <button type="button" class="btn btn-primary btn-sm" data-act="accept" data-req="${r.id}">Accept</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" data-act="decline" data-req="${r.id}">Decline</button>
+          `;
+        } else if (r.role === "outgoing" && r.status === "pending") {
+          actions = `<button type="button" class="btn btn-outline btn-sm" data-act="cancel" data-req="${r.id}">Cancel</button>`;
+        } else if (r.status === "accepted") {
+          actions = `<button type="button" class="btn btn-outline btn-sm" data-act="complete" data-req="${r.id}">Mark Completed</button>`;
+        } else {
+          actions = `<span style="color:var(--text-muted);font-size:0.78rem;">Closed</span>`;
+        }
+
+        const personLabel = r.identity_visible
+          ? `<strong>${esc(r.counterpart_name)}</strong>${r.counterpart_section ? `<br><small style="color:var(--text-muted);">${esc(r.counterpart_section)}</small>` : ""}`
+          : `<span class="badge badge-muted">🔒 ${esc(r.counterpart_name)}</span>`;
+
+        return `
+          <tr>
+            <td><span class="badge badge-muted">${esc(r.role)}</span></td>
+            <td>${personLabel}</td>
+            <td>${esc(r.subject_name)}</td>
+            <td style="max-width:260px;">${esc(r.message || "-")}</td>
+            <td><span class="badge ${badgeCls}">${esc(r.status)}</span></td>
+            <td style="text-align:right;white-space:nowrap;">${actions}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("[data-act]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-req");
+          const act = btn.getAttribute("data-act");
+          const res = await Auth.fetchWithAuth(`/api/peer/requests/${id}/${act}`, { method: "POST" });
+          const d = await res.json();
+          if (!res.ok) {
+            UI.showToast(d.error || "Action failed", "error");
+            return;
+          }
+          UI.showToast(`Request ${act}ed`, "success");
+          await loadStudentWorkspace();
+        });
+      });
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-state" style="color:var(--danger);">Error loading requests.</td></tr>`;
+    }
+  }
+
+  function renderOptInSection(eligible) {
+    const wrap = document.getElementById("peer-optin-list");
+    if (!wrap) return;
+    if (eligible.length === 0) {
+      wrap.innerHTML = `<div class="empty-state">You are not yet eligible to register as a peer tutor (requires &ge; 80% average across at least 2 exam results in a subject). Keep going!</div>`;
+      return;
+    }
+
+    wrap.innerHTML = eligible.map((sub) => `
+      <div class="peer-optin-row" data-optin-sub="${sub.subject_id}">
+        <div>
+          <strong>${esc(sub.subject_name)}</strong> <span class="badge badge-muted">${esc(sub.subject_code)}</span>
+          <div style="font-size:0.78rem;color:var(--text-muted);">${sub.opted_in ? "Currently Opted-In ✅" : "Not Opted-In"}</div>
+        </div>
+        <input type="text" class="form-input peer-optin-days" placeholder="Available days (e.g. Sun, Tue)" value="${esc(sub.available_days || "")}">
+        <input type="text" class="form-input peer-optin-note" maxlength="300" placeholder="Short tutoring note..." value="${esc(sub.note || "")}">
+        <div style="display:flex;gap:0.45rem;">
+          <button type="button" class="btn btn-sm ${sub.opted_in ? "btn-danger-outline" : "btn-primary"} peer-btn-toggle" data-next="${!sub.opted_in}">
+            ${sub.opted_in ? "Opt Out" : "Opt In"}
+          </button>
+          <button type="button" class="btn btn-outline btn-sm peer-btn-save" data-keep="${sub.opted_in}">Save</button>
+        </div>
+      </div>
+    `).join("");
+
+    wrap.querySelectorAll(".peer-optin-row").forEach((row) => {
+      const subID = Number(row.getAttribute("data-optin-sub"));
+      const saveRow = async (optedIn) => {
+        const available_days = row.querySelector(".peer-optin-days").value.trim();
+        const note = row.querySelector(".peer-optin-note").value.trim();
+        const res = await Auth.fetchWithAuth("/api/peer/profile", {
+          method: "PUT",
+          body: JSON.stringify({ subject_id: subID, opted_in: optedIn, available_days, note }),
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          UI.showToast(d.error || "Failed updating tutor preference", "error");
+          return;
+        }
+        UI.showToast(optedIn ? "Opted in as Peer Tutor!" : "Opted out of Peer Tutoring", "success");
+        await loadStudentWorkspace();
+      };
+      row.querySelector(".peer-btn-toggle")?.addEventListener("click", (e) => {
+        saveRow(e.currentTarget.getAttribute("data-next") === "true");
+      });
+      row.querySelector(".peer-btn-save")?.addEventListener("click", (e) => {
+        saveRow(e.currentTarget.getAttribute("data-keep") === "true");
+      });
+    });
+  }
+
+  async function loadStaffStats() {
+    showError("");
+    try {
+      const res = await Auth.fetchWithAuth("/api/peer/stats");
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || "Unable to load peer tutoring stats.");
+        return;
+      }
+      document.getElementById("staff-peer-profiles").textContent = data.total_opted_in_profiles ?? 0;
+      document.getElementById("staff-peer-tutors").textContent = data.active_tutor_students ?? 0;
+      document.getElementById("staff-peer-pending").textContent = data.pending_requests ?? 0;
+      document.getElementById("staff-peer-completed").textContent = `${data.accepted_requests ?? 0} / ${data.completed_requests ?? 0}`;
+
+      const tbody = document.getElementById("staff-peer-tbody");
+      const rows = Array.isArray(data.by_subject) ? data.by_subject : [];
+      if (!tbody) return;
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No peer tutoring activity recorded yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${esc(r.subject_name)}</strong></td>
+          <td>${esc(r.class_name || "-")}</td>
+          <td><span class="badge badge-info">${r.opted_in_tutors}</span></td>
+          <td>${r.pending_requests}</td>
+          <td>${r.accepted_sessions}</td>
+          <td>${r.completed_sessions}</td>
+        </tr>
+      `).join("");
+    } catch (err) {
+      showError("Network error loading peer tutor statistics.");
+    }
+  }
+})();

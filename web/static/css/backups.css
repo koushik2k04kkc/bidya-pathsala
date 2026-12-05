@@ -1,0 +1,50 @@
+/* Activity Backups Page Styles */
+
+.bk-banner-warning {
+  background: var(--warning-light);
+  border: 1px solid var(--warning);
+  color: var(--text-main);
+  padding: 0.9rem 1.15rem;
+  border-radius: var(--radius);
+  margin-bottom: 1.35rem;
+  font-size: 0.875rem;
+}
+
+.bk-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: bkSpin 0.7s linear infinite;
+}
+
+@keyframes bkSpin {
+  to { transform: rotate(360deg); }
+}
+
+.bk-code-block {
+  font-family: monospace;
+  font-size: 0.82rem;
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.bk-hash {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .bk-code-block {
+  background: var(--bg-page);
+  border-color: var(--border);
+  color: var(--text-main);
+}

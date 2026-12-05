@@ -1,0 +1,266 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/visitors.css?v=20261205">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>🎫 Visitor Gate Pass</h1>
+      <p>Issue tamper-proof QR visitor passes, verify entrance/exit scans, and monitor on-campus guests.</p>
+    </div>
+    <div id="vis-header-actions" style="display:flex;gap:0.5rem;align-items:center;">
+      <button type="button" id="btn-vis-export-csv" class="btn btn-outline btn-sm" style="display:none;">⬇️ Export CSV</button>
+      <button type="button" id="btn-vis-refresh" class="btn-primary">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <div id="vis-error-box" class="alert-box alert-error" style="display:none;"></div>
+
+  <div id="vis-workspace" style="display:none;">
+    <!-- KPI Row -->
+    <div class="kpi-grid" style="margin-bottom:1.35rem;">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Issued Today</div>
+          <div class="kpi-value" id="vis-kpi-issued">0</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--primary-light);color:var(--primary);">🎫</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Checked In Today</div>
+          <div class="kpi-value" id="vis-kpi-in">0</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--success-light);color:var(--success);">✅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Inside Now</div>
+          <div class="kpi-value" id="vis-kpi-inside">0</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--primary-light);color:var(--primary);">🏫</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Overstays</div>
+          <div class="kpi-value" id="vis-kpi-overstay">0</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--warning-light);color:var(--warning);">⏰</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Denied Today</div>
+          <div class="kpi-value" id="vis-kpi-denied">0</div>
+        </div>
+        <div class="kpi-icon" style="background:var(--danger-light);color:var(--danger);">🚫</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="vis-tabs">
+      <button type="button" class="vis-tab-btn active" data-vis-tab="issue">📝 Issue Pass</button>
+      <button type="button" class="vis-tab-btn" data-vis-tab="scan">📷 Scan Pass</button>
+      <button type="button" class="vis-tab-btn" data-vis-tab="inside">🏫 Inside Now</button>
+      <button type="button" class="vis-tab-btn" data-vis-tab="history">📋 History</button>
+    </div>
+
+    <!-- Tab 1: Issue Pass -->
+    <section id="vis-tab-issue" class="vis-grid-2">
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom:1rem;">New Visitor Pass</h2>
+        <form id="vis-issue-form">
+          <div class="bp-form-grid">
+            <div class="form-group">
+              <label for="vis-name" class="form-label">Visitor Full Name *</label>
+              <input type="text" id="vis-name" class="form-input" placeholder="e.g. Tariqul Islam" required>
+            </div>
+            <div class="form-group">
+              <label for="vis-phone" class="form-label">Phone Number *</label>
+              <input type="text" id="vis-phone" class="form-input" placeholder="017XXXXXXXX" required>
+            </div>
+            <div class="form-group">
+              <label for="vis-id-type" class="form-label">ID Type</label>
+              <select id="vis-id-type" class="form-input">
+                <option value="NID">National ID (NID)</option>
+                <option value="Passport">Passport</option>
+                <option value="DrivingLicense">Driving License</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="vis-id-number" class="form-label">ID Number (last 4 stored only)</label>
+              <input type="text" id="vis-id-number" class="form-input" placeholder="Masked automatically on save">
+            </div>
+            <div class="form-group">
+              <label for="vis-org" class="form-label">Organization / Relation</label>
+              <input type="text" id="vis-org" class="form-input" placeholder="e.g. Guardian / Supplier">
+            </div>
+            <div class="form-group">
+              <label for="vis-valid-hours" class="form-label">Validity Window (Hours)</label>
+              <input type="number" id="vis-valid-hours" class="form-input" min="1" max="168" value="8">
+            </div>
+            <div class="form-group">
+              <label for="vis-host-type" class="form-label">Host Type *</label>
+              <select id="vis-host-type" class="form-input">
+                <option value="office">Office / Administration</option>
+                <option value="teacher">Teacher / Faculty</option>
+                <option value="student">Student</option>
+              </select>
+            </div>
+            <div class="form-group" id="vis-host-teacher-group" style="display:none;">
+              <label for="vis-host-teacher" class="form-label">Select Teacher *</label>
+              <select id="vis-host-teacher" class="form-input"></select>
+            </div>
+            <div class="form-group" id="vis-host-student-group" style="display:none;">
+              <label for="vis-host-student" class="form-label">Select Student *</label>
+              <select id="vis-host-student" class="form-input"></select>
+            </div>
+            <div class="form-group" id="vis-host-note-group">
+              <label for="vis-host-note" class="form-label">Host / Office Room Note</label>
+              <input type="text" id="vis-host-note" class="form-input" placeholder="e.g. Principal Office / Admissions">
+            </div>
+            <div class="form-group bp-form-full" style="margin-bottom:0;">
+              <label for="vis-purpose" class="form-label">Visit Purpose *</label>
+              <input type="text" id="vis-purpose" class="form-input" placeholder="e.g. Fee inquiry or Guardian meeting" required>
+            </div>
+          </div>
+          <div style="margin-top:1.1rem;display:flex;justify-content:flex-end;">
+            <button type="submit" id="btn-vis-issue" class="btn-primary">🎫 Issue Visitor Pass</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom:1rem;">Issued Pass &amp; QR Preview</h2>
+        <div id="vis-issued-empty" class="empty-state">Fill the form to generate a signed QR pass and printable A6 PDF.</div>
+        <div id="vis-issued-preview" style="display:none;">
+          <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1rem;">
+            <img id="vis-preview-qr" class="vis-qr-preview" alt="Visitor QR Code">
+            <div style="flex:1;min-width:190px;">
+              <span id="vis-preview-number" class="badge badge-info" style="margin-bottom:0.4rem;"></span>
+              <h3 id="vis-preview-name" style="margin-bottom:0.25rem;"></h3>
+              <div id="vis-preview-meta" style="font-size:0.84rem;color:var(--text-secondary);"></div>
+            </div>
+          </div>
+          <label class="form-label">Signed QR Token</label>
+          <div id="vis-preview-token" class="vis-token-code"></div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.9rem;">
+            <button type="button" id="btn-vis-preview-pdf" class="btn-primary">📄 Open A6 Pass PDF</button>
+            <button type="button" id="btn-vis-copy-token" class="btn btn-outline btn-sm">📋 Copy Token</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Scan Pass -->
+    <section id="vis-tab-scan" class="vis-grid-2" style="display:none;">
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom:0.85rem;">
+          <h2 class="section-title" style="margin:0;">📹 Visitor QR Scanner</h2>
+          <div style="display:flex;gap:0.4rem;">
+            <button type="button" id="btn-vis-cam-start" class="btn btn-primary btn-sm">▶ Start Camera</button>
+            <button type="button" id="btn-vis-cam-stop" class="btn btn-danger-outline btn-sm" style="display:none;">⏹ Stop</button>
+          </div>
+        </div>
+        <div class="vis-scanner-box">
+          <div id="vis-reader" style="width:100%;"></div>
+          <div id="vis-cam-idle" style="color:#94a3b8;text-align:center;padding:1.5rem;">Camera idle. Start camera or paste a visitor token below.</div>
+        </div>
+        <div style="margin-top:1rem;">
+          <label for="vis-scan-input" class="form-label">Manual Visitor Token Input (VPVIS1:...)</label>
+          <div style="display:flex;gap:0.5rem;">
+            <input type="text" id="vis-scan-input" class="form-input" placeholder="Paste or scan VPVIS1:... token and press Enter">
+            <button type="button" id="btn-vis-scan-submit" class="btn-primary">Verify</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom:0.85rem;">🎯 Gate Verification Result</h2>
+        <div id="vis-scan-result-card" class="vis-scan-result vis-state-idle">
+          <div style="font-size:2.2rem;">🎫</div>
+          <strong id="vis-scan-title">Ready for Visitor Scan</strong>
+          <div id="vis-scan-detail" style="font-size:0.88rem;color:var(--text-secondary);">First scan checks the visitor in; subsequent scan after cooldown checks them out.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Inside Now -->
+    <section id="vis-tab-inside" class="card" style="display:none;">
+      <div class="module-card-header" style="margin-bottom:1rem;">
+        <h2 class="section-title" style="margin:0;">🏫 Visitors Currently Inside Campus</h2>
+        <span id="vis-inside-badge" class="badge badge-info">0 Inside</span>
+      </div>
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Pass #</th>
+              <th>Visitor</th>
+              <th>Host</th>
+              <th>Purpose</th>
+              <th>Checked In</th>
+              <th>Valid Until</th>
+              <th>Stay Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vis-inside-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 4: History -->
+    <section id="vis-tab-history" class="card" style="display:none;">
+      <div class="bp-toolbar">
+        <div class="bp-toolbar-filters">
+          <input type="text" id="vis-hist-search" class="form-input" style="max-width:230px;" placeholder="Search name, phone, pass #...">
+          <select id="vis-hist-status" class="form-input" style="max-width:170px;">
+            <option value="">All Statuses</option>
+            <option value="issued">Issued</option>
+            <option value="checked_in">Checked In</option>
+            <option value="checked_out">Checked Out</option>
+            <option value="expired">Expired</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <input type="date" id="vis-hist-from" class="form-input" style="max-width:155px;" title="From Date">
+          <input type="date" id="vis-hist-to" class="form-input" style="max-width:155px;" title="To Date">
+        </div>
+      </div>
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Pass #</th>
+              <th>Visitor</th>
+              <th>Masked ID</th>
+              <th>Host &amp; Purpose</th>
+              <th>Validity Window</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vis-hist-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Pass Details Modal -->
+<div id="vis-detail-modal" class="bp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vis-detail-title">
+  <div class="bp-modal">
+    <div class="bp-modal-header">
+      <h2 id="vis-detail-title" class="bp-modal-title">Visitor Pass Details</h2>
+      <button type="button" class="bp-modal-close" id="btn-vis-detail-close">&times;</button>
+    </div>
+    <div class="bp-modal-body" id="vis-detail-body"></div>
+    <div class="bp-modal-footer">
+      <button type="button" class="btn btn-outline" id="btn-vis-detail-close-ft">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/visitors.js?v=20261205"></script>
+{{template "footer" .}}
