@@ -1,7 +1,9 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -19,115 +21,123 @@ func NewCanteenHandler(db *gorm.DB) *CanteenHandler {
 	return &CanteenHandler{db: db}
 }
 
-// ServeCanteenPage renders GET /canteen
+// ServeCanteenPage renders GET /canteen?code=1001&msg=...&err=...
 func (h *CanteenHandler) ServeCanteenPage(c *gin.Context) {
-	c.HTML(http.StatusOK, "canteen.html", gin.H{
-		"Title": "Smart Cashless Canteen - Bidya Pathsala",
-	})
-}
-
-// ListMenu handles GET /api/canteen/menu
-func (h *CanteenHandler) ListMenu(c *gin.Context) {
 	var items []models.CanteenItem
-	if err := h.db.Where("available = ?", true).Order("category ASC, name ASC").Find(&items).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load canteen menu"})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{"items": items})
-}
+	_ = h.db.Where("available = ?", true).Order("category ASC, name ASC").Find(&items).Error
 
-// LookupStudent handles GET /api/canteen/lookup?code=1001
-func (h *CanteenHandler) LookupStudent(c *gin.Context) {
 	code := c.Query("code")
-	student, err := services.LookupStudentByQRorRoll(h.db, code)
-	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
-		return
+	msg := c.Query("msg")
+	errMsg := c.Query("err")
+
+	var summary *services.StudentCanteenSummary
+	if code != "" {
+		student, err := services.LookupStudentByQRorRoll(h.db, code)
+		if err != nil {
+			if errMsg == "" {
+				errMsg = err.Error()
+			}
+		} else {
+			summary, err = services.GetStudentCanteenSummary(h.db, student.ID)
+			if err != nil && errMsg == "" {
+				errMsg = err.Error()
+			}
+		}
 	}
-	summary, err := services.GetStudentCanteenSummary(h.db, student.ID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, summary)
+
+	c.HTML(http.StatusOK, "canteen.html", gin.H{
+		"Title":   "Smart Cashless Canteen - Bidya Pathsala",
+		"Code":    code,
+		"Menu":    items,
+		"Student": summary,
+		"Msg":     msg,
+		"Err":     errMsg,
+	})
 }
 
-// GetStudentSummary handles GET /api/canteen/student/:id
-func (h *CanteenHandler) GetStudentSummary(c *gin.Context) {
-	sid, err := strconv.ParseUint(c.Param("id"), 10, 64)
+// CheckoutForm handles POST /canteen/checkout
+func (h *CanteenHandler) CheckoutForm(c *gin.Context) {
+	code := c.PostForm("code")
+	sid, err := strconv.ParseUint(c.PostForm("student_id"), 10, 64)
 	if err != nil || sid == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid student_id"})
+		redirectCanteen(c, code, "", "Please scan or load a student first.")
 		return
 	}
-	summary, err := services.GetStudentCanteenSummary(h.db, uint(sid))
+
+	var menu []models.CanteenItem
+	_ = h.db.Where("available = ?", true).Find(&menu).Error
+
+	var cart []services.CanteenCartItem
+	for _, item := range menu {
+		qtyStr := c.PostForm(fmt.Sprintf("qty_%d", item.ID))
+		qty, convErr := strconv.Atoi(qtyStr)
+		if convErr == nil && qty > 0 {
+			cart = append(cart, services.CanteenCartItem{
+				ItemID:   item.ID,
+				Quantity: qty,
+			})
+		}
+	}
+
+	if len(cart) == 0 {
+		redirectCanteen(c, code, "", "Select at least 1 item quantity to checkout.")
+		return
+	}
+
+	if _, err := services.CheckoutCanteenOrder(h.db, uint(sid), cart); err != nil {
+		redirectCanteen(c, code, "", err.Error())
+		return
+	}
+
+	redirectCanteen(c, code, "Order charged to student canteen account!", "")
+}
+
+// PayDueForm handles POST /canteen/pay
+func (h *CanteenHandler) PayDueForm(c *gin.Context) {
+	code := c.PostForm("code")
+	sid, err := strconv.ParseUint(c.PostForm("student_id"), 10, 64)
+	if err != nil || sid == 0 {
+		redirectCanteen(c, code, "", "Invalid student.")
+		return
+	}
+
+	_, amount, err := services.PayStudentCanteenDue(h.db, uint(sid))
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		redirectCanteen(c, code, "", err.Error())
 		return
 	}
-	c.JSON(http.StatusOK, summary)
+
+	redirectCanteen(c, code, fmt.Sprintf("Paid %.0f BDT! Credit limit restored.", amount), "")
 }
 
-type canteenCheckoutRequest struct {
-	StudentID uint                       `json:"student_id" binding:"required"`
-	Items     []services.CanteenCartItem `json:"items" binding:"required"`
+// UpdateLimitForm handles POST /canteen/limit
+func (h *CanteenHandler) UpdateLimitForm(c *gin.Context) {
+	code := c.PostForm("code")
+	sid, err := strconv.ParseUint(c.PostForm("student_id"), 10, 64)
+	limit, lErr := strconv.ParseFloat(c.PostForm("monthly_limit"), 64)
+	if err != nil || sid == 0 || lErr != nil {
+		redirectCanteen(c, code, "", "Invalid student or limit value.")
+		return
+	}
+
+	if err := services.UpdateStudentCanteenLimit(h.db, uint(sid), limit); err != nil {
+		redirectCanteen(c, code, "", err.Error())
+		return
+	}
+
+	redirectCanteen(c, code, "Monthly credit limit updated!", "")
 }
 
-// Checkout handles POST /api/canteen/checkout
-func (h *CanteenHandler) Checkout(c *gin.Context) {
-	var req canteenCheckoutRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "student_id and items are required"})
-		return
+func redirectCanteen(c *gin.Context, code, msg, errMsg string) {
+	q := url.Values{}
+	if code != "" {
+		q.Set("code", code)
 	}
-	order, err := services.CheckoutCanteenOrder(h.db, req.StudentID, req.Items)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
+	if msg != "" {
+		q.Set("msg", msg)
 	}
-	c.JSON(http.StatusOK, gin.H{
-		"message": "order charged to student canteen account",
-		"order":   order,
-	})
-}
-
-type payDueRequest struct {
-	StudentID uint `json:"student_id" binding:"required"`
-}
-
-// PayDue handles POST /api/canteen/pay
-func (h *CanteenHandler) PayDue(c *gin.Context) {
-	var req payDueRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "student_id is required"})
-		return
+	if errMsg != "" {
+		q.Set("err", errMsg)
 	}
-	count, amount, err := services.PayStudentCanteenDue(h.db, req.StudentID)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{
-		"message":     "canteen due cleared and credit limit restored",
-		"orders_paid": count,
-		"amount_paid": amount,
-	})
-}
-
-type updateLimitRequest struct {
-	StudentID    uint    `json:"student_id" binding:"required"`
-	MonthlyLimit float64 `json:"monthly_limit" binding:"required"`
-}
-
-// UpdateLimit handles POST /api/canteen/limit
-func (h *CanteenHandler) UpdateLimit(c *gin.Context) {
-	var req updateLimitRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "student_id and monthly_limit are required"})
-		return
-	}
-	if err := services.UpdateStudentCanteenLimit(h.db, req.StudentID, req.MonthlyLimit); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{"message": "monthly credit limit updated"})
+	c.Redirect(http.StatusSeeOther, "/canteen?"+q.Encode())
 }
