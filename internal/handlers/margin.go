@@ -16,12 +16,14 @@ type MarginHandler struct {
 }
 
 func NewMarginHandler(db *gorm.DB) *MarginHandler {
+	_ = db.AutoMigrate(&models.StudentFace{})
 	return &MarginHandler{db: db}
 }
 
-// GetMyOrQueryMargin handles GET /api/attendance/margin?student_id=&target=75
+// GetMyOrQueryMargin handles GET /api/attendance/margin?student_id=&target=75&end_date=YYYY-MM-DD
 func (h *MarginHandler) GetMyOrQueryMargin(c *gin.Context) {
 	target := parseTargetPercent(c.Query("target"))
+	endDate := parseEndDate(c.Query("end_date"))
 
 	if sidStr := c.Query("student_id"); sidStr != "" {
 		sid, err := strconv.ParseUint(sidStr, 10, 64)
@@ -29,37 +31,20 @@ func (h *MarginHandler) GetMyOrQueryMargin(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid student_id"})
 			return
 		}
-		h.respondMargin(c, uint(sid), target)
+		h.respondMargin(c, uint(sid), target, endDate)
 		return
 	}
 
-	// Fallback: logged-in student profile
-	userIDVal, exists := c.Get("user_id")
-	if !exists {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "student_id query parameter is required"})
-		return
-	}
-
-	var userID uint
-	switch v := userIDVal.(type) {
-	case uint:
-		userID = v
-	case float64:
-		userID = uint(v)
-	case int:
-		userID = uint(v)
-	}
-
-	var student models.Student
-	if err := h.db.Where("user_id = ?", userID).First(&student).Error; err != nil {
+	studentID, err := h.resolveLoggedInStudentID(c)
+	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "please provide a student_id to calculate margin"})
 		return
 	}
 
-	h.respondMargin(c, student.ID, target)
+	h.respondMargin(c, studentID, target, endDate)
 }
 
-// GetStudentMargin handles GET /api/attendance/margin/:student_id?target=75
+// GetStudentMargin handles GET /api/attendance/margin/:student_id?target=75&end_date=YYYY-MM-DD
 func (h *MarginHandler) GetStudentMargin(c *gin.Context) {
 	sid, err := strconv.ParseUint(c.Param("student_id"), 10, 64)
 	if err != nil || sid == 0 {
@@ -67,11 +52,12 @@ func (h *MarginHandler) GetStudentMargin(c *gin.Context) {
 		return
 	}
 	target := parseTargetPercent(c.Query("target"))
-	h.respondMargin(c, uint(sid), target)
+	endDate := parseEndDate(c.Query("end_date"))
+	h.respondMargin(c, uint(sid), target, endDate)
 }
 
-func (h *MarginHandler) respondMargin(c *gin.Context, studentID uint, target float64) {
-	res, err := services.GetStudentAttendanceMargin(h.db, studentID, target)
+func (h *MarginHandler) respondMargin(c *gin.Context, studentID uint, target float64, endDate time.Time) {
+	res, err := services.GetStudentAttendanceMargin(h.db, studentID, target, endDate)
 	if err != nil {
 		status := http.StatusInternalServerError
 		if err.Error() == "student not found" {
@@ -132,7 +118,7 @@ func (h *MarginHandler) MarkAttendance(c *gin.Context) {
 		return
 	}
 
-	record, err := services.MarkDailyAttendance(h.db, req.StudentID, parsedDate, req.Status)
+	record, err := services.MarkDailyAttendance(h.db, req.StudentID, parsedDate, req.Status, models.AttendanceSourceManual)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -144,11 +130,124 @@ func (h *MarginHandler) MarkAttendance(c *gin.Context) {
 	})
 }
 
+type checkpointRequest struct {
+	Lat float64 `json:"lat" binding:"required"`
+	Lng float64 `json:"lng" binding:"required"`
+}
+
+// VerifyCheckpoint handles POST /api/attendance/verify-checkpoint
+func (h *MarginHandler) VerifyCheckpoint(c *gin.Context) {
+	var req checkpointRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "lat and lng are required"})
+		return
+	}
+
+	locOK, wifiOK, dist := services.VerifyLocationAndWiFi(req.Lat, req.Lng, c.ClientIP())
+	c.JSON(http.StatusOK, gin.H{
+		"location_ok":     locOK,
+		"wifi_ok":         wifiOK,
+		"distance_meters": dist,
+		"client_ip":       c.ClientIP(),
+		"unlocked":        locOK && wifiOK,
+	})
+}
+
+type registerFaceRequest struct {
+	StudentID  uint      `json:"student_id"`
+	Descriptor []float64 `json:"descriptor" binding:"required"`
+}
+
+// RegisterFace handles POST /api/attendance/face/register
+func (h *MarginHandler) RegisterFace(c *gin.Context) {
+	var req registerFaceRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "valid face descriptor is required"})
+		return
+	}
+
+	studentID := req.StudentID
+	if studentID == 0 {
+		var err error
+		studentID, err = h.resolveLoggedInStudentID(c)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "student_id is required"})
+			return
+		}
+	}
+
+	if err := services.RegisterStudentFace(h.db, studentID, req.Descriptor); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "face registered successfully"})
+}
+
+type faceCheckInRequest struct {
+	StudentID  uint      `json:"student_id"`
+	Descriptor []float64 `json:"descriptor" binding:"required"`
+	Lat        float64   `json:"lat" binding:"required"`
+	Lng        float64   `json:"lng" binding:"required"`
+}
+
+// FaceCheckIn handles POST /api/attendance/face/checkin
+func (h *MarginHandler) FaceCheckIn(c *gin.Context) {
+	var req faceCheckInRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "descriptor, lat, and lng are required"})
+		return
+	}
+
+	studentID := req.StudentID
+	if studentID == 0 {
+		var err error
+		studentID, err = h.resolveLoggedInStudentID(c)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "student_id is required"})
+			return
+		}
+	}
+
+	record, dist, err := services.VerifyAndCheckInFace(h.db, studentID, req.Descriptor, req.Lat, req.Lng, c.ClientIP())
+	if err != nil {
+		c.JSON(http.StatusForbidden, gin.H{"error": err.Error(), "face_distance": dist})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message":       "face verified and attendance marked present",
+		"face_distance": dist,
+		"record":        record,
+	})
+}
+
 // ServeMarginPage renders GET /margin
 func (h *MarginHandler) ServeMarginPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "margin.html", gin.H{
 		"Title": "Attendance Margin Calculator - Bidya Pathsala",
 	})
+}
+
+func (h *MarginHandler) resolveLoggedInStudentID(c *gin.Context) (uint, error) {
+	userIDVal, exists := c.Get("user_id")
+	if !exists {
+		return 0, gorm.ErrRecordNotFound
+	}
+	var userID uint
+	switch v := userIDVal.(type) {
+	case uint:
+		userID = v
+	case float64:
+		userID = uint(v)
+	case int:
+		userID = uint(v)
+	}
+	var student models.Student
+	if err := h.db.Where("user_id = ?", userID).First(&student).Error; err != nil {
+		return 0, err
+	}
+	return student.ID, nil
 }
 
 func parseTargetPercent(raw string) float64 {
@@ -160,4 +259,13 @@ func parseTargetPercent(raw string) float64 {
 		return 75.0
 	}
 	return val
+}
+
+func parseEndDate(raw string) time.Time {
+	if raw != "" {
+		if t, err := time.Parse("2006-01-02", raw); err == nil {
+			return t
+		}
+	}
+	return time.Now().AddDate(0, 1, 0)
 }
