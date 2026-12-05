@@ -6,9 +6,9 @@
   .margin-field { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 170px; }
   .margin-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
   .margin-field input, .margin-field select { padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; font-family: inherit; background: #fff; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
   .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; text-align: center; }
-  .stat-val { font-size: 1.55rem; font-weight: 800; margin-top: 0.25rem; color: var(--text-main); }
+  .stat-val { font-size: 1.5rem; font-weight: 800; margin-top: 0.25rem; color: var(--text-main); }
   .safe { background: #dcfce7; color: #166534; }
   .warning { background: #fef9c3; color: #854d0e; }
   .danger { background: #fee2e2; color: #991b1b; }
@@ -17,6 +17,8 @@
   .error { color: #dc2626; }
   .success { color: #16a34a; }
   .hidden { display: none !important; }
+  .hist-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .hist-table th, .hist-table td { padding: 0.6rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
 </style>
 {{template "nav" .}}
 
@@ -24,8 +26,8 @@
   <div class="margin-wrap">
     <div class="bp-page-header">
       <div>
-        <h1>📊 Attendance Margin Calculator</h1>
-        <p>Track attendance progress against the required target and safely plan leave days.</p>
+        <h1>📊 Attendance Margin & Smart Check-in</h1>
+        <p>Track previous attendance history, future safe bunks, and verify attendance with 3-layer anti-proxy check-in.</p>
       </div>
     </div>
 
@@ -38,9 +40,13 @@
             <option value="">Loading students...</option>
           </select>
         </div>
-        <div class="margin-field" style="max-width: 190px;">
+        <div class="margin-field" style="max-width: 170px;">
           <label for="targetInput">Target Attendance (%)</label>
           <input type="number" id="targetInput" value="75" min="1" max="99" />
+        </div>
+        <div class="margin-field" style="max-width: 190px;">
+          <label for="endDateInput">Semester End Date</label>
+          <input type="date" id="endDateInput" />
         </div>
         <div>
           <button id="checkBtn" type="button" class="btn-primary">Calculate Margin</button>
@@ -70,13 +76,60 @@
           <div class="stat-val" id="attendedTotal">0 / 0</div>
         </div>
         <div class="stat-box">
-          <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Can Safely Bunk</div>
-          <div class="stat-val" id="canBunk">0</div>
+          <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Remaining Days</div>
+          <div class="stat-val" id="remainingDays">0</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Future Safe Bunks</div>
+          <div class="stat-val" id="futureSafeBunks">0</div>
         </div>
         <div class="stat-box">
           <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Must Attend Next</div>
           <div class="stat-val" id="mustAttend">0</div>
         </div>
+      </div>
+    </div>
+
+    <!-- 3-Layer Anti-Proxy Face Check-in -->
+    <div class="margin-card" id="smartCheckinCard">
+      <h3 style="margin: 0 0 0.4rem;">🛡️ 3-Layer Smart Attendance Check-in</h3>
+      <p style="margin: 0 0 1rem; font-size: 0.88rem; color: #64748b;">
+        Layer 1: School Geofence &rarr; Layer 2: School Wi-Fi IP &rarr; Layer 3: Live Face Recognition
+      </p>
+
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <span id="locBadge" class="badge no_data">📍 Location: Pending</span>
+        <span id="wifiBadge" class="badge no_data">📶 School Wi-Fi: Pending</span>
+        <span id="faceBadge" class="badge no_data">📷 Facecam: Locked</span>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <button id="verifyCheckpointBtn" type="button" class="btn-primary">1. Verify Location &amp; Wi-Fi</button>
+        <button id="registerFaceBtn" type="button" class="btn-secondary hidden">Register Face</button>
+        <button id="faceCheckinBtn" type="button" class="btn-primary hidden">2. Scan Face &amp; Check-in</button>
+      </div>
+
+      <div id="cameraWrap" class="hidden" style="margin-top:1rem;">
+        <video id="faceVideo" width="320" height="240" autoplay muted playsinline style="border-radius:10px; border:2px solid #cbd5e1; background:#000;"></video>
+      </div>
+      <div id="checkinMsg" class="msg"></div>
+    </div>
+
+    <!-- Previous Attendance History -->
+    <div class="margin-card hidden" id="historyCard">
+      <h3 style="margin: 0 0 0.85rem;">📅 Previous Attendance History</h3>
+      <div style="overflow-x:auto;">
+        <table class="hist-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Day</th>
+              <th>Status</th>
+              <th>Method</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -105,5 +158,6 @@
   </div>
 </main>
 
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <script src="/static/js/margin.js"></script>
 {{template "footer" .}}
