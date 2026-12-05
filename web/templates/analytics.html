@@ -1,0 +1,188 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/analytics.css?v=20261205">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>📊 Result Analytics</h1>
+      <p>Comprehensive exam insights: pass rates, hardest subjects, GPA &amp; grade distributions, section benchmarks, and trends.</p>
+    </div>
+    <div id="an-header-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <button type="button" id="btn-an-csv" class="btn btn-outline btn-sm">⬇️ Export CSV</button>
+      <button type="button" id="btn-an-refresh" class="btn-primary">Refresh</button>
+    </div>
+  </div>
+
+  <div id="an-error-box" class="alert-box alert-error" style="display: none;"></div>
+
+  <div id="an-workspace" style="display: none;">
+    <!-- Filters -->
+    <div class="card" style="margin-bottom: 1.35rem;">
+      <div class="bp-toolbar" style="margin-bottom: 0;">
+        <div class="bp-toolbar-filters">
+          <select id="an-class-select" class="form-input" style="max-width: 195px;" aria-label="Select Class">
+            <option value="">Select Class</option>
+          </select>
+          <select id="an-section-select" class="form-input" style="max-width: 175px;" aria-label="Select Section">
+            <option value="">All Sections</option>
+          </select>
+          <select id="an-session-select" class="form-input" style="max-width: 145px;" aria-label="Select Session">
+            <option value="">Select Session</option>
+          </select>
+          <select id="an-exam-select" class="form-input" style="max-width: 215px;" aria-label="Select Exam Type">
+            <option value="all">All Exams Combined</option>
+            <option value="final">Annual Final Exam</option>
+            <option value="term">Mid-Term Exam</option>
+            <option value="class_test">Class Test</option>
+          </select>
+        </div>
+        <span id="an-cache-pill" class="badge badge-muted">Live</span>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" style="margin-bottom: 1.35rem;">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Appeared (Pass / Fail)</div>
+          <div class="kpi-value" id="an-kpi-appeared">0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">🧑‍🎓</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Overall Pass Rate</div>
+          <div class="kpi-value" id="an-kpi-passrate">0%</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">✅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Average GPA</div>
+          <div class="kpi-value" id="an-kpi-gpa">0.00</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">🎓</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Average Score</div>
+          <div class="kpi-value" id="an-kpi-avgpct">0%</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">📈</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Highest / Lowest Total</div>
+          <div class="kpi-value" id="an-kpi-range">0 / 0</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">🎯</div>
+      </div>
+    </div>
+
+    <div id="an-loading" class="card empty-state" style="display: none;">Aggregating examination analytics...</div>
+    <div id="an-nodata" class="card empty-state" style="display: none;">No exam results recorded for this class, session, and exam filter yet.</div>
+
+    <div id="an-content" class="an-stack" style="display: none;">
+      <!-- Previous Session Comparison -->
+      <div id="an-prev-session-card" class="card" style="display: none;">
+        <div class="module-card-header" style="margin-bottom: 0.9rem;">
+          <h2 class="section-title" style="margin: 0;">📅 Session-over-Session Comparison</h2>
+          <span id="an-prev-session-badge" class="badge badge-info"></span>
+        </div>
+        <div id="an-prev-session-body" class="an-delta-row"></div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="an-charts-grid">
+        <div class="card">
+          <div class="module-card-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title" style="margin: 0;">📚 Subject Averages &amp; Pass Rates</h2>
+          </div>
+          <div class="an-chart-wrap">
+            <canvas id="chart-an-subjects"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="module-card-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title" style="margin: 0;">🎯 GPA &amp; Grade Distribution</h2>
+          </div>
+          <div class="an-chart-wrap">
+            <canvas id="chart-an-distribution"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="module-card-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title" style="margin: 0;">📈 Exam Progression Trend</h2>
+          </div>
+          <div class="an-chart-wrap">
+            <canvas id="chart-an-trend"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="module-card-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title" style="margin: 0;">🏫 Section Comparison</h2>
+          </div>
+          <div class="an-chart-wrap">
+            <canvas id="chart-an-sections"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subject Analysis Table (Hardest to Easiest) -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 1rem;">
+          <h2 class="section-title" style="margin: 0;">🔍 Subject Analysis (Ranked Hardest to Easiest)</h2>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Difficulty</th>
+                <th>Subject</th>
+                <th>Appeared</th>
+                <th>Fail Count</th>
+                <th>Pass Rate</th>
+                <th>Avg %</th>
+                <th>Highest %</th>
+                <th>Lowest %</th>
+              </tr>
+            </thead>
+            <tbody id="an-subjects-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section Comparison Table -->
+      <div class="card">
+        <div class="module-card-header" style="margin-bottom: 1rem;">
+          <h2 class="section-title" style="margin: 0;">🏫 Section Breakdown</h2>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Section</th>
+                <th>Appeared</th>
+                <th>Passed</th>
+                <th>Failed</th>
+                <th>Pass Rate</th>
+                <th>Avg GPA</th>
+                <th>Avg %</th>
+                <th>High / Low Total</th>
+              </tr>
+            </thead>
+            <tbody id="an-sections-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/analytics.js?v=20261205"></script>
+{{template "footer" .}}
