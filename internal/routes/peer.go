@@ -2,23 +2,49 @@ package routes
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/user/vidya-pathsala/internal/handlers"
+	"github.com/user/vidya-pathsala/internal/middleware"
+	"github.com/user/vidya-pathsala/internal/models"
+	"github.com/user/vidya-pathsala/internal/services"
 	"gorm.io/gorm"
 )
 
 // RegisterPeerRoutes registers Peer Tutor Matching endpoints.
 //
-// Planned Endpoints:
-// GET  /api/peer/me                    - Current student profile, weak subjects & eligibility
-// PUT  /api/peer/profile               - Opt-in/out & availability update per subject
-// GET  /api/peer/suggestions           - Suggested eligible same-class tutors for subject_id
-// GET  /api/peer/requests              - Incoming or outgoing tutoring requests
-// POST /api/peer/requests              - Create peer tutor request
-// POST /api/peer/requests/:id/accept   - Accept incoming request (tutor)
-// POST /api/peer/requests/:id/decline  - Decline incoming request (tutor)
-// POST /api/peer/requests/:id/cancel   - Cancel outgoing request (requester)
-// POST /api/peer/requests/:id/complete - Mark accepted session completed
+// Endpoints:
+// GET  /api/peer/me                    - Current student profile, weak subjects & eligibility (student)
+// PUT  /api/peer/profile               - Opt-in/out & availability update per subject (student)
+// GET  /api/peer/suggestions           - Suggested eligible same-class tutors (student)
+// GET  /api/peer/requests              - Incoming or outgoing tutoring requests (student)
+// POST /api/peer/requests              - Create peer tutor request (student)
+// POST /api/peer/requests/:id/accept   - Accept incoming request (tutor student)
+// POST /api/peer/requests/:id/decline  - Decline incoming request (tutor student)
+// POST /api/peer/requests/:id/cancel   - Cancel outgoing request (requester student)
+// POST /api/peer/requests/:id/complete - Mark accepted session completed (student)
 // GET  /api/peer/stats                 - Aggregate peer tutoring statistics (admin, teacher)
 // GET  /peer-tutor                     - Peer Tutor Matching web page
 func RegisterPeerRoutes(rg *gin.RouterGroup, db *gorm.DB) {
-	// Implemented in Step 3.
+	cfg := services.LoadPeerConfig()
+	repo := services.NewGORMPeerRepository(db)
+	svc := services.NewPeerService(repo, cfg)
+	handler := handlers.NewPeerHandler(svc)
+
+	studentOnly := rg.Group("", middleware.RequireRole(models.RoleStudent))
+	studentOnly.GET("/peer/me", handler.GetMe)
+	studentOnly.PUT("/peer/profile", handler.UpdateProfile)
+	studentOnly.GET("/peer/suggestions", handler.GetSuggestions)
+	studentOnly.GET("/peer/requests", handler.ListRequests)
+	studentOnly.POST("/peer/requests", handler.CreateRequest)
+	studentOnly.POST("/peer/requests/:id/accept", handler.AcceptRequest)
+	studentOnly.POST("/peer/requests/:id/decline", handler.DeclineRequest)
+	studentOnly.POST("/peer/requests/:id/cancel", handler.CancelRequest)
+	studentOnly.POST("/peer/requests/:id/complete", handler.CompleteRequest)
+
+	staffOnly := rg.Group("", middleware.RequireRole(models.RoleAdmin, models.RoleTeacher))
+	staffOnly.GET("/peer/stats", handler.GetStats)
+
+	engine := getEngine(rg)
+	if engine != nil {
+		engine.GET("/peer-tutor", handler.ServePeerPage)
+	}
 }
