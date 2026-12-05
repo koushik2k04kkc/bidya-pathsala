@@ -14,7 +14,6 @@ import (
 )
 
 // Register registers all static files, HTML templates, public routes, and pre-wires feature route groups.
-// Developers adding new features will implement their respective RegisterXRoutes file and never need to edit this file.
 func Register(r *gin.Engine, db *gorm.DB) {
 	cfg, err := config.Load()
 	var jwtSecret string
@@ -109,5 +108,5 @@ func Register(r *gin.Engine, db *gorm.DB) {
 	RegisterEngageRoutes(api, db)
 	RegisterFeedbackRoutes(api, db)
 	RegisterChatbotRoutes(api, db)
-	RegisterCanteenRoutes(r, db)
+	RegisterLibraryRoutes(r, db)
 }
