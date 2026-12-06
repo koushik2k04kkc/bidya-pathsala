@@ -31,7 +31,7 @@
   <div class="lf-header">
     <div>
       <h1 class="lf-title">🔎 Campus Lost &amp; Found</h1>
-      <p class="lf-sub">Browse Lost or Found items separately, submit a report, or claim your belongings.</p>
+      <p class="lf-sub">Browse Lost or Found items separately, submit a report, or claim found belongings.</p>
     </div>
     <a href="/lost-found/admin" class="lf-btn lf-btn-dark">⚙️ Auto-Match &amp; Admin Desk</a>
   </div>
@@ -115,7 +115,7 @@
         <div style="font-size:0.8rem; opacity:0.78;">📍 {{.Location}} · By <strong>{{.ReporterName}}</strong></div>
         {{if .Description}}<p style="font-size:0.84rem; opacity:0.85; margin:0.5rem 0;">{{.Description}}</p>{{end}}
 
-        {{if eq .Status "Open"}}
+        {{if and (eq .Status "Open") (eq .Type "Found")}}
         <details style="margin-top:0.65rem;">
           <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:#4f46e5;">✋ Claim This Item</summary>
           <form action="/lost-found/claim" method="POST" style="margin-top:0.6rem; padding-top:0.6rem; border-top:1px solid rgba(128,128,128,0.15);">
