@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{if .title}}{{.title}}{{else if .Title}}{{.Title}}{{else}}বিদ্যা পাঠশালা - স্মার্ট স্কুল ম্যানেজমেন্ট{{end}}</title>
-  <link rel="icon" type="image/png" href="/static/img/logo.png?v=20261206">
+  <link rel="icon" type="image/png" href="/static/img/logo.png?v=20261206d">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
       document.documentElement.setAttribute("data-theme", theme);
     })();
   </script>
-  <link rel="stylesheet" href="/static/css/style.css?v=20261207e">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261207f">
   <script src="/static/js/auth.js?v=20261206"></script>
 </head>
 <body>
@@ -26,13 +26,9 @@
 {{define "nav"}}
 <header class="bp-topbar">
   <div class="bp-topbar-inner">
-    <!-- Brand with Custom Logo -->
+    <!-- Brand with Custom Transparent Logo -->
     <a href="/dashboard" class="bp-brand" aria-label="বিদ্যা পাঠশালা">
-      <img src="/static/img/emblem.png?v=20261206" alt="বিদ্যা পাঠশালা" class="bp-brand-logo">
-      <div class="bp-brand-copy">
-        <span class="bp-brand-name">বিদ্যা পাঠশালা</span>
-        <span class="bp-brand-sub">জ্ঞানের আলোয় গড়ি ভবিষ্যৎ</span>
-      </div>
+      <img src="/static/img/logo.png?v=20261206d" alt="বিদ্যা পাঠশালা" class="bp-brand-logo">
     </a>
 
     <!-- Spacious Single-Row Top Navigation -->
