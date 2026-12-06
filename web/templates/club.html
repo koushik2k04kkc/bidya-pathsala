@@ -1,473 +1,211 @@
 {{template "header" .}}
 {{template "nav" .}}
 
-<style>
-  .clubs-container {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 3rem;
-  }
-  .clubs-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  .clubs-title {
-    margin: 0;
-    font-size: 1.6rem;
-  }
-  .clubs-subtitle {
-    margin: 0.25rem 0 0;
-    color: #555;
-    font-size: 0.95rem;
-  }
-  .alert-box {
-    display: block;
-    padding: 0.85rem 1rem;
-    border-radius: 6px;
-    margin-bottom: 1.25rem;
-    font-weight: 500;
-  }
-  .alert-success {
-    background: #e6f4ea;
-    color: #137333;
-    border: 1px solid #b7e1cd;
-  }
-  .alert-error {
-    background: #fce8e6;
-    color: #c5221f;
-    border: 1px solid #f6aea9;
-  }
-  .clubs-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.65fr;
-    gap: 1.5rem;
-    align-items: start;
-  }
-  @media (max-width: 900px) {
-    .clubs-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  .club-card {
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 1.25rem;
-    margin-bottom: 1.25rem;
-  }
-  .club-card h2 {
-    margin: 0 0 1rem;
-    font-size: 1.15rem;
-  }
-  .form-group {
-    margin-bottom: 0.85rem;
-  }
-  .form-group label {
-    display: block;
-    font-size: 0.88rem;
-    font-weight: 600;
-    margin-bottom: 0.3rem;
-  }
-  .form-control {
-    width: 100%;
-    padding: 0.48rem 0.65rem;
-    border: 1px solid #c8c8c8;
-    border-radius: 6px;
-    font-size: 0.92rem;
-    box-sizing: border-box;
-  }
-  .btn-submit {
-    background: #1a73e8;
-    color: #fff;
-    border: none;
-    padding: 0.58rem 1.05rem;
-    border-radius: 6px;
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .btn-secondary {
-    background: #f1f3f4;
-    color: #202124;
-    border: 1px solid #dadce0;
-    padding: 0.45rem 0.85rem;
-    border-radius: 6px;
-    font-size: 0.88rem;
-    text-decoration: none;
-    display: inline-block;
-    cursor: pointer;
-  }
-  .btn-danger-sm {
-    background: #fff;
-    color: #c5221f;
-    border: 1px solid #f6aea9;
-    padding: 0.22rem 0.55rem;
-    border-radius: 5px;
-    font-size: 0.78rem;
-    cursor: pointer;
-  }
-  .btn-status-sm {
-    background: #fff;
-    color: #1a73e8;
-    border: 1px solid #aecbfa;
-    padding: 0.25rem 0.55rem;
-    border-radius: 5px;
-    font-size: 0.78rem;
-    cursor: pointer;
-  }
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    align-items: center;
-    margin-bottom: 1rem;
-  }
-  .club-item {
-    border: 1px solid #e6e6e6;
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1rem;
-    background: #fafafa;
-  }
-  .club-item:last-child {
-    margin-bottom: 0;
-  }
-  .club-item-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.45rem;
-  }
-  .club-name {
-    font-size: 1.05rem;
-    font-weight: 700;
-    margin: 0;
-  }
-  .badge {
-    display: inline-block;
-    padding: 0.18rem 0.55rem;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 600;
-  }
-  .badge-category {
-    background: #e8f0fe;
-    color: #1967d2;
-  }
-  .badge-upcoming {
-    background: #e8f0fe;
-    color: #1967d2;
-    text-transform: uppercase;
-  }
-  .badge-completed {
-    background: #e6f4ea;
-    color: #137333;
-    text-transform: uppercase;
-  }
-  .badge-cancelled {
-    background: #fce8e6;
-    color: #c5221f;
-    text-transform: uppercase;
-  }
-  .member-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-top: 0.6rem;
-  }
-  .member-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    background: #fff;
-    border: 1px solid #dcdcdc;
-    border-radius: 999px;
-    padding: 0.2rem 0.55rem;
-    font-size: 0.82rem;
-  }
-  .events-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
-  }
-  .events-table th,
-  .events-table td {
-    padding: 0.6rem 0.5rem;
-    border-bottom: 1px solid #ececec;
-    text-align: left;
-    vertical-align: middle;
-  }
-  .events-table th {
-    background: #f8f9fa;
-    font-weight: 600;
-  }
-</style>
+<main class="container" style="max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem;">
+  <style>
+    .cl-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .cl-title { font-size: 1.55rem; font-weight: 800; margin: 0; }
+    .cl-sub { font-size: 0.9rem; opacity: 0.75; margin: 0.25rem 0 0; }
+    .cl-alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 600; }
+    .cl-alert-ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #059669; }
+    .cl-alert-err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #dc2626; }
+    .cl-card { background: var(--card-bg, #ffffff); border: 1px solid rgba(128,128,128,0.18); border-radius: 12px; padding: 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 1.25rem; }
+    [data-theme="dark"] .cl-card { background: #1e293b; }
+    .cl-card-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.9rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .cl-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.2rem; }
+    .cl-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+    .cl-btn { padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; border: 1px solid rgba(128,128,128,0.25); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; color: inherit; background: transparent; }
+    .cl-btn-primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .cl-btn-dark { background: #1e293b; color: #fff; border-color: #334155; }
+    .cl-btn-sm { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+    .cl-chip { padding: 0.28rem 0.7rem; border-radius: 99px; font-size: 0.76rem; font-weight: 600; text-decoration: none; border: 1px solid rgba(128,128,128,0.28); color: inherit; }
+    .cl-chip.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .cl-input, .cl-select { padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); background: transparent; color: inherit; font-size: 0.85rem; box-sizing: border-box; font-family: inherit; }
+    .cl-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 99px; font-size: 0.73rem; font-weight: 700; background: rgba(79,70,229,0.12); color: #4f46e5; }
+    .cl-badge-green { background: rgba(5,150,105,0.12); color: #059669; }
+    .cl-badge-amber { background: rgba(217,119,6,0.12); color: #d97706; }
+    .cl-badge-red { background: rgba(220,38,38,0.12); color: #dc2626; }
+    .cl-badge-purple { background: rgba(147,51,234,0.12); color: #9333ea; }
+    .cl-bar-bg { height: 8px; border-radius: 99px; background: rgba(128,128,128,0.18); overflow: hidden; margin: 0.35rem 0; }
+    .cl-bar-fill { height: 100%; border-radius: 99px; background: #4f46e5; transition: width 0.3s ease; }
+    .cl-poll-opt { width: 100%; text-align: left; padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid rgba(128,128,128,0.25); background: transparent; color: inherit; cursor: pointer; margin-bottom: 0.5rem; }
+    .cl-poll-opt.active { border-color: #4f46e5; background: rgba(79,70,229,0.08); }
+  </style>
 
-<main class="clubs-container">
-  <div class="clubs-header">
+  <div class="cl-header">
     <div>
-      <h1 class="clubs-title">Clubs &amp; Events Hub</h1>
-      <p class="clubs-subtitle">Manage student clubs, memberships, and campus events</p>
+      <h1 class="cl-title">🎭 Campus Clubs &amp; Events (Student View)</h1>
+      <p class="cl-sub">Explore this month's seminars &amp; competitions, register for events, and request to join clubs.</p>
     </div>
-    <a href="/dashboard" class="btn-secondary">&larr; Back to Dashboard</a>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
+      <form method="GET" action="/clubs" style="margin: 0;">
+        <input type="hidden" name="event_type" value="{{.EventTypeFilter}}">
+        <select name="category" class="cl-select" onchange="this.form.submit()">
+          <option value="">All Categories</option>
+          <option value="Technology" {{if eq .CategoryFilter "Technology"}}selected{{end}}>Technology</option>
+          <option value="Science" {{if eq .CategoryFilter "Science"}}selected{{end}}>Science</option>
+          <option value="Culture" {{if eq .CategoryFilter "Culture"}}selected{{end}}>Culture</option>
+          <option value="Sports" {{if eq .CategoryFilter "Sports"}}selected{{end}}>Sports</option>
+          <option value="Debate" {{if eq .CategoryFilter "Debate"}}selected{{end}}>Debate</option>
+          <option value="General" {{if eq .CategoryFilter "General"}}selected{{end}}>General</option>
+        </select>
+      </form>
+      <a href="/clubs/admin" class="cl-btn cl-btn-dark">⚙️ Moderator / Admin Desk</a>
+    </div>
   </div>
 
-  {{if .Message}}
-  <div class="alert-box alert-success">{{.Message}}</div>
-  {{end}}
+  {{if .Message}}<div class="cl-alert cl-alert-ok">{{.Message}}</div>{{end}}
+  {{if .Error}}<div class="cl-alert cl-alert-err">{{.Error}}</div>{{end}}
 
-  {{if .Error}}
-  <div class="alert-box alert-error">{{.Error}}</div>
-  {{end}}
-
-  <div class="clubs-grid">
-    <!-- Left Column: Forms -->
-    <div>
-      <!-- 1. Create Club -->
-      <section class="club-card">
-        <h2>Create New Club</h2>
-        <form action="/clubs" method="POST">
-          <div class="form-group">
-            <label for="club_name">Club Name *</label>
-            <input type="text" id="club_name" name="name" class="form-control" placeholder="e.g. Science &amp; Robotics Club" required>
-          </div>
-
-          <div class="form-group">
-            <label for="club_category">Category *</label>
-            <select id="club_category" name="category" class="form-control">
-              <option value="Science & Tech">Science &amp; Tech</option>
-              <option value="Cultural">Cultural</option>
-              <option value="Sports">Sports</option>
-              <option value="Debate & Literature">Debate &amp; Literature</option>
-              <option value="Social Welfare">Social Welfare</option>
-              <option value="General">General</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="coordinator_id">Teacher Coordinator (Optional)</label>
-            <select id="coordinator_id" name="coordinator_id" class="form-control">
-              <option value="">Not assigned</option>
-              {{range .Teachers}}
-              <option value="{{.ID}}">
-                #{{.ID}}{{if .User}} - {{.User.Name}}{{end}}
-              </option>
-              {{end}}
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="club_description">Description (Optional)</label>
-            <textarea id="club_description" name="description" rows="2" class="form-control" placeholder="Brief summary of club activities"></textarea>
-          </div>
-
-          <button type="submit" class="btn-submit">Create Club</button>
-        </form>
-      </section>
-
-      <!-- 2. Add Club Member -->
-      <section class="club-card">
-        <h2>Add Member to Club</h2>
-        <form action="/clubs/members" method="POST">
-          <div class="form-group">
-            <label for="member_club_id">Select Club *</label>
-            <select id="member_club_id" name="club_id" class="form-control" required>
-              <option value="">Choose a club</option>
-              {{range .Clubs}}
-              <option value="{{.ID}}">{{.Name}} ({{.Category}})</option>
-              {{end}}
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="member_user_id">Select User / Student *</label>
-            <select id="member_user_id" name="user_id" class="form-control" required>
-              <option value="">Choose a user</option>
-              {{range .Users}}
-              <option value="{{.ID}}">#{{.ID}} - {{.Name}} ({{.Role}})</option>
-              {{end}}
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="member_role">Club Role</label>
-            <select id="member_role" name="role" class="form-control">
-              <option value="member">Member</option>
-              <option value="lead">Club Lead</option>
-            </select>
-          </div>
-
-          <button type="submit" class="btn-submit">Add Member</button>
-        </form>
-      </section>
-
-      <!-- 3. Create Club Event -->
-      <section class="club-card">
-        <h2>Schedule Club Event</h2>
-        <form action="/clubs/events" method="POST">
-          <div class="form-group">
-            <label for="event_club_id">Hosting Club *</label>
-            <select id="event_club_id" name="club_id" class="form-control" required>
-              <option value="">Choose hosting club</option>
-              {{range .Clubs}}
-              <option value="{{.ID}}">{{.Name}}</option>
-              {{end}}
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="event_title">Event Title *</label>
-            <input type="text" id="event_title" name="title" class="form-control" placeholder="e.g. Inter-Class Science Fair" required>
-          </div>
-
-          <div class="form-group">
-            <label for="event_date">Event Date &amp; Time *</label>
-            <input type="datetime-local" id="event_date" name="event_date" class="form-control" required>
-          </div>
-
-          <div class="form-group">
-            <label for="event_location">Venue / Location (Optional)</label>
-            <input type="text" id="event_location" name="location" class="form-control" placeholder="e.g. School Auditorium">
-          </div>
-
-          <div class="form-group">
-            <label for="event_description">Event Details (Optional)</label>
-            <textarea id="event_description" name="description" rows="2" class="form-control" placeholder="Agenda or participation rules"></textarea>
-          </div>
-
-          <button type="submit" class="btn-submit">Create Event</button>
-        </form>
-      </section>
+  <!-- Next 30 Days Roadmap (Workshops, Seminars, Competitions) -->
+  <div class="cl-card" style="border-color: rgba(79,70,229,0.35);">
+    <div class="cl-card-title">
+      <span>🗓️ This Month's Schedule (Workshops, Seminars &amp; Competitions)</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+        <a href="/clubs?category={{.CategoryFilter}}" class="cl-chip {{if eq .EventTypeFilter ""}}active{{end}}">All</a>
+        <a href="/clubs?category={{.CategoryFilter}}&event_type=Workshop" class="cl-chip {{if eq .EventTypeFilter "Workshop"}}active{{end}}">Workshops</a>
+        <a href="/clubs?category={{.CategoryFilter}}&event_type=Seminar" class="cl-chip {{if eq .EventTypeFilter "Seminar"}}active{{end}}">Seminars</a>
+        <a href="/clubs?category={{.CategoryFilter}}&event_type=Competition" class="cl-chip {{if eq .EventTypeFilter "Competition"}}active{{end}}">Competitions</a>
+      </div>
     </div>
+    <div class="cl-grid-3">
+      {{range .NextMonthEvents}}
+      <div style="padding: 0.95rem; border-radius: 10px; border: 1px solid rgba(128,128,128,0.18); display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem;">
+            <span class="cl-badge {{if eq .Event.EventType "Competition"}}cl-badge-red{{else if eq .Event.EventType "Seminar"}}cl-badge-purple{{else}}cl-badge-amber{{end}}">{{.Event.EventType}}</span>
+            <span class="cl-badge cl-badge-green">⏳ {{.CountdownLabel}}</span>
+          </div>
+          <div style="font-weight: 800; font-size: 0.96rem;">{{.Event.Title}}</div>
+          <div style="font-size: 0.78rem; opacity: 0.78; margin-top: 0.2rem;">
+            🏛️ {{if .Event.Club}}{{.Event.Club.Name}}{{end}} · 📍 {{.Event.Location}}
+          </div>
+          <div style="font-size: 0.78rem; opacity: 0.75; margin-top: 0.15rem;">
+            🕒 {{.Event.EventDate.Format "02 Jan 2006, 03:04 PM"}} · {{.SeatsLeft}} seats left
+          </div>
+          <div class="cl-bar-bg">
+            <div class="cl-bar-fill" style="width: {{.FillPercent}}%; background: {{if .IsFull}}#dc2626{{else}}#059669{{end}};"></div>
+          </div>
+        </div>
+        <div>
+          {{if .UserPassCode}}
+            <span class="cl-badge cl-badge-green">🎟️ Pass: {{.UserPassCode}}</span>
+          {{else if not .IsFull}}
+            <form action="/clubs/events/{{.Event.ID}}/rsvp" method="POST" style="margin:0;">
+              <button type="submit" class="cl-btn cl-btn-primary cl-btn-sm" style="width:100%; justify-content:center;">✋ Register Now</button>
+            </form>
+          {{else}}
+            <span class="cl-badge cl-badge-red">Housefull</span>
+          {{end}}
+        </div>
+      </div>
+      {{else}}
+      <div style="opacity: 0.68; font-size: 0.88rem;">No seminars, workshops, or competitions scheduled for the next 30 days.</div>
+      {{end}}
+    </div>
+  </div>
 
-    <!-- Right Column: Clubs Directory & Events Board -->
-    <div>
-      <!-- Clubs Directory -->
-      <section class="club-card">
-        <h2>Active Clubs</h2>
+  <!-- Active Campus Clubs (Request to Join) -->
+  <div class="cl-card">
+    <h2 class="cl-card-title">🏛️ Explore &amp; Join Campus Clubs ({{len .Clubs}})</h2>
+    <div class="cl-grid-2">
+      {{range .Clubs}}
+      <div style="padding: 1rem; border-radius: 10px; border: 1px solid rgba(128,128,128,0.18);">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+          <div>
+            <h3 style="margin: 0; font-size: 1.05rem;">{{.Name}}</h3>
+            <div style="font-size: 0.78rem; opacity: 0.75; margin-top: 0.2rem;">
+              Coordinator: {{if and .Coordinator .Coordinator.User}}{{.Coordinator.User.Name}}{{else}}Unassigned{{end}} · {{len .Members}} Members
+            </div>
+          </div>
+          <span class="cl-badge">{{.Category}}</span>
+        </div>
+        <p style="font-size: 0.85rem; opacity: 0.85; margin: 0.6rem 0;">{{.Description}}</p>
 
-        <form action="/clubs" method="GET" class="filter-bar">
-          <label for="filter_category">Category:</label>
-          <select id="filter_category" name="category" class="form-control" style="max-width: 210px;">
-            <option value="">All Categories</option>
-            <option value="Science & Tech" {{if eq .CategoryFilter "Science & Tech"}}selected{{end}}>Science &amp; Tech</option>
-            <option value="Cultural" {{if eq .CategoryFilter "Cultural"}}selected{{end}}>Cultural</option>
-            <option value="Sports" {{if eq .CategoryFilter "Sports"}}selected{{end}}>Sports</option>
-            <option value="Debate & Literature" {{if eq .CategoryFilter "Debate & Literature"}}selected{{end}}>Debate &amp; Literature</option>
-            <option value="Social Welfare" {{if eq .CategoryFilter "Social Welfare"}}selected{{end}}>Social Welfare</option>
-            <option value="General" {{if eq .CategoryFilter "General"}}selected{{end}}>General</option>
-          </select>
-          <button type="submit" class="btn-secondary">Filter</button>
-          {{if .CategoryFilter}}
-          <a href="/clubs" class="btn-secondary">Clear</a>
+        <form action="/clubs/join-requests" method="POST" style="display: flex; gap: 0.45rem; margin-top: 0.75rem;">
+          <input type="hidden" name="club_id" value="{{.ID}}">
+          <input type="text" name="note" class="cl-input" placeholder="Why do you want to join? (optional)" style="flex: 1;">
+          <button type="submit" class="cl-btn cl-btn-primary cl-btn-sm" style="white-space: nowrap;">+ Request Join</button>
+        </form>
+      </div>
+      {{else}}
+      <div style="opacity: 0.65;">No clubs available right now.</div>
+      {{end}}
+    </div>
+  </div>
+
+  <!-- Live Club Polls -->
+  {{if .Polls}}
+  <div class="cl-card">
+    <h2 class="cl-card-title">📊 Live Club Polls (Click to Vote)</h2>
+    <div class="cl-grid-2">
+      {{range .Polls}}
+      <div style="padding: 1rem; border-radius: 10px; border: 1px solid rgba(128,128,128,0.18);">
+        <div style="font-size: 0.76rem; font-weight: 700; color: #4f46e5; margin-bottom: 0.25rem;">{{if .Poll.Club}}{{.Poll.Club.Name}}{{end}}</div>
+        <div style="font-weight: 700; margin-bottom: 0.75rem;">{{.Poll.Question}}</div>
+        <form action="/clubs/polls/{{.Poll.ID}}/vote" method="POST">
+          <button type="submit" name="choice" value="A" class="cl-poll-opt {{if eq .UserChoice "A"}}active{{end}}">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600;">
+              <span>A. {{.Poll.OptionA}}</span><span>{{.PctA}}% ({{.VotesA}})</span>
+            </div>
+            <div class="cl-bar-bg"><div class="cl-bar-fill" style="width: {{.PctA}}%;"></div></div>
+          </button>
+          <button type="submit" name="choice" value="B" class="cl-poll-opt {{if eq .UserChoice "B"}}active{{end}}">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600;">
+              <span>B. {{.Poll.OptionB}}</span><span>{{.PctB}}% ({{.VotesB}})</span>
+            </div>
+            <div class="cl-bar-bg"><div class="cl-bar-fill" style="width: {{.PctB}}%; background:#059669;"></div></div>
+          </button>
+          {{if .Poll.OptionC}}
+          <button type="submit" name="choice" value="C" class="cl-poll-opt {{if eq .UserChoice "C"}}active{{end}}">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600;">
+              <span>C. {{.Poll.OptionC}}</span><span>{{.PctC}}% ({{.VotesC}})</span>
+            </div>
+            <div class="cl-bar-bg"><div class="cl-bar-fill" style="width: {{.PctC}}%; background:#d97706;"></div></div>
+          </button>
           {{end}}
         </form>
+        <div style="font-size: 0.75rem; opacity: 0.68; text-align: right;">Total votes: {{.TotalVotes}}</div>
+      </div>
+      {{end}}
+    </div>
+  </div>
+  {{end}}
 
-        {{if .Clubs}}
-          {{range .Clubs}}
-          <div class="club-item">
-            <div class="club-item-header">
-              <h3 class="club-name">{{.Name}}</h3>
-              <span class="badge badge-category">{{.Category}}</span>
-            </div>
-            {{if .Description}}
-            <p style="margin: 0.3rem 0 0.5rem; color: #444; font-size: 0.9rem;">{{.Description}}</p>
-            {{end}}
-            <div style="font-size: 0.84rem; color: #555;">
-              <strong>Coordinator:</strong>
-              {{if and .Coordinator .Coordinator.User}}
-                {{.Coordinator.User.Name}} (#{{.CoordinatorID}})
-              {{else if .CoordinatorID}}
-                Teacher #{{.CoordinatorID}}
-              {{else}}
-                Not assigned
-              {{end}}
-              &bull; <strong>Members:</strong> {{len .Members}}
-              &bull; <strong>Events:</strong> {{len .Events}}
-            </div>
-
-            {{if .Members}}
-            <div class="member-chips">
-              {{range .Members}}
-              <span class="member-chip">
-                <span>
-                  {{if .User}}{{.User.Name}}{{else}}User #{{.UserID}}{{end}}
-                  ({{.Role}})
-                </span>
-                <form action="/clubs/members/{{.ID}}/remove" method="POST" style="display: inline; margin: 0;">
-                  <button type="submit" class="btn-danger-sm" title="Remove member">&times;</button>
-                </form>
-              </span>
-              {{end}}
-            </div>
-            {{end}}
+  <!-- Club Hall of Fame & Leaderboard -->
+  <div class="cl-grid-2">
+    <div class="cl-card" style="border-color: rgba(217,119,6,0.35);">
+      <h2 class="cl-card-title">🏅 Club Hall of Fame</h2>
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        {{range .Achievements}}
+        <div style="padding: 0.8rem; border-radius: 10px; border: 1px solid rgba(217,119,6,0.25); background: rgba(217,119,6,0.04);">
+          <span class="cl-badge cl-badge-amber">🏆 {{.Award}}</span>
+          <div style="font-weight: 800; font-size: 0.94rem; margin-top: 0.35rem;">{{.Title}}</div>
+          <div style="font-size: 0.78rem; opacity: 0.8; margin-top: 0.15rem;">
+            {{if .Club}}<strong>{{.Club.Name}}</strong>{{end}}{{if .EventName}} · {{.EventName}}{{end}} · {{.AchievedDate.Format "02 Jan 2006"}}
           </div>
-          {{end}}
-        {{else}}
-        <p style="color: #666; margin: 0;">No clubs found. Create the first club from the left panel.</p>
-        {{end}}
-      </section>
-
-      <!-- Club Events Board -->
-      <section class="club-card">
-        <h2>Club Events Schedule</h2>
-        {{if .Events}}
-        <div style="overflow-x: auto;">
-          <table class="events-table">
-            <thead>
-              <tr>
-                <th>Event</th>
-                <th>Club</th>
-                <th>Date &amp; Time</th>
-                <th>Venue</th>
-                <th>Status</th>
-                <th>Update</th>
-              </tr>
-            </thead>
-            <tbody>
-              {{range .Events}}
-              <tr>
-                <td>
-                  <strong>{{.Title}}</strong>
-                  {{if .Description}}<div style="font-size: 0.8rem; color: #666;">{{.Description}}</div>{{end}}
-                </td>
-                <td>{{if .Club}}{{.Club.Name}}{{else}}#{{.ClubID}}{{end}}</td>
-                <td>{{.EventDate.Format "2006-01-02 15:04"}}</td>
-                <td>{{if .Location}}{{.Location}}{{else}}-{{end}}</td>
-                <td>
-                  {{if eq .Status "completed"}}
-                  <span class="badge badge-completed">Completed</span>
-                  {{else if eq .Status "cancelled"}}
-                  <span class="badge badge-cancelled">Cancelled</span>
-                  {{else}}
-                  <span class="badge badge-upcoming">Upcoming</span>
-                  {{end}}
-                </td>
-                <td>
-                  <form action="/clubs/events/{{.ID}}/status" method="POST" style="display: flex; gap: 0.3rem; align-items: center; margin: 0;">
-                    <select name="status" class="form-control" style="padding: 0.22rem 0.4rem; font-size: 0.8rem; width: auto;">
-                      <option value="upcoming" {{if eq .Status "upcoming"}}selected{{end}}>Upcoming</option>
-                      <option value="completed" {{if eq .Status "completed"}}selected{{end}}>Completed</option>
-                      <option value="cancelled" {{if eq .Status "cancelled"}}selected{{end}}>Cancelled</option>
-                    </select>
-                    <button type="submit" class="btn-status-sm">Save</button>
-                  </form>
-                </td>
-              </tr>
-              {{end}}
-            </tbody>
-          </table>
         </div>
         {{else}}
-        <p style="color: #666; margin: 0;">No club events scheduled yet.</p>
+        <div style="opacity: 0.65; font-size: 0.86rem;">No club achievements recorded yet.</div>
         {{end}}
-      </section>
+      </div>
+    </div>
+
+    <div class="cl-card">
+      <h2 class="cl-card-title">🏆 Most Active Clubs Leaderboard</h2>
+      <div style="display: flex; flex-direction: column; gap: 0.7rem;">
+        {{range $i, $rk := .Leaderboard}}
+        <div style="padding: 0.75rem; border-radius: 10px; border: 1px solid rgba(128,128,128,0.16); display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-weight: 800;">#{{if eq $i 0}}1 🥇{{else if eq $i 1}}2 🥈{{else if eq $i 2}}3 🥉{{else}}{{$i}}{{end}} {{$rk.ClubName}}</div>
+            <div style="font-size: 0.78rem; opacity: 0.72;">{{$rk.MemberCount}} members · {{$rk.EventCount}} events · {{$rk.AchievementCount}} awards</div>
+          </div>
+          <span class="cl-badge cl-badge-green">{{$rk.Score}} pts</span>
+        </div>
+        {{else}}
+        <div style="opacity: 0.65; font-size: 0.86rem;">No ranking data yet.</div>
+        {{end}}
+      </div>
     </div>
   </div>
 </main>
