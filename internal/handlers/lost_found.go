@@ -222,11 +222,22 @@ func (h *LostFoundHandler) SubmitClaimForm(c *gin.Context) {
 		c.Redirect(http.StatusSeeOther, "/lost-found?error="+url.QueryEscape("Invalid item ID"))
 		return
 	}
+
+	var item models.LostFoundItem
+	if err := h.DB.First(&item, uint(itemID64)).Error; err != nil {
+		c.Redirect(http.StatusSeeOther, "/lost-found?error="+url.QueryEscape("Item not found"))
+		return
+	}
+	if item.Type != models.LFTypeFound {
+		c.Redirect(http.StatusSeeOther, "/lost-found?error="+url.QueryEscape("Only Found items can be claimed"))
+		return
+	}
+
 	name := strings.TrimSpace(c.PostForm("claimant_name"))
 	phone := strings.TrimSpace(c.PostForm("claimant_phone"))
 	proof := strings.TrimSpace(c.PostForm("proof_note"))
 	if name == "" || proof == "" {
-		c.Redirect(http.StatusSeeOther, "/lost-found?error="+url.QueryEscape("Name and ownership proof are required"))
+		c.Redirect(http.StatusSeeOther, "/lost-found?tab=Found&error="+url.QueryEscape("Name and ownership proof are required"))
 		return
 	}
 
@@ -238,7 +249,7 @@ func (h *LostFoundHandler) SubmitClaimForm(c *gin.Context) {
 		Status:        models.LFClaimPending,
 	}
 	h.DB.Create(&claim)
-	c.Redirect(http.StatusSeeOther, "/lost-found?success="+url.QueryEscape("Claim submitted for admin verification!"))
+	c.Redirect(http.StatusSeeOther, "/lost-found?tab=Found&success="+url.QueryEscape("Claim submitted for admin verification!"))
 }
 
 func (h *LostFoundHandler) ReviewClaimForm(c *gin.Context) {
@@ -250,20 +261,57 @@ func (h *LostFoundHandler) ReviewClaimForm(c *gin.Context) {
 	action := strings.TrimSpace(c.PostForm("action"))
 
 	var claim models.ItemClaim
-	if err := h.DB.First(&claim, uint(claimID64)).Error; err != nil {
+	if err := h.DB.Preload("Item").First(&claim, uint(claimID64)).Error; err != nil {
 		c.Redirect(http.StatusSeeOther, "/lost-found/admin?error="+url.QueryEscape("Claim not found"))
 		return
 	}
 	if action == "approve" {
 		claim.Status = models.LFClaimApproved
 		h.DB.Save(&claim)
+
+		// Mark the claimed Found item as Returned
 		h.DB.Model(&models.LostFoundItem{}).Where("id = ?", claim.ItemID).Update("status", models.LFStatusReturned)
-		c.Redirect(http.StatusSeeOther, "/lost-found/admin?success="+url.QueryEscape("Claim approved & item marked as Returned!"))
+
+		// Also auto-return the best matching open Lost item (if score >= 50)
+		if claim.Item != nil {
+			var openLost []models.LostFoundItem
+			h.DB.Where("type = ? AND status = ?", models.LFTypeLost, models.LFStatusOpen).Find(&openLost)
+			bestID := uint(0)
+			bestScore := 49
+			for _, l := range openLost {
+				sc, _ := computeMatchScore(l, *claim.Item)
+				if sc > bestScore {
+					bestScore = sc
+					bestID = l.ID
+				}
+			}
+			if bestID > 0 {
+				h.DB.Model(&models.LostFoundItem{}).Where("id = ?", bestID).Update("status", models.LFStatusReturned)
+			}
+		}
+
+		c.Redirect(http.StatusSeeOther, "/lost-found/admin?success="+url.QueryEscape("Claim approved & matching Lost/Found items marked as Returned!"))
 		return
 	}
 	claim.Status = models.LFClaimRejected
 	h.DB.Save(&claim)
 	c.Redirect(http.StatusSeeOther, "/lost-found/admin?success="+url.QueryEscape("Claim rejected"))
+}
+
+// ApproveMatchForm marks both matched Lost and Found items as Returned together
+func (h *LostFoundHandler) ApproveMatchForm(c *gin.Context) {
+	lostID64, err1 := strconv.ParseUint(c.PostForm("lost_id"), 10, 64)
+	foundID64, err2 := strconv.ParseUint(c.PostForm("found_id"), 10, 64)
+	if err1 != nil || err2 != nil || lostID64 == 0 || foundID64 == 0 {
+		c.Redirect(http.StatusSeeOther, "/lost-found/admin?error="+url.QueryEscape("Invalid match pair"))
+		return
+	}
+
+	h.DB.Model(&models.LostFoundItem{}).
+		Where("id IN ?", []uint{uint(lostID64), uint(foundID64)}).
+		Update("status", models.LFStatusReturned)
+
+	c.Redirect(http.StatusSeeOther, "/lost-found/admin?success="+url.QueryEscape("Match approved! Both Lost & Found items marked as Returned."))
 }
 
 func (h *LostFoundHandler) MarkReturnedForm(c *gin.Context) {
