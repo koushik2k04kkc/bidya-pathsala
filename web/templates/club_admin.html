@@ -229,7 +229,7 @@
           </select>
         </div>
         <div class="ca-field">
-          <label class="ca-label">Faculty Coordinator</label>
+          <label class="ca-label">Faculty Coordinator ({{len .Teachers}} faculty)</label>
           <select name="coordinator_id" class="ca-select">
             <option value="">-- Select Teacher --</option>
             {{range .Teachers}}
@@ -288,9 +288,12 @@
           </select>
         </div>
         <div class="ca-field">
-          <label class="ca-label">Select User</label>
-          <select name="user_id" class="ca-select" required>
-            {{range .Users}}<option value="{{.ID}}">{{.Name}} ({{.Role}})</option>{{end}}
+          <label class="ca-label">Search &amp; Select Student / User ({{len .Users}} total)</label>
+          <input type="text" id="member-search-input" class="ca-input" placeholder="Type name or role to filter 500+ users..." style="margin-bottom: 0.4rem;">
+          <select name="user_id" id="member-user-select" class="ca-select" size="5" required>
+            {{range .Users}}
+            <option value="{{.ID}}">{{.Name}} ({{.Role}}) — ID #{{.ID}}</option>
+            {{end}}
           </select>
         </div>
         <div class="ca-field">
@@ -325,6 +328,25 @@
       {{end}}
     </div>
   </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById("member-search-input");
+      var selectEl = document.getElementById("member-user-select");
+      if (!searchInput || !selectEl) return;
+
+      var allOptions = Array.from(selectEl.options);
+      searchInput.addEventListener("input", function () {
+        var q = searchInput.value.trim().toLowerCase();
+        selectEl.innerHTML = "";
+        allOptions.forEach(function (opt) {
+          if (!q || opt.text.toLowerCase().includes(q)) {
+            selectEl.appendChild(opt);
+          }
+        });
+      });
+    })();
+  </script>
 </main>
 
 {{template "footer" .}}
