@@ -112,7 +112,7 @@ func Register(r *gin.Engine, db *gorm.DB) {
 	RegisterLibraryRoutes(r, db)
 	RegisterCanteenRoutes(r, db)
 	RegisterDoubtRoutes(r, db)
-	RegisterStudyTrackerRoutes(r, db)
+	RegisterHomeworkRoutes(api, db)
 	RegisterNoticeRoutes(r, db)
 	RegisterLostFoundRoutes(r, db)
 }
