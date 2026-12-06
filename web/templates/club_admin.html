@@ -1,0 +1,330 @@
+{{template "header" .}}
+{{template "nav" .}}
+
+<main class="container" style="max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem;">
+  <style>
+    .ca-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .ca-title { font-size: 1.55rem; font-weight: 800; margin: 0; }
+    .ca-sub { font-size: 0.9rem; opacity: 0.75; margin: 0.25rem 0 0; }
+    .ca-alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 600; }
+    .ca-alert-ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #059669; }
+    .ca-alert-err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #dc2626; }
+    .ca-card { background: var(--card-bg, #ffffff); border: 1px solid rgba(128,128,128,0.18); border-radius: 12px; padding: 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 1.25rem; }
+    [data-theme="dark"] .ca-card { background: #1e293b; }
+    .ca-card-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.9rem; display: flex; justify-content: space-between; align-items: center; }
+    .ca-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.2rem; }
+    .ca-btn { padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; border: 1px solid rgba(128,128,128,0.25); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; color: inherit; background: transparent; }
+    .ca-btn-primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .ca-btn-green { background: #059669; color: #fff; border-color: #059669; }
+    .ca-btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
+    .ca-btn-red { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .ca-btn-sm { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+    .ca-input, .ca-select, .ca-textarea { width: 100%; padding: 0.5rem 0.7rem; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); background: transparent; color: inherit; font-size: 0.86rem; box-sizing: border-box; font-family: inherit; }
+    .ca-field { margin-bottom: 0.7rem; }
+    .ca-label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.25rem; opacity: 0.82; }
+    .ca-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 99px; font-size: 0.73rem; font-weight: 700; background: rgba(79,70,229,0.12); color: #4f46e5; }
+    .ca-badge-green { background: rgba(5,150,105,0.12); color: #059669; }
+    .ca-badge-amber { background: rgba(217,119,6,0.12); color: #d97706; }
+    .ca-badge-red { background: rgba(220,38,38,0.12); color: #dc2626; }
+    .ca-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .ca-table th { text-align: left; font-size: 0.74rem; text-transform: uppercase; opacity: 0.65; padding: 0.6rem; border-bottom: 1px solid rgba(128,128,128,0.2); }
+    .ca-table td { padding: 0.65rem 0.6rem; border-bottom: 1px solid rgba(128,128,128,0.12); vertical-align: middle; }
+  </style>
+
+  <div class="ca-header">
+    <div>
+      <h1 class="ca-title">⚙️ Club Moderator &amp; Admin Desk</h1>
+      <p class="ca-sub">Approve join requests, manage or cancel events, publish polls, and record club achievements.</p>
+    </div>
+    <a href="/clubs" class="ca-btn ca-btn-primary">← Back to Student View</a>
+  </div>
+
+  {{if .Message}}<div class="ca-alert ca-alert-ok">{{.Message}}</div>{{end}}
+  {{if .Error}}<div class="ca-alert ca-alert-err">{{.Error}}</div>{{end}}
+
+  <!-- Pending Join Requests -->
+  <div class="ca-card" style="border-color: rgba(217,119,6,0.4);">
+    <h2 class="ca-card-title" style="color: #d97706;">🔔 Pending Club Join Requests ({{len .JoinRequests}})</h2>
+    <div style="overflow-x: auto;">
+      <table class="ca-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Requested Club</th>
+            <th>Note</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .JoinRequests}}
+          <tr>
+            <td style="font-weight: 700;">{{if .User}}{{.User.Name}}{{else}}User #{{.UserID}}{{end}}</td>
+            <td>{{if .Club}}{{.Club.Name}}{{end}}</td>
+            <td>{{if .Note}}{{.Note}}{{else}}<span style="opacity:0.6;">No note</span>{{end}}</td>
+            <td style="text-align: right; white-space: nowrap;">
+              <form action="/clubs/join-requests/{{.ID}}/review" method="POST" style="display: inline;">
+                <button type="submit" name="action" value="approve" class="ca-btn ca-btn-green ca-btn-sm">Approve</button>
+                <button type="submit" name="action" value="reject" class="ca-btn ca-btn-red ca-btn-sm">Reject</button>
+              </form>
+            </td>
+          </tr>
+          {{else}}
+          <tr>
+            <td colspan="4" style="text-align: center; padding: 1.25rem; opacity: 0.65;">No pending join requests right now.</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Manage Events (Update / Cancel) -->
+  <div class="ca-card">
+    <h2 class="ca-card-title">📅 Manage Scheduled Events (Update / Cancel)</h2>
+    <div style="overflow-x: auto;">
+      <table class="ca-table">
+        <thead>
+          <tr>
+            <th>Event &amp; Type</th>
+            <th>Club &amp; Date</th>
+            <th>Seats</th>
+            <th>Status</th>
+            <th style="text-align: right;">Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .EventViews}}
+          <tr>
+            <td>
+              <div style="font-weight: 700;">{{.Event.Title}}</div>
+              <span class="ca-badge">{{.Event.EventType}}</span>
+            </td>
+            <td>
+              <div>{{if .Event.Club}}{{.Event.Club.Name}}{{end}}</div>
+              <div style="font-size: 0.78rem; opacity: 0.75;">{{.Event.EventDate.Format "02 Jan 2006, 03:04 PM"}}</div>
+            </td>
+            <td>{{.SeatsTaken}} / {{.Event.MaxSeats}}</td>
+            <td>
+              <span class="ca-badge {{if eq .Event.Status "upcoming"}}ca-badge-green{{else if eq .Event.Status "cancelled"}}ca-badge-red{{else}}ca-badge-amber{{end}}">{{.Event.Status}}</span>
+            </td>
+            <td style="text-align: right; white-space: nowrap;">
+              <form action="/clubs/events/{{.Event.ID}}/status" method="POST" style="display: inline-flex; gap: 0.35rem; margin: 0;">
+                <select name="status" class="ca-select" style="width: auto; padding: 0.28rem 0.5rem; font-size: 0.78rem;">
+                  <option value="upcoming" {{if eq .Event.Status "upcoming"}}selected{{end}}>Upcoming</option>
+                  <option value="completed" {{if eq .Event.Status "completed"}}selected{{end}}>Completed</option>
+                  <option value="cancelled" {{if eq .Event.Status "cancelled"}}selected{{end}}>Cancelled</option>
+                </select>
+                <button type="submit" class="ca-btn ca-btn-primary ca-btn-sm">Save</button>
+              </form>
+            </td>
+          </tr>
+          {{else}}
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 1.25rem; opacity: 0.65;">No events scheduled yet.</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Creation Forms Grid -->
+  <div class="ca-grid-2">
+    <!-- Schedule Event -->
+    <div class="ca-card">
+      <h2 class="ca-card-title">📅 Schedule Workshop / Seminar / Competition</h2>
+      <form action="/clubs/events" method="POST">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+          <div class="ca-field">
+            <label class="ca-label">Select Club</label>
+            <select name="club_id" class="ca-select" required>
+              {{range .Clubs}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+            </select>
+          </div>
+          <div class="ca-field">
+            <label class="ca-label">Event Type</label>
+            <select name="event_type" class="ca-select">
+              <option value="Workshop">Workshop</option>
+              <option value="Seminar">Seminar</option>
+              <option value="Competition">Competition</option>
+              <option value="Meetup">Meetup</option>
+            </select>
+          </div>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Event Title</label>
+          <input type="text" name="title" class="ca-input" placeholder="e.g., Inter-School Coding Competition" required>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+          <div class="ca-field">
+            <label class="ca-label">Date &amp; Time</label>
+            <input type="datetime-local" name="event_date" class="ca-input" required>
+          </div>
+          <div class="ca-field">
+            <label class="ca-label">Max Seats</label>
+            <input type="number" name="max_seats" class="ca-input" value="40" min="1" required>
+          </div>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Location</label>
+          <input type="text" name="location" class="ca-input" placeholder="e.g., Auditorium / Lab 2">
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Description</label>
+          <textarea name="description" rows="2" class="ca-textarea"></textarea>
+        </div>
+        <button type="submit" class="ca-btn ca-btn-green" style="width:100%; justify-content:center;">Publish Event</button>
+      </form>
+    </div>
+
+    <!-- Record Club Achievement -->
+    <div class="ca-card">
+      <h2 class="ca-card-title">🏅 Record Club Achievement (+10 pts)</h2>
+      <form action="/clubs/achievements" method="POST">
+        <div class="ca-field">
+          <label class="ca-label">Select Club</label>
+          <select name="club_id" class="ca-select" required>
+            {{range .Clubs}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Achievement Title</label>
+          <input type="text" name="title" class="ca-input" placeholder="e.g., Line Follower Robot Project" required>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+          <div class="ca-field">
+            <label class="ca-label">Award / Position</label>
+            <input type="text" name="award" class="ca-input" placeholder="e.g., Champion / 1st Runner-up" required>
+          </div>
+          <div class="ca-field">
+            <label class="ca-label">Date</label>
+            <input type="date" name="achieved_date" class="ca-input" required>
+          </div>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Competition / Event Name</label>
+          <input type="text" name="event_name" class="ca-input" placeholder="e.g., Sylhet Inter-School Tech Fest 2026">
+        </div>
+        <button type="submit" class="ca-btn ca-btn-amber" style="width:100%; justify-content:center;">Add to Hall of Fame</button>
+      </form>
+    </div>
+
+    <!-- Create Club -->
+    <div class="ca-card">
+      <h2 class="ca-card-title">➕ Create New Club</h2>
+      <form action="/clubs" method="POST">
+        <div class="ca-field">
+          <label class="ca-label">Club Name</label>
+          <input type="text" name="name" class="ca-input" placeholder="e.g., Robotics & AI Club" required>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Category</label>
+          <select name="category" class="ca-select">
+            <option value="Technology">Technology</option>
+            <option value="Science">Science</option>
+            <option value="Culture">Culture</option>
+            <option value="Sports">Sports</option>
+            <option value="Debate">Debate</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Faculty Coordinator</label>
+          <select name="coordinator_id" class="ca-select">
+            <option value="">-- Select Teacher --</option>
+            {{range .Teachers}}
+            <option value="{{.ID}}">{{if .User}}{{.User.Name}}{{else}}Teacher #{{.ID}}{{end}}</option>
+            {{end}}
+          </select>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Description</label>
+          <textarea name="description" rows="2" class="ca-textarea"></textarea>
+        </div>
+        <button type="submit" class="ca-btn ca-btn-primary" style="width:100%; justify-content:center;">Create Club</button>
+      </form>
+    </div>
+
+    <!-- Launch Live Poll -->
+    <div class="ca-card">
+      <h2 class="ca-card-title">📊 Launch Live Club Poll</h2>
+      <form action="/clubs/polls" method="POST">
+        <div class="ca-field">
+          <label class="ca-label">Select Club</label>
+          <select name="club_id" class="ca-select" required>
+            {{range .Clubs}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Poll Question</label>
+          <input type="text" name="question" class="ca-input" placeholder="e.g., Next Friday workshop topic?" required>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Option A</label>
+          <input type="text" name="option_a" class="ca-input" required>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Option B</label>
+          <input type="text" name="option_b" class="ca-input" required>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Option C (Optional)</label>
+          <input type="text" name="option_c" class="ca-input">
+        </div>
+        <button type="submit" class="ca-btn ca-btn-primary" style="width:100%; justify-content:center;">Launch Poll</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Members & Achievements -->
+  <div class="ca-grid-2">
+    <div class="ca-card">
+      <h2 class="ca-card-title">👤 Add Member Directly</h2>
+      <form action="/clubs/members" method="POST">
+        <div class="ca-field">
+          <label class="ca-label">Select Club</label>
+          <select name="club_id" class="ca-select" required>
+            {{range .Clubs}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Select User</label>
+          <select name="user_id" class="ca-select" required>
+            {{range .Users}}<option value="{{.ID}}">{{.Name}} ({{.Role}})</option>{{end}}
+          </select>
+        </div>
+        <div class="ca-field">
+          <label class="ca-label">Role</label>
+          <select name="role" class="ca-select">
+            <option value="member">Member</option>
+            <option value="lead">Club Lead / Moderator</option>
+          </select>
+        </div>
+        <button type="submit" class="ca-btn ca-btn-green" style="width:100%; justify-content:center;">Add Member</button>
+      </form>
+    </div>
+
+    <div class="ca-card">
+      <h2 class="ca-card-title">👥 Manage Club Members</h2>
+      {{range .Clubs}}
+      <div style="margin-bottom: 0.75rem; padding-bottom: 0.65rem; border-bottom: 1px solid rgba(128,128,128,0.14);">
+        <div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 0.35rem;">{{.Name}} ({{len .Members}})</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+          {{range .Members}}
+          <span style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.55rem; border-radius: 99px; font-size: 0.75rem; background: rgba(128,128,128,0.12);">
+            {{if .User}}{{.User.Name}}{{else}}User #{{.UserID}}{{end}} ({{.Role}})
+            <form action="/clubs/members/{{.ID}}/remove" method="POST" style="display: inline; margin: 0;">
+              <button type="submit" title="Remove" style="background:none; border:none; color:#dc2626; cursor:pointer; font-weight:800; padding:0;">×</button>
+            </form>
+          </span>
+          {{else}}
+          <span style="font-size: 0.78rem; opacity: 0.6;">No members yet</span>
+          {{end}}
+        </div>
+      </div>
+      {{end}}
+    </div>
+  </div>
+</main>
+
+{{template "footer" .}}
