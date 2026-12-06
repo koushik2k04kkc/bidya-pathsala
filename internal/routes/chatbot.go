@@ -28,6 +28,7 @@ func RegisterChatbotRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	allowed := rg.Group("", middleware.RequireRole(models.RoleStudent, models.RoleTeacher, models.RoleAdmin))
 	allowed.GET("/chat/status", handler.GetStatus)
 	allowed.POST("/chat", handler.SendMessage)
+	allowed.POST("/chat/parse-file", handler.ParseFile)
 
 	engine := getEngine(rg)
 	if engine != nil {

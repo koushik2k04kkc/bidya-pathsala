@@ -42,11 +42,45 @@ type OpenAIToolCall struct {
 	Function OpenAIToolCallFunction `json:"function"`
 }
 
+type OpenAIImageURL struct {
+	URL    string `json:"url"`
+	Detail string `json:"detail,omitempty"`
+}
+
+type OpenAIContentPart struct {
+	Type     string          `json:"type"` // "text" | "image_url"
+	Text     string          `json:"text,omitempty"`
+	ImageURL *OpenAIImageURL `json:"image_url,omitempty"`
+}
+
 type OpenAIMessage struct {
-	Role       string           `json:"role"` // system | user | assistant | tool
-	Content    string           `json:"content,omitempty"`
-	ToolCalls  []OpenAIToolCall `json:"tool_calls,omitempty"`
-	ToolCallID string           `json:"tool_call_id,omitempty"`
+	Role       string              `json:"role"` // system | user | assistant | tool
+	Content    string              `json:"content,omitempty"`
+	Parts      []OpenAIContentPart `json:"-"`
+	ToolCalls  []OpenAIToolCall    `json:"tool_calls,omitempty"`
+	ToolCallID string              `json:"tool_call_id,omitempty"`
+}
+
+func (m OpenAIMessage) MarshalJSON() ([]byte, error) {
+	if len(m.Parts) > 0 {
+		type multiMsg struct {
+			Role  string              `json:"role"`
+			Parts []OpenAIContentPart `json:"content"`
+		}
+		return json.Marshal(multiMsg{Role: m.Role, Parts: m.Parts})
+	}
+	type plainMsg struct {
+		Role       string           `json:"role"`
+		Content    string           `json:"content,omitempty"`
+		ToolCalls  []OpenAIToolCall `json:"tool_calls,omitempty"`
+		ToolCallID string           `json:"tool_call_id,omitempty"`
+	}
+	return json.Marshal(plainMsg{
+		Role:       m.Role,
+		Content:    m.Content,
+		ToolCalls:  m.ToolCalls,
+		ToolCallID: m.ToolCallID,
+	})
 }
 
 type OpenAIChatRequest struct {

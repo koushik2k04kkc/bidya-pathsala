@@ -19,6 +19,7 @@
   let maxInputChars = 500;
   let dailyLimit = 30;
   let lastFailedPrompt = "";
+  let pendingAttachment = null; // { kind, file_name, image_data_url, document_text }
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -54,12 +55,40 @@
     box.style.display = "flex";
   }
 
-  function addBubble(role, text, suggestions = []) {
+  function setAttachment(att) {
+    pendingAttachment = att || null;
+    const bar = document.getElementById("chat-attach-preview");
+    const lbl = document.getElementById("chat-attach-label");
+    if (!bar || !lbl) return;
+    if (!pendingAttachment) {
+      bar.style.display = "none";
+      lbl.textContent = "";
+      const fi = document.getElementById("chat-file-input");
+      if (fi) fi.value = "";
+      return;
+    }
+    const icon = pendingAttachment.kind === "image" ? "🖼️" : "📄";
+    lbl.textContent = `${icon} Attached: ${pendingAttachment.file_name}`;
+    bar.style.display = "flex";
+  }
+
+  function addBubble(role, text, suggestions = [], imagePreviewURL = "") {
     const box = document.getElementById("chat-messages");
     if (!box) return;
 
     const row = el("div", `chat-bubble-row ${role === "user" ? "user" : "assistant"}`);
     const bubble = el("div", `chat-bubble ${role === "user" ? "user" : "assistant"}`);
+    if (imagePreviewURL && imagePreviewURL.startsWith("data:image/")) {
+      const img = document.createElement("img");
+      img.src = imagePreviewURL;
+      img.alt = "Attached image";
+      img.style.maxWidth = "220px";
+      img.style.maxHeight = "180px";
+      img.style.borderRadius = "8px";
+      img.style.display = "block";
+      img.style.marginBottom = "0.5rem";
+      bubble.appendChild(img);
+    }
     appendMultilineSafeText(bubble, text);
 
     if (role !== "user" && Array.isArray(suggestions) && suggestions.length) {
@@ -98,13 +127,42 @@
       document.getElementById("chat-char-count").textContent = `${input.value.length} / ${maxInputChars}`;
     });
 
+    const fileInput = document.getElementById("chat-file-input");
+    document.getElementById("btn-chat-attach")?.addEventListener("click", () => fileInput?.click());
+    document.getElementById("btn-chat-clear-attach")?.addEventListener("click", () => setAttachment(null));
+    fileInput?.addEventListener("change", async () => {
+      const file = fileInput.files ? fileInput.files[0] : null;
+      if (!file) return;
+      showError("");
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        const token = typeof Auth !== "undefined" && Auth.getToken ? Auth.getToken() : "";
+        const res = await fetch("/api/chat/parse-file", {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: fd,
+        });
+        const parsed = await res.json();
+        if (!res.ok) {
+          showError(parsed.error || "Unable to read attached file.");
+          fileInput.value = "";
+          return;
+        }
+        setAttachment(parsed);
+      } catch (_) {
+        showError("Failed uploading file for assistant.");
+      }
+    });
+
     document.getElementById("chat-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const val = input.value.trim();
-      if (!val) return;
+      if (!val && !pendingAttachment) return;
+      const promptText = val || `Please analyze this ${pendingAttachment?.kind === "image" ? "image" : "document"} (${pendingAttachment?.file_name || ""}).`;
       input.value = "";
       document.getElementById("chat-char-count").textContent = `0 / ${maxInputChars}`;
-      await sendPrompt(val, true);
+      await sendPrompt(promptText, true);
     });
 
     document.getElementById("btn-chat-retry")?.addEventListener("click", async () => {
@@ -116,9 +174,10 @@
     document.getElementById("btn-chat-clear")?.addEventListener("click", () => {
       chatHistory = [];
       lastFailedPrompt = "";
+      setAttachment(null);
       showError("");
       clearChildren(document.getElementById("chat-messages"));
-      addBubble("assistant", "Chat cleared! Ask any question about your Vidya Pathsala records.", []);
+      addBubble("assistant", "Chat cleared! Ask any question or attach an image/document.", []);
     });
 
     await loadStatus();
@@ -168,9 +227,12 @@
 
   async function sendPrompt(text, appendUser) {
     showError("");
+    const att = pendingAttachment;
     if (appendUser) {
-      addBubble("user", text, []);
+      const label = att && att.kind === "document" ? `📄 ${att.file_name}\n${text}` : text;
+      addBubble("user", label, [], att ? att.image_data_url || "" : "");
     }
+    setAttachment(null);
 
     const typing = document.getElementById("chat-typing");
     const sendBtn = document.getElementById("btn-chat-send");
@@ -178,12 +240,17 @@
     if (sendBtn) sendBtn.disabled = true;
 
     try {
+      const payload = {
+        message: text,
+        history: chatHistory,
+      };
+      if (att?.image_data_url) payload.image_data_url = att.image_data_url;
+      if (att?.document_name) payload.document_name = att.document_name;
+      if (att?.document_text) payload.document_text = att.document_text;
+
       const res = await Auth.fetchWithAuth("/api/chat", {
         method: "POST",
-        body: JSON.stringify({
-          message: text,
-          history: chatHistory,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (typing) typing.style.display = "none";
