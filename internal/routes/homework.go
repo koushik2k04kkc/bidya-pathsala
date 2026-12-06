@@ -18,6 +18,7 @@ func RegisterHomeworkRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	nonGate := rg.Group("", middleware.RequireRole(models.RoleAdmin, models.RoleTeacher, models.RoleStudent))
 	nonGate.GET("/homework/lookups", h.GetLookups)
 	nonGate.GET("/homework", h.ListAssignments)
+	nonGate.POST("/homework/upload", h.UploadImage)
 	nonGate.POST("/homework/:id/submit", h.SubmitHomework)
 
 	staffOnly := rg.Group("", middleware.RequireRole(models.RoleAdmin, models.RoleTeacher))

@@ -20,13 +20,14 @@ var (
 )
 
 type CreateHomeworkInput struct {
-	Title       string  `json:"title"`
-	Type        string  `json:"type"` // homework | assignment
-	ClassID     uint    `json:"class_id"`
-	SubjectID   uint    `json:"subject_id"`
-	Description string  `json:"description"`
-	DueDate     string  `json:"due_date"` // YYYY-MM-DD
-	MaxMarks    float64 `json:"max_marks"`
+	Title         string  `json:"title"`
+	Type          string  `json:"type"` // homework | assignment
+	ClassID       uint    `json:"class_id"`
+	SubjectID     uint    `json:"subject_id"`
+	Description   string  `json:"description"`
+	AttachmentURL string  `json:"attachment_url"`
+	DueDate       string  `json:"due_date"` // YYYY-MM-DD
+	MaxMarks      float64 `json:"max_marks"`
 }
 
 type SubmitHomeworkInput struct {
@@ -49,6 +50,7 @@ type HomeworkAssignmentView struct {
 	SubjectID         uint       `json:"subject_id"`
 	SubjectName       string     `json:"subject_name"`
 	Description       string     `json:"description"`
+	AttachmentURL     string     `json:"attachment_url,omitempty"`
 	DueDate           string     `json:"due_date"`
 	MaxMarks          float64    `json:"max_marks"`
 	IsOverdue         bool       `json:"is_overdue"`
@@ -164,19 +166,20 @@ func (r *GORMHomeworkRepository) GetStudentByUserID(userID uint) (*models.Studen
 
 func (r *GORMHomeworkRepository) ListAssignments(classID, subjectID uint, hwType string, studentID uint, today time.Time) ([]HomeworkAssignmentView, error) {
 	type rawRow struct {
-		ID          uint
-		Title       string
-		Type        string
-		ClassID     uint
-		ClassName   string
-		SubjectID   uint
-		SubjectName string
-		Description string
-		DueDate     time.Time
-		MaxMarks    float64
+		ID            uint
+		Title         string
+		Type          string
+		ClassID       uint
+		ClassName     string
+		SubjectID     uint
+		SubjectName   string
+		Description   string
+		AttachmentURL string
+		DueDate       time.Time
+		MaxMarks      float64
 	}
 	q := r.db.Table("homework_assignments a").
-		Select("a.id, a.title, a.type, a.class_id, COALESCE(c.name, '') AS class_name, a.subject_id, COALESCE(sub.name, '') AS subject_name, a.description, a.due_date, a.max_marks").
+		Select("a.id, a.title, a.type, a.class_id, COALESCE(c.name, '') AS class_name, a.subject_id, COALESCE(sub.name, '') AS subject_name, a.description, COALESCE(a.attachment_url, '') AS attachment_url, a.due_date, a.max_marks").
 		Joins("LEFT JOIN classes c ON c.id = a.class_id AND c.deleted_at IS NULL").
 		Joins("LEFT JOIN subjects sub ON sub.id = a.subject_id AND sub.deleted_at IS NULL").
 		Where("a.deleted_at IS NULL")
@@ -266,6 +269,7 @@ func (r *GORMHomeworkRepository) ListAssignments(classID, subjectID uint, hwType
 			SubjectID:         rw.SubjectID,
 			SubjectName:       rw.SubjectName,
 			Description:       rw.Description,
+			AttachmentURL:     rw.AttachmentURL,
 			DueDate:           dueDay.Format("2006-01-02"),
 			MaxMarks:          rw.MaxMarks,
 			IsOverdue:         dueDay.Before(todayDay),
@@ -392,6 +396,7 @@ func (s *HomeworkService) CreateAssignment(role string, userID uint, in CreateHo
 		SubjectID:     in.SubjectID,
 		TeacherUserID: userID,
 		Description:   strings.TrimSpace(in.Description),
+		AttachmentURL: strings.TrimSpace(in.AttachmentURL),
 		DueDate:       due,
 		MaxMarks:      in.MaxMarks,
 	}

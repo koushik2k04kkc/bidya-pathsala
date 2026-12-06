@@ -25,6 +25,7 @@ type HomeworkAssignment struct {
 	Subject       *Subject       `gorm:"foreignKey:SubjectID" json:"subject,omitempty"`
 	TeacherUserID uint           `gorm:"not null;index" json:"teacher_user_id"`
 	Description   string         `gorm:"type:text" json:"description"`
+	AttachmentURL string         `gorm:"size:500" json:"attachment_url,omitempty"`
 	DueDate       time.Time      `gorm:"type:date;not null;index" json:"due_date"`
 	MaxMarks      float64        `gorm:"not null;default:20" json:"max_marks"`
 	CreatedAt     time.Time      `json:"created_at"`

@@ -155,6 +155,10 @@
           <label class="form-label" for="hw-in-desc">Instructions / Description</label>
           <textarea id="hw-in-desc" class="form-input" rows="3" placeholder="Explain chapters, questions, or submission instructions..."></textarea>
         </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="hw-in-file">Question Image / Photo (optional, PNG/JPG/WEBP, max 5MB)</label>
+          <input type="file" id="hw-in-file" class="form-input" accept="image/png,image/jpeg,image/webp">
+        </div>
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem;">
         <button type="button" class="btn btn-outline" id="btn-cancel-hw-create">Cancel</button>
@@ -174,7 +178,11 @@
     <form id="hw-submit-form">
       <div class="form-group">
         <label class="form-label" for="hw-sub-text">Answer / Notes</label>
-        <textarea id="hw-sub-text" class="form-input" rows="4" required placeholder="Write your homework solution or notes..."></textarea>
+        <textarea id="hw-sub-text" class="form-input" rows="4" placeholder="Write your homework solution or notes..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="hw-sub-file">Upload Answer Photo / Image (optional, PNG/JPG/WEBP, max 5MB)</label>
+        <input type="file" id="hw-sub-file" class="form-input" accept="image/png,image/jpeg,image/webp">
       </div>
       <div class="form-group">
         <label class="form-label" for="hw-sub-url">Attachment / Drive Link (optional)</label>

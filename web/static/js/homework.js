@@ -33,6 +33,55 @@
     }, 4000);
   }
 
+  function isSafeAttachmentURL(url) {
+    return typeof url === "string" && (url.startsWith("/static/uploads/") || url.startsWith("https://") || url.startsWith("http://"));
+  }
+
+  function renderAttachmentBlock(url, label) {
+    if (!isSafeAttachmentURL(url)) return null;
+    const wrap = el("div");
+    wrap.style.marginTop = "0.5rem";
+    const isImg = /\.(png|jpe?g|webp)$/i.test(url);
+    const link = el("a", "", "");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    if (isImg) {
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = label || "Attachment";
+      img.style.maxWidth = "100%";
+      img.style.maxHeight = "140px";
+      img.style.borderRadius = "6px";
+      img.style.display = "block";
+      img.style.marginBottom = "0.25rem";
+      img.style.border = "1px solid var(--border, #e2e8f0)";
+      link.appendChild(img);
+    }
+    link.appendChild(el("span", "text-muted", label || "View Attachment"));
+    wrap.appendChild(link);
+    return wrap;
+  }
+
+  async function uploadHomeworkImage(fileInputId) {
+    const inp = document.getElementById(fileInputId);
+    const file = inp && inp.files ? inp.files[0] : null;
+    if (!file) return "";
+    const fd = new FormData();
+    fd.append("file", file);
+    const token = typeof Auth !== "undefined" && Auth.getToken ? Auth.getToken() : "";
+    const res = await fetch("/api/homework/upload", {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: fd,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Image upload failed");
+    }
+    return data.url || "";
+  }
+
   function fillSelect(sel, items, defaultLabel, labelFn) {
     if (!sel) return;
     const prev = sel.value;
@@ -222,10 +271,19 @@
         top.appendChild(desc);
       }
 
+      if (a.attachment_url) {
+        const attNode = renderAttachmentBlock(a.attachment_url, "Question Image / Attachment");
+        if (attNode) top.appendChild(attNode);
+      }
+
       if (status === "submitted" || status === "graded") {
         const box = el("div", "hw-feedback-box");
         box.style.marginTop = "0.65rem";
-        box.appendChild(el("div", "", `Your Submission: ${a.my_submission_text || "(Attachment only)"}`));
+        box.appendChild(el("div", "", `Your Submission: ${a.my_submission_text || "(Image / Attachment)"}`));
+        if (a.my_attachment_url) {
+          const myAtt = renderAttachmentBlock(a.my_attachment_url, "Your Uploaded Photo");
+          if (myAtt) box.appendChild(myAtt);
+        }
         if (status === "graded") {
           const scoreLine = el("div", "", `Marks: ${a.my_marks_awarded} / ${a.max_marks}${a.my_feedback ? ` — Feedback: ${a.my_feedback}` : ""}`);
           scoreLine.style.fontWeight = "600";
@@ -292,7 +350,11 @@
       tr.appendChild(tdSt);
 
       const tdSub = el("td");
-      tdSub.textContent = rw.submission_text || (rw.attachment_url ? rw.attachment_url : "Not submitted yet");
+      tdSub.appendChild(el("div", "", rw.submission_text || (rw.attachment_url ? "(Image / Attachment)" : "Not submitted yet")));
+      if (rw.attachment_url) {
+        const subAtt = renderAttachmentBlock(rw.attachment_url, "Submitted Photo / Link");
+        if (subAtt) tdSub.appendChild(subAtt);
+      }
       tr.appendChild(tdSub);
 
       const tdGrade = el("td");
@@ -399,6 +461,13 @@
 
     document.getElementById("hw-create-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      let attachmentURL = "";
+      try {
+        attachmentURL = await uploadHomeworkImage("hw-in-file");
+      } catch (err) {
+        showToast(err.message || "Image upload failed.", true);
+        return;
+      }
       const payload = {
         title: document.getElementById("hw-in-title").value.trim(),
         type: document.getElementById("hw-in-type").value,
@@ -407,6 +476,7 @@
         due_date: document.getElementById("hw-in-due").value,
         max_marks: Number(document.getElementById("hw-in-marks").value),
         description: document.getElementById("hw-in-desc").value.trim(),
+        attachment_url: attachmentURL,
       };
       const res = await Auth.fetchWithAuth("/api/homework", {
         method: "POST",
@@ -426,9 +496,17 @@
 
     document.getElementById("hw-submit-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      let uploadedURL = "";
+      try {
+        uploadedURL = await uploadHomeworkImage("hw-sub-file");
+      } catch (err) {
+        showToast(err.message || "Image upload failed.", true);
+        return;
+      }
+      const urlVal = uploadedURL || document.getElementById("hw-sub-url").value.trim();
       const payload = {
         submission_text: document.getElementById("hw-sub-text").value.trim(),
-        attachment_url: document.getElementById("hw-sub-url").value.trim(),
+        attachment_url: urlVal,
       };
       if (isStaff) {
         payload.student_id = Number(document.getElementById("hw-preview-student")?.value || 0);
@@ -443,6 +521,7 @@
         return;
       }
       submitModal.classList.remove("open");
+      document.getElementById("hw-sub-file").value = "";
       showToast("Homework submitted successfully!");
       await loadAssignments();
     });

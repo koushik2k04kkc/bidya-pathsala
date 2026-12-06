@@ -1,8 +1,13 @@
 package handlers
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
+	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -158,4 +163,56 @@ func (h *HomeworkHandler) ServeHomeworkPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "homework.html", gin.H{
 		"title": "Homework & Assignment Tracker - বিদ্যা পাঠশালা",
 	})
+}
+
+// UploadImage handles POST /api/homework/upload for teacher question images or student answer photos (max 5MB).
+func (h *HomeworkHandler) UploadImage(c *gin.Context) {
+	file, _, err := c.Request.FormFile("file")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "image file is required"})
+		return
+	}
+	defer file.Close()
+
+	const maxBytes = 5 << 20
+	data, err := io.ReadAll(io.LimitReader(file, maxBytes+1))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "failed reading uploaded image"})
+		return
+	}
+	if len(data) == 0 || len(data) > maxBytes {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "image must be between 1 byte and 5 MB"})
+		return
+	}
+
+	mime := http.DetectContentType(data)
+	var ext string
+	switch mime {
+	case "image/png":
+		ext = ".png"
+	case "image/jpeg":
+		ext = ".jpg"
+	case "image/webp":
+		ext = ".webp"
+	default:
+		c.JSON(http.StatusBadRequest, gin.H{"error": "only PNG, JPEG, or WEBP images are allowed"})
+		return
+	}
+
+	uploadDir := filepath.Join("web", "static", "uploads", "homework")
+	if err := os.MkdirAll(uploadDir, 0755); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed creating upload directory"})
+		return
+	}
+
+	rnd := make([]byte, 12)
+	_, _ = rand.Read(rnd)
+	filename := hex.EncodeToString(rnd) + ext
+	destPath := filepath.Join(uploadDir, filename)
+	if err := os.WriteFile(destPath, data, 0644); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed saving uploaded image"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{"url": "/static/uploads/homework/" + filename})
 }
