@@ -32,8 +32,8 @@ func main() {
 	}
 
 	var cls models.Class
-	if err := db.Where("name = ?", "Class 8 Streaks").First(&cls).Error; err != nil {
-		cls = models.Class{Name: "Class 8 Streaks"}
+	if err := db.Where("name = ?", "Class 8 (B)").First(&cls).Error; err != nil {
+		cls = models.Class{Name: "Class 8 (B)"}
 		db.Create(&cls)
 	}
 	var secA models.Section
