@@ -133,6 +133,6 @@ func (h *TeacherHandler) GetLookups(c *gin.Context) {
 
 func (h *TeacherHandler) ServeTeachersPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "teachers.html", gin.H{
-		"title": "Teachers - Bidya Pathsala",
+		"title": "Teachers - বিদ্যা পাঠশালা",
 	})
 }

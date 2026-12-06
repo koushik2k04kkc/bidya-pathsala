@@ -163,6 +163,6 @@ func (h *EngageHandler) Recalculate(c *gin.Context) {
 // ServeAchievementsPage renders GET /achievements.
 func (h *EngageHandler) ServeAchievementsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "achievements.html", gin.H{
-		"title": "Study Streaks & Badges - Bidya Pathsala",
+		"title": "Study Streaks & Badges - বিদ্যা পাঠশালা",
 	})
 }

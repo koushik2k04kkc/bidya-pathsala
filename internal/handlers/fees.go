@@ -196,7 +196,7 @@ func (h *FeeHandler) ExportCSV(c *gin.Context) {
 // ServeFeesPage renders GET /fees.
 func (h *FeeHandler) ServeFeesPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "fees.html", gin.H{
-		"title":        "Fee Management & Receipts - Bidya Pathsala",
+		"title":        "Fee Management & Receipts - বিদ্যা পাঠশালা",
 		"payment_mode": h.cfg.PaymentMode,
 	})
 }

@@ -169,6 +169,6 @@ func (h *PeerHandler) GetStats(c *gin.Context) {
 // ServePeerPage renders GET /peer-tutor.
 func (h *PeerHandler) ServePeerPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "peer.html", gin.H{
-		"title": "Peer Tutor Matching - Bidya Pathsala",
+		"title": "Peer Tutor Matching - বিদ্যা পাঠশালা",
 	})
 }

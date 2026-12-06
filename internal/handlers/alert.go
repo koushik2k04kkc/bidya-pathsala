@@ -261,6 +261,6 @@ func (h *AlertHandler) GetSettings(c *gin.Context) {
 // ServeAlertsPage handles GET /alerts (admin HTML page).
 func (h *AlertHandler) ServeAlertsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "alerts.html", gin.H{
-		"title": "Parent Alert Engine - Bidya Pathsala",
+		"title": "Parent Alert Engine - বিদ্যা পাঠশালা",
 	})
 }

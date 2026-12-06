@@ -79,32 +79,35 @@ body {
 }
 
 .bp-brand-logo {
-  width: 38px;
-  height: 38px;
+  height: 56px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
   display: block;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.25));
 }
 
 .bp-brand-copy {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.22;
 }
 
 .bp-brand-name {
-  font-size: 1.08rem;
+  font-size: 1.14rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: var(--text-main);
+  white-space: nowrap;
 }
 
 .bp-brand-sub {
-  font-size: 0.68rem;
+  font-size: 0.73rem;
   font-weight: 600;
   color: var(--primary);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
 }
 
 /* Primary Nav Links + Dropdown Groups */
@@ -851,11 +854,14 @@ body {
 }
 
 .auth-logo {
-  width: 56px;
-  height: 56px;
+  height: 76px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  border-radius: 10px;
   margin: 0 auto 0.85rem;
   display: block;
-  filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.25));
+  filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.18));
 }
 
 .auth-header h1 {

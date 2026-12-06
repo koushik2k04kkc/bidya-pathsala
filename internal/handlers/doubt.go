@@ -44,7 +44,7 @@ func (h *DoubtHandler) renderDoubtBoard(c *gin.Context, templateName string, isT
 	subjects := []string{"All", "Mathematics", "Physics", "Chemistry", "Computer Science", "English", "Bangla"}
 
 	c.HTML(http.StatusOK, templateName, gin.H{
-		"Title":        "Smart Doubt Board - Bidya Pathsala",
+		"Title":        "Smart Doubt Board - বিদ্যা পাঠশালা",
 		"IsTeacher":    isTeacher,
 		"Stats":        stats,
 		"Doubts":       doubts,

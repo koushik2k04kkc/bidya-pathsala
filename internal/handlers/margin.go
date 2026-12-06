@@ -225,7 +225,7 @@ func (h *MarginHandler) FaceCheckIn(c *gin.Context) {
 // ServeMarginPage renders GET /margin
 func (h *MarginHandler) ServeMarginPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "margin.html", gin.H{
-		"Title": "Attendance Margin Calculator - Bidya Pathsala",
+		"Title": "Attendance Margin Calculator - বিদ্যা পাঠশালা",
 	})
 }
 

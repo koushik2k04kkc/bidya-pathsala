@@ -52,7 +52,7 @@ func (h *LibraryHandler) renderPage(c *gin.Context, templateName, basePath strin
 	categories := []string{"All", "Programming", "Mathematics", "Science", "Literature", "History"}
 
 	c.HTML(http.StatusOK, templateName, gin.H{
-		"Title":        "Smart Library - Bidya Pathsala",
+		"Title":        "Smart Library - বিদ্যা পাঠশালা",
 		"BasePath":     basePath,
 		"Stats":        stats,
 		"Books":        books,

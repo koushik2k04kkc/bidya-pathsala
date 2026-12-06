@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{if .title}}{{.title}}{{else if .Title}}{{.Title}}{{else}}Bidya Pathsala - Smart School Management{{end}}</title>
-  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg?v=20261205">
+  <title>{{if .title}}{{.title}}{{else if .Title}}{{.Title}}{{else}}বিদ্যা পাঠশালা - স্মার্ট স্কুল ম্যানেজমেন্ট{{end}}</title>
+  <link rel="icon" type="image/png" href="/static/img/logo.png?v=20261206d">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
       document.documentElement.setAttribute("data-theme", theme);
     })();
   </script>
-  <link rel="stylesheet" href="/static/css/style.css?v=20261207">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261207f">
   <script src="/static/js/auth.js?v=20261206"></script>
 </head>
 <body>
@@ -26,13 +26,9 @@
 {{define "nav"}}
 <header class="bp-topbar">
   <div class="bp-topbar-inner">
-    <!-- Brand with Custom Logo -->
-    <a href="/dashboard" class="bp-brand">
-      <img src="/static/img/logo.svg?v=20261205" alt="Bidya Pathsala Logo" class="bp-brand-logo">
-      <div class="bp-brand-copy">
-        <span class="bp-brand-name">Bidya Pathsala</span>
-        <span class="bp-brand-sub">Smart Campus</span>
-      </div>
+    <!-- Brand with Custom Transparent Logo -->
+    <a href="/dashboard" class="bp-brand" aria-label="বিদ্যা পাঠশালা">
+      <img src="/static/img/logo.png?v=20261206d" alt="বিদ্যা পাঠশালা" class="bp-brand-logo">
     </a>
 
     <!-- Spacious Single-Row Top Navigation -->
@@ -62,10 +58,10 @@
                 <span class="bp-dd-desc">Faculty directory &amp; subjects</span>
               </span>
             </a>
-            <a href="#results" class="bp-dropdown-link disabled" onclick="return false;">
+            <a href="/results" class="bp-dropdown-link" data-roles="admin,teacher,student">
               <span class="bp-dd-icon">📝</span>
               <span class="bp-dd-text">
-                <span class="bp-dd-title">Exams &amp; Results <span class="bp-soon-badge">Soon</span></span>
+                <span class="bp-dd-title">Exams &amp; Results</span>
                 <span class="bp-dd-desc">Marks entry &amp; 5.0 GPA grading</span>
               </span>
             </a>
@@ -305,6 +301,7 @@
         <span class="bp-kbd">Ctrl K</span>
       </button>
 
+      <button type="button" class="bp-theme-btn" id="btn-lang-toggle" title="বাংলায় পরিবর্তন করুন" aria-label="Toggle Language" style="width:auto;padding:0 0.55rem;font-size:0.78rem;font-weight:700;">বাংলা</button>
       <button type="button" class="bp-theme-btn" id="btn-theme-toggle" title="Toggle Dark / Light Mode" aria-label="Toggle Dark Mode">🌙</button>
 
       <div class="bp-user-chip">
@@ -331,6 +328,7 @@
     <div class="bp-mobile-group">
       <div class="bp-mobile-group-title">Academics &amp; Exams</div>
       <div class="bp-mobile-links">
+        <a href="/results" class="bp-mobile-link" data-roles="admin,teacher,student">📝 Exams &amp; Results</a>
         <a href="/forecast" class="bp-mobile-link" data-roles="admin,teacher,student">📈 Forecaster</a>
         <a href="/seating" class="bp-mobile-link" data-roles="admin,teacher,student">🪑 Seating Plan</a>
         <a href="/seating/halls" class="bp-mobile-link" data-roles="admin">🏛️ Exam Halls</a>
@@ -474,6 +472,7 @@
       { title: "Students Directory", icon: "🎒", group: "Directory", href: "/students", roles: "admin,teacher" },
       { title: "Teachers Directory", icon: "👨‍🏫", group: "Directory", href: "/teachers" },
       { title: "Fee Management", icon: "💳", group: "Directory", href: "/fees", roles: "admin,student" },
+      { title: "Exams & Results", icon: "📝", group: "Academics", href: "/results", roles: "admin,teacher,student" },
       { title: "Grade Forecaster", icon: "📈", group: "Academics", href: "/forecast" },
       { title: "Exam Seating Planner", icon: "🪑", group: "Academics", href: "/seating" },
       { title: "Exam Halls Setup", icon: "🏛️", group: "Academics", href: "/seating/halls", roles: "admin" },
@@ -580,11 +579,12 @@
     }
   })();
 </script>
+<script src="/static/js/i18n.js?v=20261206b"></script>
 {{end}}
 
 {{define "footer"}}
 <footer class="footer">
-  <p>&copy; 2026 Bidya Pathsala. All rights reserved. Smart School Management Platform.</p>
+  <p>&copy; 2026 বিদ্যা পাঠশালা। সর্বস্বত্ব সংরক্ষিত। স্মার্ট স্কুল ম্যানেজমেন্ট প্ল্যাটফর্ম।</p>
 </footer>
 </body>
 </html>

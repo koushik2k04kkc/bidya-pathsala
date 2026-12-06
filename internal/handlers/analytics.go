@@ -172,6 +172,6 @@ func (h *AnalyticsHandler) ExportCSV(c *gin.Context) {
 // ServeAnalyticsPage renders GET /analytics.
 func (h *AnalyticsHandler) ServeAnalyticsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "analytics.html", gin.H{
-		"title": "Result Analytics - Bidya Pathsala",
+		"title": "Result Analytics - বিদ্যা পাঠশালা",
 	})
 }

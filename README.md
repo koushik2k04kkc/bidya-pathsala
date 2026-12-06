@@ -13,7 +13,7 @@
 - [x] **Dashboard Shell** — Responsive interface with overview cards and navigation for all modules
 - [ ] **Student Management** — Enrollment, profiles, class/section assignment (`/api/students`)
 - [ ] **Teacher Management** — Profiles and subject assignment (`/api/teachers`)
-- [ ] **Exam & Result Management** — Marks entry, grade sheets, GPA calculation on 5.0 scale (`/api/results`)
+- [x] **Exam & Result Management** — Marks entry, grade sheets, GPA calculation on 5.0 scale (`/results`)
 - [x] **Fee Management & Receipts** — Monthly tuition billing, simulated online payment gateway, official PDF receipts, and public QR verification (`/fees`)
 
 ### Koushik's Modules

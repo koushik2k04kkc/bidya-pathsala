@@ -72,6 +72,6 @@ func (h *ChatbotHandler) SendMessage(c *gin.Context) {
 // ServeAssistantPage renders GET /assistant.
 func (h *ChatbotHandler) ServeAssistantPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "assistant.html", gin.H{
-		"title": "AI Assistant - Bidya Pathsala",
+		"title": "AI Assistant - বিদ্যা পাঠশালা",
 	})
 }

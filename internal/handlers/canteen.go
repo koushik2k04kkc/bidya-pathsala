@@ -46,7 +46,7 @@ func (h *CanteenHandler) ServeCanteenPage(c *gin.Context) {
 	}
 
 	c.HTML(http.StatusOK, "canteen.html", gin.H{
-		"Title":   "Smart Cashless Canteen - Bidya Pathsala",
+		"Title":   "Smart Cashless Canteen - বিদ্যা পাঠশালা",
 		"Code":    code,
 		"Menu":    items,
 		"Student": summary,
