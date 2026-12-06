@@ -120,6 +120,20 @@
                 <span class="bp-dd-desc">Past exam papers &amp; suggestions</span>
               </span>
             </a>
+            <a href="/doubt/student" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🎓</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Doubt Board (Student)</span>
+                <span class="bp-dd-desc">Ask doubts, check duplicates &amp; upvote</span>
+              </span>
+            </a>
+            <a href="/doubt/teacher" class="bp-dropdown-link" data-roles="admin,teacher">
+              <span class="bp-dd-icon">👨‍🏫</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Doubt Desk (Teacher)</span>
+                <span class="bp-dd-desc">Answer doubts &amp; view class demand</span>
+              </span>
+            </a>
             <a href="/merit" class="bp-dropdown-link" data-roles="admin,teacher,student">
               <span class="bp-dd-icon">🏆</span>
               <span class="bp-dd-text">
@@ -194,6 +208,27 @@
             <span class="bp-chevron">▼</span>
           </button>
           <div class="bp-dropdown">
+            <a href="/library" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">📖</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Smart Library</span>
+                <span class="bp-dd-desc">Book catalog, issue, PIN &amp; 2-step return</span>
+              </span>
+            </a>
+            <a href="/library/student" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🔖</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">My Library</span>
+                <span class="bp-dd-desc">Borrowed books, return requests &amp; fines</span>
+              </span>
+            </a>
+            <a href="/canteen" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🍽️</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Smart Canteen</span>
+                <span class="bp-dd-desc">Meal menu, orders &amp; campus dining</span>
+              </span>
+            </a>
             <a href="/calendar" class="bp-dropdown-link" data-roles="admin,teacher,student">
               <span class="bp-dd-icon">📅</span>
               <span class="bp-dd-text">
@@ -294,6 +329,8 @@
         <a href="/seating/halls" class="bp-mobile-link" data-roles="admin">🏛️ Exam Halls</a>
         <a href="/transcripts" class="bp-mobile-link" data-roles="admin,student">📜 Transcripts</a>
         <a href="/question-bank" class="bp-mobile-link" data-roles="admin,teacher,student">📚 Question Vault</a>
+        <a href="/doubt/student" class="bp-mobile-link" data-roles="admin,teacher,student">🎓 Doubt Board</a>
+        <a href="/doubt/teacher" class="bp-mobile-link" data-roles="admin,teacher">👨‍🏫 Doubt Desk</a>
         <a href="/merit" class="bp-mobile-link" data-roles="admin,teacher,student">🏆 Merit List</a>
         <a href="/analytics" class="bp-mobile-link" data-roles="admin,teacher">📊 Result Analytics</a>
         <a href="/peer-tutor" class="bp-mobile-link">🤝 Peer Tutor</a>
@@ -303,6 +340,9 @@
     <div class="bp-mobile-group">
       <div class="bp-mobile-group-title">Attendance &amp; Campus</div>
       <div class="bp-mobile-links">
+        <a href="/library" class="bp-mobile-link" data-roles="admin,teacher,student">📖 Smart Library</a>
+        <a href="/library/student" class="bp-mobile-link" data-roles="admin,teacher,student">🔖 My Library</a>
+        <a href="/canteen" class="bp-mobile-link" data-roles="admin,teacher,student">🍽️ Smart Canteen</a>
         <a href="/gate" class="bp-mobile-link" data-roles="admin,gate_staff">🚪 Gate Scanner</a>
         <a href="/gate/cards" class="bp-mobile-link" data-roles="admin,student">🪪 ID Cards</a>
         <a href="/margin" class="bp-mobile-link" data-roles="admin,teacher,student">📊 Bunk Margin</a>
@@ -431,10 +471,15 @@
       { title: "Exam Halls Setup", icon: "🏛️", group: "Academics", href: "/seating/halls", roles: "admin" },
       { title: "Transcripts & Certificates", icon: "📜", group: "Academics", href: "/transcripts", roles: "admin,student" },
       { title: "Question Bank Vault", icon: "📚", group: "Academics", href: "/question-bank" },
+      { title: "Doubt Board (Student)", icon: "🎓", group: "Academics", href: "/doubt/student" },
+      { title: "Doubt Desk (Teacher)", icon: "👨‍🏫", group: "Academics", href: "/doubt/teacher", roles: "admin,teacher" },
       { title: "Merit List", icon: "🏆", group: "Academics", href: "/merit", roles: "admin,teacher,student" },
       { title: "Result Analytics", icon: "📊", group: "Academics", href: "/analytics", roles: "admin,teacher" },
       { title: "Peer Tutor", icon: "🤝", group: "Academics", href: "/peer-tutor" },
       { title: "Study Streaks & Badges", icon: "🔥", group: "Academics", href: "/achievements", roles: "admin,teacher,student" },
+      { title: "Smart Library", icon: "📖", group: "Campus", href: "/library" },
+      { title: "My Library (Student)", icon: "🔖", group: "Campus", href: "/library/student" },
+      { title: "Smart Canteen", icon: "🍽️", group: "Campus", href: "/canteen" },
       { title: "Gate QR Scanner", icon: "🚪", group: "Attendance", href: "/gate", roles: "admin,gate_staff" },
       { title: "ID Cards & QR Passes", icon: "🪪", group: "Attendance", href: "/gate/cards", roles: "admin,student" },
       { title: "Attendance Margin Tracker", icon: "📊", group: "Attendance", href: "/margin" },
