@@ -1,0 +1,221 @@
+{{template "header" .}}
+<style>
+  .canteen-wrap { max-width: 1000px; margin: 0 auto; }
+  .c-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; background: #fff; box-shadow: var(--shadow-sm); }
+  .c-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; }
+  .c-input { padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; background: #fff; }
+  .alert-ok { padding: 0.75rem 1rem; border-radius: 8px; background: #dcfce7; color: #166534; font-weight: 600; margin-bottom: 1rem; }
+  .alert-err { padding: 0.75rem 1rem; border-radius: 8px; background: #fee2e2; color: #991b1b; font-weight: 600; margin-bottom: 1rem; }
+  .credit-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+  .credit-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem; text-align: center; }
+  .credit-val { font-size: 1.3rem; font-weight: 800; margin-top: 0.25rem; }
+  .control-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; }
+  .control-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem; }
+  .control-box h4 { margin: 0 0 0.5rem; font-size: 0.9rem; color: #334155; }
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.85rem; margin-bottom: 1rem; }
+  .menu-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem; background: #f8fafc; display: flex; flex-direction: column; gap: 0.45rem; }
+  .menu-item h4 { margin: 0; font-size: 0.95rem; }
+  .menu-price { font-weight: 800; color: #0f172a; }
+  .qty-row { display: flex; align-items: center; justify-content: space-between; margin-top: 0.35rem; }
+  .qty-input { width: 68px; padding: 0.35rem; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; }
+  .pin-bar { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.85rem 1rem; border-radius: 10px; }
+  .c-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .c-table th, .c-table td { padding: 0.6rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  .badge-unpaid { background: #fee2e2; color: #991b1b; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 600; font-size: 0.76rem; }
+  .badge-paid { background: #dcfce7; color: #166534; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 600; font-size: 0.76rem; }
+  .notif-item { padding: 0.65rem 0.85rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.88rem; display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+  .notif-info { background: #f1f5f9; color: #334155; border-left: 4px solid #3b82f6; }
+  .notif-warning { background: #fef9c3; color: #854d0e; border-left: 4px solid #eab308; }
+  .notif-alert { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; font-weight: 600; }
+  .btn-limit { padding: 0.48rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #e2e8f0; color: #0f172a; font-weight: 600; cursor: pointer; }
+  .btn-limit:hover { background: #cbd5e1; }
+  .btn-paid-done { padding: 0.5rem 0.9rem; border: none; border-radius: 8px; background: #dcfce7; color: #166534; font-weight: 600; cursor: default; }
+</style>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="canteen-wrap">
+    <div class="bp-page-header">
+      <div>
+        <h1>🍽️ Smart Cashless Canteen</h1>
+        <p>QR/Roll lookup + 4-Digit Student PIN verification + Parent Billing &amp; Auto Alerts.</p>
+      </div>
+    </div>
+
+    {{if .Msg}}<div class="alert-ok">✅ {{.Msg}}</div>{{end}}
+    {{if .Err}}<div class="alert-err">⚠️ {{.Err}}</div>{{end}}
+
+    <!-- Step 1: Scan Student ID / Roll -->
+    <div class="c-card">
+      <form method="GET" action="/canteen" class="c-row">
+        <div style="flex:1; min-width:220px;">
+          <label for="code" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Scan Student QR / Enter Roll Number</label>
+          <input type="text" id="code" name="code" value="{{.Code}}" placeholder="e.g. VP-102 or 102" class="c-input" style="width:100%;" required />
+        </div>
+        <button type="submit" class="btn-primary">Scan / Load Student</button>
+      </form>
+    </div>
+
+    {{if .Student}}
+    <!-- Student Credit Account & Parent/Admin Controls -->
+    <div class="c-card">
+      <div>
+        <h2 style="margin:0; font-size:1.25rem;">{{.Student.StudentName}}</h2>
+        <small style="color:#64748b;">Roll: {{.Student.RollNumber}} &bull; Default Canteen PIN: <strong>1234</strong> (can be changed below)</small>
+      </div>
+
+      <div class="credit-stats">
+        <div class="credit-box">
+          <div style="font-size:0.8rem; color:#64748b;">Monthly Limit</div>
+          <div class="credit-val">{{printf "%.0f" .Student.MonthlyLimit}} BDT</div>
+        </div>
+        <div class="credit-box">
+          <div style="font-size:0.8rem; color:#64748b;">Current Unpaid Due</div>
+          <div class="credit-val" style="color:#dc2626;">{{printf "%.0f" .Student.UnpaidDue}} BDT</div>
+        </div>
+        <div class="credit-box">
+          <div style="font-size:0.8rem; color:#64748b;">Remaining Credit</div>
+          <div class="credit-val" style="color:#16a34a;">{{printf "%.0f" .Student.RemainingCredit}} BDT</div>
+        </div>
+      </div>
+
+      <!-- Parent / Admin Controls -->
+      <div class="control-grid">
+        <!-- Control 1: Set Monthly Limit -->
+        <div class="control-box">
+          <h4>⚙️ Set Monthly Limit (Parent/Admin)</h4>
+          <form method="POST" action="/canteen/limit" style="display:flex; gap:0.45rem; align-items:center;">
+            <input type="hidden" name="code" value="{{.Code}}" />
+            <input type="hidden" name="student_id" value="{{.Student.StudentID}}" />
+            <input type="number" name="monthly_limit" value="{{printf "%.0f" .Student.MonthlyLimit}}" min="1" step="1" class="c-input" style="flex:1;" required />
+            <button type="submit" class="btn-limit">Set Limit</button>
+          </form>
+        </div>
+
+        <!-- Control 2: Update 4-Digit Security PIN -->
+        <div class="control-box">
+          <h4>🔐 Change 4-Digit Student PIN</h4>
+          <form method="POST" action="/canteen/pin" style="display:flex; gap:0.45rem; align-items:center;">
+            <input type="hidden" name="code" value="{{.Code}}" />
+            <input type="hidden" name="student_id" value="{{.Student.StudentID}}" />
+            <input type="password" name="new_pin" placeholder="New 4-digit PIN" maxlength="4" pattern="[0-9]{4}" class="c-input" style="flex:1;" required />
+            <button type="submit" class="btn-limit">Update PIN</button>
+          </form>
+        </div>
+
+        <!-- Control 3: Parent Due Payment with Method & Receipt -->
+        <div class="control-box">
+          <h4>💳 Parent Due Settlement</h4>
+          {{if gt .Student.UnpaidDue 0.0}}
+          <form method="POST" action="/canteen/pay" style="display:flex; flex-direction:column; gap:0.45rem;">
+            <input type="hidden" name="code" value="{{.Code}}" />
+            <input type="hidden" name="student_id" value="{{.Student.StudentID}}" />
+            <select name="payment_method" class="c-input" required>
+              <option value="School Counter Cash">School Counter Cash</option>
+              <option value="bKash">bKash</option>
+              <option value="Nagad">Nagad</option>
+              <option value="Added to Monthly Fee">Added to Monthly Fee</option>
+            </select>
+            <input type="text" name="receipt_no" placeholder="Receipt / Trx ID (optional)" class="c-input" />
+            <button type="submit" class="btn-primary">Pay Due ({{printf "%.0f" .Student.UnpaidDue}} BDT)</button>
+          </form>
+          {{else}}
+          <button type="button" class="btn-paid-done" disabled>✅ No Unpaid Due</button>
+          {{end}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Canteen Menu Checkout Form with PIN Verification -->
+    <div class="c-card">
+      <h3 style="margin:0 0 0.85rem;">🍔 Select Canteen Items</h3>
+      <form method="POST" action="/canteen/checkout">
+        <input type="hidden" name="code" value="{{.Code}}" />
+        <input type="hidden" name="student_id" value="{{.Student.StudentID}}" />
+
+        <div class="menu-grid">
+          {{range .Menu}}
+          <div class="menu-item">
+            <small style="color:#64748b;">{{.Category}}</small>
+            <h4>{{.Name}}</h4>
+            <div class="qty-row">
+              <span class="menu-price">{{printf "%.0f" .Price}} ৳</span>
+              <input type="number" name="qty_{{.ID}}" value="0" min="0" max="20" class="qty-input" />
+            </div>
+          </div>
+          {{end}}
+        </div>
+
+        <div class="pin-bar">
+          <label for="pin" style="font-weight:700; font-size:0.9rem; color:#1e3a8a;">🔐 Student 4-Digit PIN:</label>
+          <input type="password" id="pin" name="pin" placeholder="1234" maxlength="4" pattern="[0-9]{4}" class="c-input" style="width:120px; letter-spacing:3px; text-align:center;" required />
+          <button type="submit" class="btn-primary">Verify PIN &amp; Charge Card</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Step 3: Auto Parent Notifications Log -->
+    <div class="c-card">
+      <h3 style="margin:0 0 0.85rem;">🔔 Auto Parent Notifications Log</h3>
+      {{if .Student.Notifications}}
+        {{range .Student.Notifications}}
+        <div class="notif-item {{if eq .Type "alert"}}notif-alert{{else if eq .Type "warning"}}notif-warning{{else}}notif-info{{end}}">
+          <span>{{.Message}}</span>
+          <small style="opacity:0.75;">{{.CreatedAt.Format "2006-01-02 15:04"}}</small>
+        </div>
+        {{end}}
+      {{else}}
+        <p style="color:#64748b; margin:0;">No parent notifications sent yet.</p>
+      {{end}}
+    </div>
+
+    <!-- Step 4: Monthly Bill & Order History -->
+    <div class="c-card">
+      <h3 style="margin:0 0 0.85rem;">🧾 Monthly Canteen Bill &amp; Payment Receipts</h3>
+      <div style="overflow-x:auto;">
+        <table class="c-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Items</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Payment Info</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{if .Student.Orders}}
+              {{range .Student.Orders}}
+              <tr>
+                <td>{{.CreatedAt.Format "2006-01-02"}}</td>
+                <td>{{.ItemsSummary}}</td>
+                <td><strong>{{printf "%.0f" .TotalAmount}} BDT</strong></td>
+                <td>
+                  {{if eq .Status "paid"}}
+                    <span class="badge-paid">PAID</span>
+                  {{else}}
+                    <span class="badge-unpaid">UNPAID</span>
+                  {{end}}
+                </td>
+                <td>
+                  {{if eq .Status "paid"}}
+                    {{.PaymentMethod}} ({{.ReceiptNo}})
+                  {{else}}
+                    -
+                  {{end}}
+                </td>
+              </tr>
+              {{end}}
+            {{else}}
+              <tr>
+                <td colspan="5" style="text-align:center; color:#64748b;">No canteen orders yet.</td>
+              </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {{end}}
+  </div>
+</main>
+{{template "footer" .}}
