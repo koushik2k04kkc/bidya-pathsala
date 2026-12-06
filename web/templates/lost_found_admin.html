@@ -1,0 +1,144 @@
+{{template "header" .}}
+{{template "nav" .}}
+
+<main class="container" style="max-width: 1180px; margin: 1.5rem auto; padding: 0 1rem;">
+  <style>
+    .lfa-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .lfa-title { font-size: 1.55rem; font-weight: 800; margin: 0; }
+    .lfa-sub { font-size: 0.9rem; opacity: 0.75; margin: 0.25rem 0 0; }
+    .lfa-alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 600; }
+    .lfa-alert-ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #059669; }
+    .lfa-alert-err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #dc2626; }
+    .lfa-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .lfa-card { background: var(--card-bg, #ffffff); border: 1px solid rgba(128,128,128,0.18); border-radius: 12px; padding: 1.2rem; margin-bottom: 1.25rem; }
+    [data-theme="dark"] .lfa-card { background: #1e293b; }
+    .lfa-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; }
+    .lfa-btn { padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; border: 1px solid rgba(128,128,128,0.25); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; color: inherit; background: transparent; }
+    .lfa-btn-primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .lfa-btn-green { background: #059669; color: #fff; border-color: #059669; }
+    .lfa-btn-red { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .lfa-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 99px; font-size: 0.72rem; font-weight: 700; background: rgba(79,70,229,0.12); color: #4f46e5; }
+    .lfa-badge-lost { background: rgba(220,38,38,0.12); color: #dc2626; }
+    .lfa-badge-found { background: rgba(5,150,105,0.12); color: #059669; }
+    .lfa-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .lfa-table th { text-align: left; font-size: 0.74rem; text-transform: uppercase; opacity: 0.65; padding: 0.6rem; border-bottom: 1px solid rgba(128,128,128,0.2); }
+    .lfa-table td { padding: 0.65rem 0.6rem; border-bottom: 1px solid rgba(128,128,128,0.12); vertical-align: middle; }
+  </style>
+
+  <div class="lfa-header">
+    <div>
+      <h1 class="lfa-title">⚙️ Lost &amp; Found Auto-Match &amp; Admin Desk</h1>
+      <p class="lfa-sub">Review AI-scored Auto-Matches, verify ownership proof, and mark items returned.</p>
+    </div>
+    <a href="/lost-found" class="lfa-btn lfa-btn-primary">← Back to Lost &amp; Found Board</a>
+  </div>
+
+  {{if .Success}}<div class="lfa-alert lfa-alert-ok">{{.Success}}</div>{{end}}
+  {{if .Error}}<div class="lfa-alert lfa-alert-err">{{.Error}}</div>{{end}}
+
+  <!-- KPI Summary -->
+  <div class="lfa-kpi-grid">
+    <div class="lfa-card" style="margin-bottom:0;"><div style="font-size:0.75rem; font-weight:700; opacity:0.65;">OPEN LOST</div><div style="font-size:1.7rem; font-weight:800; color:#dc2626;">{{.OpenLostCount}}</div></div>
+    <div class="lfa-card" style="margin-bottom:0;"><div style="font-size:0.75rem; font-weight:700; opacity:0.65;">OPEN FOUND</div><div style="font-size:1.7rem; font-weight:800; color:#059669;">{{.OpenFoundCount}}</div></div>
+    <div class="lfa-card" style="margin-bottom:0;"><div style="font-size:0.75rem; font-weight:700; opacity:0.65;">AUTO-MATCHES</div><div style="font-size:1.7rem; font-weight:800; color:#4f46e5;">{{.MatchCount}}</div></div>
+    <div class="lfa-card" style="margin-bottom:0;"><div style="font-size:0.75rem; font-weight:700; opacity:0.65;">RETURNED</div><div style="font-size:1.7rem; font-weight:800; color:#d97706;">{{.ReturnedCount}}</div></div>
+  </div>
+
+  <!-- Auto-Match Engine -->
+  <div class="lfa-card" style="border-color: rgba(5,150,105,0.4);">
+    <h2 style="margin:0 0 0.9rem; font-size:1.05rem; color:#059669;">🎯 Auto-Match Engine — Potential Matches ({{len .Matches}})</h2>
+    <div class="lfa-grid-2">
+      {{range .Matches}}
+      <div style="padding:0.9rem; border-radius:10px; border:1px solid rgba(5,150,105,0.3);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+          <span class="lfa-badge lfa-badge-found">✨ {{.Score}}% Match</span>
+          <span style="font-size:0.74rem; opacity:0.75;">{{range $i, $r := .Reasons}}{{if $i}} · {{end}}{{$r}}{{end}}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; font-size:0.82rem;">
+          <div style="padding:0.55rem; border-radius:8px; background:rgba(220,38,38,0.06);">
+            <span class="lfa-badge lfa-badge-lost">LOST</span>
+            <div style="font-weight:700; margin-top:0.25rem;">{{.LostItem.Title}}</div>
+            <div style="font-size:0.75rem; opacity:0.75;">📍 {{.LostItem.Location}} · {{.LostItem.ReporterName}}</div>
+          </div>
+          <div style="padding:0.55rem; border-radius:8px; background:rgba(5,150,105,0.06);">
+            <span class="lfa-badge lfa-badge-found">FOUND</span>
+            <div style="font-weight:700; margin-top:0.25rem;">{{.FoundItem.Title}}</div>
+            <div style="font-size:0.75rem; opacity:0.75;">📍 {{.FoundItem.Location}} · {{.FoundItem.ReporterName}}</div>
+          </div>
+        </div>
+        <form action="/lost-found/matches/approve" method="POST" style="margin-top:0.75rem;">
+          <input type="hidden" name="lost_id" value="{{.LostItem.ID}}">
+          <input type="hidden" name="found_id" value="{{.FoundItem.ID}}">
+          <button type="submit" class="lfa-btn lfa-btn-green" style="width:100%; justify-content:center;">
+            ✅ Approve Match &amp; Return Both
+          </button>
+        </form>
+      </div>
+      {{else}}
+      <div style="opacity:0.65; font-size:0.86rem;">No automatic matches detected yet.</div>
+      {{end}}
+    </div>
+  </div>
+
+  <!-- Pending Ownership Claims -->
+  <div class="lfa-card" style="border-color: rgba(217,119,6,0.4);">
+    <h2 style="margin:0 0 0.9rem; font-size:1.05rem; color:#d97706;">🔐 Pending Ownership Claims ({{len .PendingClaims}})</h2>
+    <div style="overflow-x:auto;">
+      <table class="lfa-table">
+        <thead>
+          <tr><th>Item</th><th>Claimant</th><th>Ownership Proof</th><th style="text-align:right;">Decision</th></tr>
+        </thead>
+        <tbody>
+          {{range .PendingClaims}}
+          <tr>
+            <td style="font-weight:700;">{{if .Item}}{{.Item.Title}} ({{.Item.Location}}){{else}}Item #{{.ItemID}}{{end}}</td>
+            <td>{{.ClaimantName}}{{if .ClaimantPhone}} · {{.ClaimantPhone}}{{end}}</td>
+            <td>{{.ProofNote}}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <form action="/lost-found/claims/{{.ID}}/review" method="POST" style="display:inline;">
+                <button type="submit" name="action" value="approve" class="lfa-btn lfa-btn-green">Approve &amp; Return</button>
+                <button type="submit" name="action" value="reject" class="lfa-btn lfa-btn-red">Reject</button>
+              </form>
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="4" style="text-align:center; padding:1rem; opacity:0.65;">No pending claims.</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- All Items Registry -->
+  <div class="lfa-card">
+    <h2 style="margin:0 0 0.9rem; font-size:1.05rem;">📋 All Reported Items ({{len .AllItems}})</h2>
+    <div style="overflow-x:auto;">
+      <table class="lfa-table">
+        <thead>
+          <tr><th>Type</th><th>Item &amp; Location</th><th>Reporter</th><th>Status</th><th style="text-align:right;">Action</th></tr>
+        </thead>
+        <tbody>
+          {{range .AllItems}}
+          <tr>
+            <td><span class="lfa-badge {{if eq .Type "Lost"}}lfa-badge-lost{{else}}lfa-badge-found{{end}}">{{.Type}}</span></td>
+            <td><strong>{{.Title}}</strong><div style="font-size:0.76rem; opacity:0.7;">📍 {{.Location}} · {{.Category}}</div></td>
+            <td>{{.ReporterName}}</td>
+            <td><span class="lfa-badge">{{.Status}}</span></td>
+            <td style="text-align:right;">
+              {{if eq .Status "Open"}}
+              <form action="/lost-found/items/{{.ID}}/return" method="POST" style="margin:0;">
+                <button type="submit" class="lfa-btn lfa-btn-green">Mark Returned</button>
+              </form>
+              {{else}}
+              <span style="font-size:0.78rem; opacity:0.65;">Done</span>
+              {{end}}
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+{{template "footer" .}}

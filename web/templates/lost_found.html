@@ -1,0 +1,148 @@
+{{template "header" .}}
+{{template "nav" .}}
+
+<main class="container" style="max-width: 1150px; margin: 1.5rem auto; padding: 0 1rem;">
+  <style>
+    .lf-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .lf-title { font-size: 1.55rem; font-weight: 800; margin: 0; }
+    .lf-sub { font-size: 0.9rem; opacity: 0.75; margin: 0.25rem 0 0; }
+    .lf-alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 600; }
+    .lf-alert-ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #059669; }
+    .lf-alert-err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #dc2626; }
+    .lf-card { background: var(--card-bg, #ffffff); border: 1px solid rgba(128,128,128,0.18); border-radius: 12px; padding: 1.2rem; margin-bottom: 1.25rem; }
+    [data-theme="dark"] .lf-card { background: #1e293b; }
+    .lf-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1rem; }
+    .lf-btn { padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; border: 1px solid rgba(128,128,128,0.25); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; color: inherit; background: transparent; }
+    .lf-btn-primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .lf-btn-green { background: #059669; color: #fff; border-color: #059669; }
+    .lf-btn-dark { background: #1e293b; color: #fff; border-color: #334155; }
+    .lf-chip { padding: 0.38rem 0.9rem; border-radius: 99px; font-size: 0.82rem; font-weight: 700; text-decoration: none; border: 1px solid rgba(128,128,128,0.28); color: inherit; }
+    .lf-chip.active-lost { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .lf-chip.active-found { background: #059669; color: #fff; border-color: #059669; }
+    .lf-input, .lf-select, .lf-textarea { width: 100%; padding: 0.5rem 0.7rem; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); background: transparent; color: inherit; font-size: 0.85rem; box-sizing: border-box; font-family: inherit; }
+    .lf-field { margin-bottom: 0.7rem; }
+    .lf-label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.25rem; opacity: 0.82; }
+    .lf-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 99px; font-size: 0.72rem; font-weight: 700; background: rgba(79,70,229,0.12); color: #4f46e5; }
+    .lf-badge-lost { background: rgba(220,38,38,0.12); color: #dc2626; }
+    .lf-badge-found { background: rgba(5,150,105,0.12); color: #059669; }
+    .lf-badge-amber { background: rgba(217,119,6,0.12); color: #d97706; }
+  </style>
+
+  <div class="lf-header">
+    <div>
+      <h1 class="lf-title">🔎 Campus Lost &amp; Found</h1>
+      <p class="lf-sub">Browse Lost or Found items separately, submit a report, or claim found belongings.</p>
+    </div>
+    <a href="/lost-found/admin" class="lf-btn lf-btn-dark">⚙️ Auto-Match &amp; Admin Desk</a>
+  </div>
+
+  {{if .Success}}<div class="lf-alert lf-alert-ok">{{.Success}}</div>{{end}}
+  {{if .Error}}<div class="lf-alert lf-alert-err">{{.Error}}</div>{{end}}
+
+  <!-- Report Form -->
+  <div class="lf-card">
+    <h2 style="margin:0 0 0.9rem; font-size:1.05rem;">📝 Report a Lost or Found Item</h2>
+    <form action="/lost-found/report" method="POST">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:0.7rem;">
+        <div class="lf-field">
+          <label class="lf-label">Report Type</label>
+          <select name="type" class="lf-select" required>
+            <option value="Lost" {{if eq .Tab "Lost"}}selected{{end}}>🔴 Lost Item</option>
+            <option value="Found" {{if eq .Tab "Found"}}selected{{end}}>🟢 Found Item</option>
+          </select>
+        </div>
+        <div class="lf-field">
+          <label class="lf-label">Category</label>
+          <select name="category" class="lf-select" required>
+            <option value="Electronics">Electronics</option>
+            <option value="Books & Notes">Books &amp; Notes</option>
+            <option value="ID / Cards">ID / Cards</option>
+            <option value="Bags & Accessories">Bags &amp; Accessories</option>
+            <option value="Keys">Keys</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="lf-field">
+          <label class="lf-label">Item Name</label>
+          <input type="text" name="title" class="lf-input" placeholder="e.g., Black Casio Calculator" required>
+        </div>
+        <div class="lf-field">
+          <label class="lf-label">Location</label>
+          <input type="text" name="location" class="lf-input" placeholder="e.g., Room 302 / Library" required>
+        </div>
+        <div class="lf-field">
+          <label class="lf-label">Your Name</label>
+          <input type="text" name="reporter_name" id="lf-reporter-name" class="lf-input" required>
+        </div>
+        <div class="lf-field">
+          <label class="lf-label">Contact / Roll</label>
+          <input type="text" name="reporter_contact" class="lf-input" placeholder="Optional">
+        </div>
+      </div>
+      <div class="lf-field">
+        <label class="lf-label">Description (Color, stickers, or unique mark)</label>
+        <textarea name="description" rows="2" class="lf-textarea"></textarea>
+      </div>
+      <button type="submit" class="lf-btn lf-btn-primary">Submit Report</button>
+    </form>
+  </div>
+
+  <!-- Lost / Found Separate Tabs -->
+  <div class="lf-card">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+      <div style="display:flex; gap:0.5rem;">
+        <a href="/lost-found?tab=Lost" class="lf-chip {{if eq .Tab "Lost"}}active-lost{{end}}">🔴 Lost Items View</a>
+        <a href="/lost-found?tab=Found" class="lf-chip {{if eq .Tab "Found"}}active-found{{end}}">🟢 Found Items View</a>
+      </div>
+      <form method="GET" action="/lost-found" style="display:flex; gap:0.4rem; margin:0;">
+        <input type="hidden" name="tab" value="{{.Tab}}">
+        <input type="text" name="q" value="{{.SearchQuery}}" class="lf-input" placeholder="Search item or room..." style="width:190px;">
+        <button type="submit" class="lf-btn">Search</button>
+      </form>
+    </div>
+
+    <div class="lf-grid-2">
+      {{range .Items}}
+      <div style="padding:1rem; border-radius:10px; border:1px solid rgba(128,128,128,0.18);">
+        <div style="display:flex; justify-content:space-between; align-items:start;">
+          <div>
+            <span class="lf-badge {{if eq .Type "Lost"}}lf-badge-lost{{else}}lf-badge-found{{end}}">{{.Type}}</span>
+            <span class="lf-badge">{{.Category}}</span>
+          </div>
+          <span class="lf-badge {{if eq .Status "Returned"}}lf-badge-amber{{else}}lf-badge-found{{end}}">{{.Status}}</span>
+        </div>
+        <h3 style="margin:0.5rem 0 0.25rem; font-size:1rem;">{{.Title}}</h3>
+        <div style="font-size:0.8rem; opacity:0.78;">📍 {{.Location}} · By <strong>{{.ReporterName}}</strong></div>
+        {{if .Description}}<p style="font-size:0.84rem; opacity:0.85; margin:0.5rem 0;">{{.Description}}</p>{{end}}
+
+        {{if and (eq .Status "Open") (eq .Type "Found")}}
+        <details style="margin-top:0.65rem;">
+          <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:#4f46e5;">✋ Claim This Item</summary>
+          <form action="/lost-found/claim" method="POST" style="margin-top:0.6rem; padding-top:0.6rem; border-top:1px solid rgba(128,128,128,0.15);">
+            <input type="hidden" name="item_id" value="{{.ID}}">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.5rem;">
+              <input type="text" name="claimant_name" class="lf-input" placeholder="Your Full Name" required>
+              <input type="text" name="claimant_phone" class="lf-input" placeholder="Phone / Roll">
+            </div>
+            <input type="text" name="proof_note" class="lf-input" placeholder="Ownership proof (e.g., sticker/name inside)" style="margin-bottom:0.5rem;" required>
+            <button type="submit" class="lf-btn lf-btn-green">Submit Claim</button>
+          </form>
+        </details>
+        {{end}}
+      </div>
+      {{else}}
+      <div style="opacity:0.65; font-size:0.88rem;">No {{.Tab}} items reported yet.</div>
+      {{end}}
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var u = typeof Auth !== "undefined" ? Auth.getUser() : null;
+      var inp = document.getElementById("lf-reporter-name");
+      if (u && u.name && inp && !inp.value) inp.value = u.name;
+    })();
+  </script>
+</main>
+
+{{template "footer" .}}
