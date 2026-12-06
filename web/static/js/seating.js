@@ -468,7 +468,7 @@ function renderActiveHallGrid(hall) {
   if (!hall) return;
 
   const cols = hall.columns;
-  gridContainer.style.gridTemplateColumns = `repeat(${cols}, minmax(80px, 1fr))`;
+  gridContainer.style.gridTemplateColumns = `repeat(${cols}, minmax(120px, 1fr))`;
 
   const grid = hall.grid || [];
   grid.forEach((rowCells) => {
@@ -640,6 +640,7 @@ function printHall(printAll = false) {
               <div class="print-seat-label">${escapeHTML(cell.seat_label)}</div>
               <div class="print-seat-roll">${escapeHTML(cell.roll_number)}</div>
               <div class="print-seat-name">${escapeHTML(cell.student_name)}</div>
+              <div class="print-seat-class">${escapeHTML(cell.class_name || "")}</div>
             </td>`;
         } else {
           gridRowsHtml += `<td class="print-seat-cell" style="color: #999;"><div class="print-seat-label">${escapeHTML(cell.seat_label)}</div><div>Empty</div></td>`;
