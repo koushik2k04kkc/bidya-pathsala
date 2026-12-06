@@ -208,6 +208,31 @@
       </div>
     </div>
   </div>
+
+  <script>
+    (function () {
+      function attachLoggedInUser(user) {
+        if (!user || !user.id) return;
+        document.querySelectorAll('form[action^="/clubs/"]').forEach(function (form) {
+          var existing = form.querySelector('input[name="user_id"]');
+          if (!existing) {
+            existing = document.createElement("input");
+            existing.type = "hidden";
+            existing.name = "user_id";
+            form.appendChild(existing);
+          }
+          existing.value = user.id;
+        });
+      }
+
+      var cached = typeof Auth !== "undefined" ? Auth.getUser() : null;
+      if (cached) {
+        attachLoggedInUser(cached);
+      } else if (typeof Auth !== "undefined" && Auth.verifyAuth) {
+        Auth.verifyAuth().then(attachLoggedInUser);
+      }
+    })();
+  </script>
 </main>
 
 {{template "footer" .}}
