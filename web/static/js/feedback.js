@@ -50,17 +50,50 @@
 
     document.getElementById("btn-fb-refresh")?.addEventListener("click", reloadActiveRole);
 
+    let studentFormWired = false;
+    const showRoleView = async (mode) => {
+      document.querySelectorAll("#fb-role-switcher .fb-tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-fb-roleview") === mode);
+      });
+      document.getElementById("fb-student-view").style.display = mode === "student" ? "flex" : "none";
+      document.getElementById("fb-teacher-view").style.display = mode === "system" && user.role === "teacher" ? "flex" : "none";
+      document.getElementById("fb-admin-view").style.display = mode === "system" && user.role === "admin" ? "block" : "none";
+      if (mode === "student") {
+        if (!studentFormWired) {
+          wireStudentForm();
+          studentFormWired = true;
+        }
+        if (user.role === "student") {
+          await loadStudentLookups();
+        } else {
+          const catEl = document.getElementById("fb-category");
+          if (catEl && (catEl.value === "teacher" || catEl.value === "subject")) {
+            catEl.value = "general";
+            catEl.dispatchEvent(new Event("change"));
+          }
+        }
+        await loadPublishedResponses("fb-student-responses");
+      }
+    };
+
     if (user.role === "student") {
-      document.getElementById("fb-student-view").style.display = "flex";
-      wireStudentForm();
-      await loadStudentLookups();
-      await loadPublishedResponses("fb-student-responses");
+      await showRoleView("student");
     } else if (user.role === "teacher") {
-      document.getElementById("fb-teacher-view").style.display = "flex";
+      document.getElementById("fb-role-switcher").style.display = "flex";
+      document.getElementById("fb-btn-system-view").textContent = "👨‍🏫 Teacher View";
+      document.querySelectorAll("#fb-role-switcher .fb-tab-btn").forEach((b) => {
+        b.addEventListener("click", () => showRoleView(b.getAttribute("data-fb-roleview")));
+      });
+      await showRoleView("system");
       await loadTeacherDashboard();
       await loadPublishedResponses("fb-teacher-responses");
     } else {
-      document.getElementById("fb-admin-view").style.display = "block";
+      document.getElementById("fb-role-switcher").style.display = "flex";
+      document.getElementById("fb-btn-system-view").textContent = "🛠️ System / Admin View";
+      document.querySelectorAll("#fb-role-switcher .fb-tab-btn").forEach((b) => {
+        b.addEventListener("click", () => showRoleView(b.getAttribute("data-fb-roleview")));
+      });
+      await showRoleView("system");
       wireAdminTabsAndModeration();
       await loadAdminDashboard();
       await loadPublishedResponses("fb-admin-responses");
