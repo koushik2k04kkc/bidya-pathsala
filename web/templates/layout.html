@@ -151,18 +151,11 @@
                 <span class="bp-dd-desc">Student mentoring &amp; study matching</span>
               </span>
             </a>
-            <a href="/achievements" class="bp-dropdown-link" data-roles="admin,teacher,student">
-              <span class="bp-dd-icon">🔥</span>
+            <a href="/homework" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">📝</span>
               <span class="bp-dd-text">
-                <span class="bp-dd-title">Study Streaks &amp; Badges</span>
-                <span class="bp-dd-desc">Attendance streaks, badges &amp; progress</span>
-              </span>
-            </a>
-            <a href="/study-tracker" class="bp-dropdown-link" data-roles="admin,teacher,student">
-              <span class="bp-dd-icon">🎯</span>
-              <span class="bp-dd-text">
-                <span class="bp-dd-title">Study &amp; Exam Tracker</span>
-                <span class="bp-dd-desc">Syllabus progress, weak topics &amp; countdown</span>
+                <span class="bp-dd-title">Homework &amp; Assignments</span>
+                <span class="bp-dd-desc">Teacher &amp; student assignment tracker</span>
               </span>
             </a>
           </div>
@@ -288,6 +281,20 @@
                 <span class="bp-dd-desc">Instant answers on school records</span>
               </span>
             </a>
+            <a href="/notices" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">📢</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Notice Board</span>
+                <span class="bp-dd-desc">Official announcements &amp; read receipts</span>
+              </span>
+            </a>
+            <a href="/lost-found" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🔎</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Lost &amp; Found</span>
+                <span class="bp-dd-desc">Report items &amp; auto-match desk</span>
+              </span>
+            </a>
           </div>
         </li>
       </ul>
@@ -339,8 +346,7 @@
         <a href="/merit" class="bp-mobile-link" data-roles="admin,teacher,student">🏆 Merit List</a>
         <a href="/analytics" class="bp-mobile-link" data-roles="admin,teacher">📊 Result Analytics</a>
         <a href="/peer-tutor" class="bp-mobile-link">🤝 Peer Tutor</a>
-        <a href="/achievements" class="bp-mobile-link" data-roles="admin,teacher,student">🔥 Study Streaks &amp; Badges</a>
-        <a href="/study-tracker" class="bp-mobile-link" data-roles="admin,teacher,student">🎯 Study Tracker</a>
+        <a href="/homework" class="bp-mobile-link" data-roles="admin,teacher,student">📝 Homework &amp; Assignments</a>
       </div>
     </div>
     <div class="bp-mobile-group">
@@ -359,8 +365,8 @@
         <a href="/clubs" class="bp-mobile-link" data-roles="admin,teacher,student">🎭 Clubs</a>
         <a href="/yearly-report" class="bp-mobile-link" data-roles="admin">🗒️ Yearly Report</a>
         <a href="/backups" class="bp-mobile-link" data-roles="admin">💾 Backups</a>
-        <a href="/notices" class="bp-dropdown-link" data-roles="admin,teacher,student"><span class="bp-dd-icon">📢</span><span class="bp-dd-text"><span class="bp-dd-title">Notice Board</span><span class="bp-dd-desc">Official announcements &amp; read receipts</span></span></a>
-        <a href="/lost-found" class="bp-dropdown-link" data-roles="admin,teacher,student"><span class="bp-dd-icon">🔎</span><span class="bp-dd-text"><span class="bp-dd-title">Lost &amp; Found</span><span class="bp-dd-desc">Report items &amp; auto-match desk</span></span></a>
+        <a href="/notices" class="bp-mobile-link" data-roles="admin,teacher,student">📢 Notice Board</a>
+        <a href="/lost-found" class="bp-mobile-link" data-roles="admin,teacher,student">🔎 Lost &amp; Found</a>
         <a href="/feedback" class="bp-mobile-link" data-roles="admin,teacher,student">💬 Feedback Box</a>
         <a href="/assistant" class="bp-mobile-link" data-roles="admin,teacher,student">🤖 AI Assistant</a>
       </div>
@@ -485,8 +491,7 @@
       { title: "Merit List", icon: "🏆", group: "Academics", href: "/merit", roles: "admin,teacher,student" },
       { title: "Result Analytics", icon: "📊", group: "Academics", href: "/analytics", roles: "admin,teacher" },
       { title: "Peer Tutor", icon: "🤝", group: "Academics", href: "/peer-tutor" },
-      { title: "Study Streaks & Badges", icon: "🔥", group: "Academics", href: "/achievements", roles: "admin,teacher,student" },
-      { title: "Study & Exam Tracker", icon: "🎯", group: "Academics", href: "/study-tracker", roles: "admin,teacher,student" },
+      { title: "Homework & Assignments", icon: "📝", group: "Academics", href: "/homework", roles: "admin,teacher,student" },
       { title: "Smart Library", icon: "📖", group: "Campus", href: "/library" },
       { title: "My Library (Student)", icon: "🔖", group: "Campus", href: "/library/student" },
       { title: "Smart Canteen", icon: "🍽️", group: "Campus", href: "/canteen" },
@@ -502,6 +507,8 @@
       { title: "Backups", icon: "💾", group: "Campus", href: "/backups", roles: "admin" },
       { title: "Feedback Box", icon: "💬", group: "Campus", href: "/feedback", roles: "admin,teacher,student" },
       { title: "AI Assistant", icon: "🤖", group: "Campus", href: "/assistant", roles: "admin,teacher,student" },
+      { title: "Notice Board", icon: "📢", group: "Campus", href: "/notices", roles: "admin,teacher,student" },
+      { title: "Lost & Found", icon: "🔎", group: "Campus", href: "/lost-found", roles: "admin,teacher,student" },
     ];
 
     function renderCmd(q) {
@@ -581,12 +588,12 @@
     }
   })();
 </script>
-<script src="/static/js/i18n.js?v=20261206b"></script>
+<script src="/static/js/i18n.js?v=20261207"></script>
 {{end}}
 
 {{define "footer"}}
 <footer class="footer">
-  <p>&copy; 2026 বিদ্যা পাঠশালা। সর্বস্বত্ব সংরক্ষিত। স্মার্ট স্কুল ম্যানেজমেন্ট প্ল্যাটফর্ম।</p>
+  <p>&copy; 2026 বিদ্যা পাঠশালা. All rights reserved. Smart School Management Platform.</p>
 </footer>
 </body>
 </html>

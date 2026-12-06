@@ -521,8 +521,8 @@ func (s *ForecastService) calculateForecast(
 				}
 			}
 
-			// 2. If no existing results, check expectedMarks
-			if !detail.HasData && expectedMarks != nil {
+			// 2. Apply what-if expectedMarks override if provided for this subject & exam type
+			if expectedMarks != nil {
 				if expSub, ok := expectedMarks[sub.ID]; ok {
 					if expPct, ok := expSub[examType]; ok {
 						detail.HasData = true

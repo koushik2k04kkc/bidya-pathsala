@@ -15,6 +15,29 @@
     "Welcome to বিদ্যা পাঠশালা": "বিদ্যা পাঠশালা-য় স্বাগতম",
     "SMART CAMPUS": "স্মার্ট ক্যাম্পাস",
     "© 2026 Bidya Pathsala. All rights reserved. Smart School Management Platform.": "© ২০২৬ বিদ্যা পাঠশালা। সর্বস্বত্ব সংরক্ষিত। স্মার্ট স্কুল ম্যানেজমেন্ট প্ল্যাটফর্ম।",
+    "© 2026 বিদ্যা পাঠশালা. All rights reserved. Smart School Management Platform.": "© ২০২৬ বিদ্যা পাঠশালা। সর্বস্বত্ব সংরক্ষিত। স্মার্ট স্কুল ম্যানেজমেন্ট প্ল্যাটফর্ম।",
+    "⭐ Core Smart Features": "⭐ মূল ও গুরুত্বপূর্ণ স্মার্ট ফিচারসমূহ",
+    "Highlighted": "হাইলাইটেড",
+    "Featured": "বিশেষ",
+    "🤖 AI Assistant": "🤖 এআই অ্যাসিস্ট্যান্ট",
+    "📢 Notice Board": "📢 নোটিশ বোর্ড",
+    "📅 Academic Calendar": "📅 একাডেমিক ক্যালেন্ডার",
+    "🚪 Gate QR Scanner": "🚪 গেট কিউআর স্ক্যানার",
+    "📸 Face Verification Attendance": "📸 ফেস ভেরিফিকেশন উপস্থিতি",
+    "📝 Homework & Assignments": "📝 হোমওয়ার্ক ও অ্যাসাইনমেন্ট",
+    "Ask questions, analyze images & documents in English or Bangla with AI Vision.": "এআই ভিশনের মাধ্যমে ইংরেজি বা বাংলায় প্রশ্ন করুন, ছবি ও ডকুমেন্ট বিশ্লেষণ করুন।",
+    "Official school announcements, pinned notices, and student/staff read receipts.": "অফিশিয়াল স্কুল নোটিশ, পিন করা ঘোষণা এবং শিক্ষার্থী/শিক্ষকদের রিড রিসিট।",
+    "View exams, holidays, and school events in one schedule with calendar export.": "একই সময়সূচীতে পরীক্ষা, ছুটি ও স্কুলের ইভেন্ট দেখুন এবং ক্যালেন্ডার এক্সপোর্ট করুন।",
+    "Scan student QR ID cards at the school gate for instant attendance and alerts.": "তাৎক্ষণিক উপস্থিতি ও অ্যালার্টের জন্য স্কুল গেটে শিক্ষার্থীর কিউআর আইডি কার্ড স্ক্যান করুন।",
+    "Register student faces, verify live check-ins, and monitor 75% attendance margin.": "শিক্ষার্থীদের মুখ নিবন্ধন করুন, লাইভ চেক-ইন যাচাই করুন এবং ৭৫% উপস্থিতি মার্জিন দেখুন।",
+    "Assign class homework with images, track submissions, and grade in dual views.": "ছবিসহ ক্লাস হোমওয়ার্ক দিন, জমা ট্র্যাক করুন এবং ডুয়াল ভিউতে মূল্যায়ন করুন।",
+    "Face Attendance": "ফেস উপস্থিতি",
+    "Homework": "হোমওয়ার্ক",
+    "AI Assistant": "এআই অ্যাসিস্ট্যান্ট",
+    "Notice Board": "নোটিশ বোর্ড",
+    "Academic Calendar": "একাডেমিক ক্যালেন্ডার",
+    "Scanner": "স্ক্যানার",
+    "ID Cards & QR": "আইডি কার্ড ও কিউআর",
 
     // Topbar & Navigation
     "Dashboard": "ড্যাশবোর্ড",
@@ -92,6 +115,25 @@
     "Anonymous Feedback Box": "বেনামী মতামত বাক্স",
     "AI Assistant": "এআই অ্যাসিস্ট্যান্ট",
     "🤖 AI Assistant": "🤖 এআই অ্যাসিস্ট্যান্ট",
+    "Notice Board": "নোটিশ বোর্ড",
+    "📢 Notice Board": "📢 নোটিশ বোর্ড",
+    "Official announcements & read receipts": "অফিসিয়াল নোটিশ ও রিড রিসিপ্ট",
+    "Lost & Found": "হারানো ও প্রাপ্তি",
+    "🔎 Lost & Found": "🔎 হারানো ও প্রাপ্তি",
+    "Report items & auto-match desk": "হারানো-পাওয়া রিপোর্ট ও অটো-ম্যাচ ডেস্ক",
+    "Homework & Assignments": "হোমওয়ার্ক ও অ্যাসাইনমেন্ট",
+    "Homework & Assignment Tracker": "হোমওয়ার্ক ও অ্যাসাইনমেন্ট ট্র্যাকার",
+    "📝 Homework & Assignment Tracker": "📝 হোমওয়ার্ক ও অ্যাসাইনমেন্ট ট্র্যাকার",
+    "👨‍🏫 Teacher / System View": "👨‍🏫 শিক্ষক / সিস্টেম ভিউ",
+    "🎒 Student View": "🎒 শিক্ষার্থী ভিউ",
+    "➕ Assign Homework": "➕ হোমওয়ার্ক দিন",
+    "Homework": "হোমওয়ার্ক",
+    "Assignment": "অ্যাসাইনমেন্ট",
+    "Submissions": "জমাদান",
+    "Submitted": "জমা দেওয়া হয়েছে",
+    "Graded": "মূল্যায়িত",
+    "Overdue": "সময়োত্তীর্ণ",
+    "Pending": "বাকি",
 
     // Dashboard KPIs & Badges
     "Active": "সক্রিয়",
@@ -293,20 +335,28 @@
     window.dispatchEvent(new CustomEvent("bp:langchange", { detail: { lang } }));
   }
 
+  function containsBangla(str) {
+    return /[\u0980-\u09FF]/.test(str || "");
+  }
+
   function startObserver() {
     if (observer || !document.body) return;
     observer = new MutationObserver((mutations) => {
       if (isApplying || getLang() !== "bn") return;
       mutations.forEach((m) => {
         if (m.type === "characterData" && m.target.nodeType === Node.TEXT_NODE) {
-          originals.set(m.target, m.target.nodeValue);
+          if (!originals.has(m.target) || !containsBangla(m.target.nodeValue)) {
+            originals.set(m.target, m.target.nodeValue);
+          }
           translateTree(m.target.parentElement, "bn");
         } else if (m.type === "childList") {
           m.addedNodes.forEach((node) => {
             if (node.nodeType === Node.ELEMENT_NODE) {
               translateTree(node, "bn");
             } else if (node.nodeType === Node.TEXT_NODE && node.parentElement) {
-              originals.set(node, node.nodeValue);
+              if (!originals.has(node) || !containsBangla(node.nodeValue)) {
+                originals.set(node, node.nodeValue);
+              }
               translateTree(node.parentElement, "bn");
             }
           });

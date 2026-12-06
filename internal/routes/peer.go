@@ -27,7 +27,7 @@ func RegisterPeerRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	cfg := services.LoadPeerConfig()
 	repo := services.NewGORMPeerRepository(db)
 	svc := services.NewPeerService(repo, cfg)
-	handler := handlers.NewPeerHandler(svc)
+	handler := handlers.NewPeerHandlerWithDB(svc, db)
 
 	studentOnly := rg.Group("", middleware.RequireRole(models.RoleStudent))
 	studentOnly.GET("/peer/me", handler.GetMe)
@@ -42,6 +42,8 @@ func RegisterPeerRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 
 	staffOnly := rg.Group("", middleware.RequireRole(models.RoleAdmin, models.RoleTeacher))
 	staffOnly.GET("/peer/stats", handler.GetStats)
+	staffOnly.GET("/peer/rank-pairs", handler.GetRankPairs)
+	staffOnly.GET("/peer/rank-pairs.pdf", handler.GetRankPairsPDF)
 
 	engine := getEngine(rg)
 	if engine != nil {

@@ -1,5 +1,5 @@
 {{template "header" .}}
-<link rel="stylesheet" href="/static/css/feedback.css?v=20261205">
+<link rel="stylesheet" href="/static/css/feedback.css?v=20261207">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 {{template "nav" .}}
 
@@ -14,9 +14,16 @@
     </div>
   </div>
 
+  <div id="fb-role-switcher" class="fb-tabs" style="display: none; margin-bottom: 1rem;">
+    <button type="button" class="fb-tab-btn active" id="fb-btn-both-view" data-fb-roleview="both">🔀 Both Views (Side-by-Side)</button>
+    <button type="button" class="fb-tab-btn" id="fb-btn-system-view" data-fb-roleview="system">🛠️ System / Teacher View</button>
+    <button type="button" class="fb-tab-btn" id="fb-btn-student-view" data-fb-roleview="student">🎒 Student View</button>
+  </div>
+
   <div id="fb-error-box" class="alert-box alert-error" style="display: none;"></div>
   <div id="fb-success-box" class="alert-box alert-success" style="display: none;"></div>
 
+  <div id="fb-dual-container">
   <!-- STUDENT VIEW -->
   <section id="fb-student-view" class="fb-stack" style="display: none;">
     <div class="fb-privacy-notice">
@@ -191,6 +198,7 @@
       <div id="fb-admin-responses" class="fb-card-list"></div>
     </div>
   </section>
+  </div>
 </main>
 
 <!-- Admin Moderation Modal -->
@@ -231,5 +239,5 @@
   </div>
 </div>
 
-<script src="/static/js/feedback.js?v=20261205"></script>
+<script src="/static/js/feedback.js?v=20261207c"></script>
 {{template "footer" .}}

@@ -6,7 +6,7 @@
   <div class="bp-page-header">
     <div>
       <h1>🤖 AI Assistant</h1>
-      <p>Ask questions about your attendance, fees, exam calendar, results, or study streaks inside Vidya Pathsala.</p>
+      <p>Ask questions about your attendance, fees, exam calendar, or results inside বিদ্যা পাঠশালা.</p>
     </div>
     <div id="chat-header-meta" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
       <span id="chat-mode-badge" class="badge badge-muted">Loading...</span>
@@ -34,18 +34,25 @@
 
     <div id="chat-typing" class="chat-typing" style="display: none;">Assistant is checking school records...</div>
 
+    <div id="chat-attach-preview" class="chat-attach-bar" style="display: none;">
+      <span id="chat-attach-label"></span>
+      <button type="button" id="btn-chat-clear-attach" class="btn btn-outline btn-sm">✕ Remove</button>
+    </div>
+
     <form id="chat-form" class="chat-composer">
+      <input type="file" id="chat-file-input" style="display: none;" accept="image/png,image/jpeg,image/webp,.pdf,.txt,.csv,.md,.json">
+      <button type="button" id="btn-chat-attach" class="btn btn-outline" title="Attach Image or Document (PNG/JPG/PDF/TXT)" style="align-self: flex-end;">📎 Attach</button>
       <div class="chat-input-wrap">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
           <label for="chat-input" class="form-label" style="margin: 0;">Your Question (English, বাংলা, or Banglish)</label>
           <small id="chat-char-count" class="text-muted">0 / 500</small>
         </div>
-        <input type="text" id="chat-input" class="form-input" maxlength="500" placeholder="Ask about attendance, fees due, next exam, or streak..." autocomplete="off">
+        <input type="text" id="chat-input" class="form-input" maxlength="500" placeholder="Ask about attendance, fees, or attach an image/document..." autocomplete="off">
       </div>
       <button type="submit" id="btn-chat-send" class="btn-primary">Send</button>
     </form>
   </section>
 </main>
 
-<script src="/static/js/assistant.js?v=20261205"></script>
+<script src="/static/js/assistant.js?v=20261207"></script>
 {{template "footer" .}}
