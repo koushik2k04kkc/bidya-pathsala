@@ -79,14 +79,13 @@ body {
 }
 
 .bp-brand-logo {
-  height: 40px;
+  height: 54px;
   width: auto;
-  max-width: 112px;
+  max-width: 190px;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 8px;
   display: block;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.18));
 }
 
 .bp-brand-copy {
