@@ -219,22 +219,24 @@ function renderSubjectsTable(subjects) {
     const tr = document.createElement("tr");
     tr.id = `row-subject-${sub.subject_id}`;
 
-    // Helper for exam cell
+    // Helper for exam cell — every exam cell accepts a predicted what-if score
     const renderExamCell = (examType) => {
       const detail = sub.exam_breakdown ? sub.exam_breakdown[examType] : null;
-      if (detail && detail.has_data && !detail.is_expected) {
-        return `<span class="exam-pill">${detail.percentage.toFixed(1)}%</span>`;
-      }
-      return `<input 
+      const hasActual = detail && detail.has_data && !detail.is_expected;
+      const actualBadge = hasActual
+        ? `<div style="margin-bottom: 4px;"><span class="exam-pill">Actual: ${detail.percentage.toFixed(1)}%</span></div>`
+        : "";
+      const ph = hasActual ? `${detail.percentage.toFixed(0)}%` : "Predicted %";
+      return `${actualBadge}<input 
                 type="number" 
                 class="mark-input" 
                 min="0" 
                 max="100" 
-                step="1" 
-                placeholder="Expected %" 
+                step="0.5" 
+                placeholder="${ph}" 
                 data-subject-id="${sub.subject_id}" 
                 data-exam-type="${examType}"
-                aria-label="${escapeHTML(sub.subject_name)} ${examType} expected mark"
+                aria-label="${escapeHTML(sub.subject_name)} ${examType} predicted mark"
               >`;
     };
 
