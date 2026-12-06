@@ -1,0 +1,259 @@
+{{template "header" .}}
+{{template "nav" .}}
+
+<main class="container" style="max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem;">
+  <style>
+    .st-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .st-title { font-size: 1.5rem; font-weight: 800; margin: 0; }
+    .st-sub { font-size: 0.9rem; opacity: 0.75; margin: 0.25rem 0 0; }
+    .st-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .st-btn { padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; text-decoration: none; border: 1px solid rgba(128,128,128,0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+    .st-btn-primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .st-btn-dark { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .st-btn-green { background: #059669; color: #fff; border-color: #059669; }
+    .st-alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 500; }
+    .st-alert-ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #059669; }
+    .st-alert-err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #dc2626; }
+    .st-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .st-card { background: var(--card-bg, #ffffff); border: 1px solid rgba(128,128,128,0.18); border-radius: 12px; padding: 1.15rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    [data-theme="dark"] .st-card { background: #1e293b; }
+    .st-kpi-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.65; }
+    .st-kpi-val { font-size: 1.85rem; font-weight: 800; margin: 0.35rem 0; }
+    .st-bar-bg { width: 100%; height: 7px; background: rgba(128,128,128,0.18); border-radius: 99px; overflow: hidden; margin-top: 0.5rem; }
+    .st-bar-fill { height: 100%; width: 0%; background: #4f46e5; border-radius: 99px; transition: width 0.3s ease; }
+    .st-bar-fill-green { background: #059669; }
+    .st-main-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 1.25rem; align-items: start; }
+    @media (max-width: 900px) { .st-main-grid { grid-template-columns: 1fr; } }
+    .st-stack { display: flex; flex-direction: column; gap: 1.25rem; }
+    .st-card-title { font-size: 1rem; font-weight: 700; margin: 0 0 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+    .st-field { margin-bottom: 0.75rem; }
+    .st-label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.3rem; opacity: 0.8; }
+    .st-input, .st-select { width: 100%; padding: 0.52rem 0.7rem; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); background: transparent; color: inherit; font-size: 0.88rem; box-sizing: border-box; }
+    .st-form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.65rem; }
+    @media (max-width: 640px) { .st-form-grid { grid-template-columns: 1fr; } }
+    .st-span-2 { grid-column: span 2; }
+    .st-span-3 { grid-column: span 3; }
+    @media (max-width: 640px) { .st-span-2, .st-span-3 { grid-column: span 1; } }
+    .st-weak-item { padding: 0.65rem 0.75rem; border-radius: 8px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.22); margin-bottom: 0.55rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .st-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .st-table th { text-align: left; font-size: 0.75rem; text-transform: uppercase; opacity: 0.65; padding: 0.65rem 0.75rem; border-bottom: 1px solid rgba(128,128,128,0.2); }
+    .st-table td { padding: 0.7rem 0.75rem; border-bottom: 1px solid rgba(128,128,128,0.12); vertical-align: middle; }
+    .st-pill { padding: 0.28rem 0.5rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; border: 1px solid rgba(128,128,128,0.25); background: transparent; color: inherit; }
+    .st-log-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid rgba(128,128,128,0.12); font-size: 0.88rem; }
+  </style>
+
+  <div class="st-header">
+    <div>
+      <h1 class="st-title">🎯 Smart Study &amp; Exam Readiness Tracker</h1>
+      <p class="st-sub">Track syllabus progress, prioritize weak chapters, and stay on pace for your exam.</p>
+    </div>
+    <div class="st-actions">
+      <a href="/doubt/student" class="st-btn">🎓 Ask on Doubt Board</a>
+      <a href="/question-bank" class="st-btn st-btn-primary">📚 Question Vault</a>
+    </div>
+  </div>
+
+  {{if .Success}}<div class="st-alert st-alert-ok">{{.Success}}</div>{{end}}
+  {{if .Error}}<div class="st-alert st-alert-err">{{.Error}}</div>{{end}}
+
+  <div class="st-kpi-grid">
+    <div class="st-card">
+      <div class="st-kpi-label">Readiness Score</div>
+      <div class="st-kpi-val" style="color: #4f46e5;">{{.ReadinessPct}}%</div>
+      <div style="font-size: 0.8rem; opacity: 0.75;">{{.CompletedTopics}} of {{.TotalTopics}} topics revised</div>
+      <div class="st-bar-bg"><div class="st-bar-fill" data-width="{{.ReadinessPct}}"></div></div>
+    </div>
+
+    <div class="st-card">
+      <div class="st-kpi-label">Exam Countdown</div>
+      {{if .HasGoal}}
+      <div class="st-kpi-val">{{.DaysLeft}} <span style="font-size: 0.95rem; font-weight: 600;">days left</span></div>
+      <div style="font-size: 0.8rem; opacity: 0.75;">{{.Goal.ExamName}} ({{.Goal.ExamDate.Format "02 Jan 2006"}})</div>
+      {{else}}
+      <div class="st-kpi-val" style="font-size: 1.2rem; opacity: 0.5;">No Exam Set</div>
+      <div style="font-size: 0.8rem; opacity: 0.7;">Set your target exam date below</div>
+      {{end}}
+    </div>
+
+    <div class="st-card">
+      <div class="st-kpi-label">Daily Revision Target</div>
+      <div class="st-kpi-val" style="color: #d97706;">{{.DailyTarget}} <span style="font-size: 0.95rem; font-weight: 600;">topics/day</span></div>
+      <div style="font-size: 0.8rem; opacity: 0.75;">{{.RemainingTopics}} topics remaining</div>
+    </div>
+
+    <div class="st-card">
+      <div class="st-kpi-label">Weekly Study Time</div>
+      <div class="st-kpi-val" style="color: #059669;">{{.WeeklyHours}} <span style="font-size: 0.95rem; font-weight: 600;">hrs</span></div>
+      <div style="font-size: 0.8rem; opacity: 0.75;">Logged in the last 7 days</div>
+    </div>
+  </div>
+
+  <div class="st-main-grid">
+    <div class="st-stack">
+      <div class="st-card">
+        <h2 class="st-card-title">📅 Target Exam Goal</h2>
+        <form action="/study-tracker/goal" method="POST">
+          <div class="st-field">
+            <label class="st-label">Exam Name</label>
+            <input type="text" name="exam_name" class="st-input" value="{{if .HasGoal}}{{.Goal.ExamName}}{{end}}" placeholder="e.g., Semester Final" required>
+          </div>
+          <div class="st-field">
+            <label class="st-label">Exam Date</label>
+            <input type="date" name="exam_date" class="st-input" value="{{if .HasGoal}}{{.Goal.ExamDate.Format "2006-01-02"}}{{end}}" required>
+          </div>
+          <button type="submit" class="st-btn st-btn-dark" style="width: 100%; justify-content: center;">Save Exam Goal</button>
+        </form>
+      </div>
+
+      <div class="st-card" style="border-color: rgba(239,68,68,0.35);">
+        <h2 class="st-card-title" style="color: #dc2626;">
+          <span>⚠️ Priority Weak Topics</span>
+          <span>({{len .WeakTopics}})</span>
+        </h2>
+        {{if .WeakTopics}}
+          {{range .WeakTopics}}
+          <div class="st-weak-item">
+            <div>
+              <div style="font-size: 0.74rem; font-weight: 700; color: #dc2626;">{{.Subject}}</div>
+              <div style="font-size: 0.88rem; font-weight: 600;">{{.ChapterName}}</div>
+              <div style="font-size: 0.75rem; opacity: 0.7;">Status: {{.Status}}</div>
+            </div>
+            <a href="/doubt/student" style="font-size: 0.78rem; font-weight: 600; color: #4f46e5; text-decoration: none;">Ask Doubt →</a>
+          </div>
+          {{end}}
+        {{else}}
+          <p style="font-size: 0.85rem; opacity: 0.7; margin: 0;">No unrevised weak topics right now.</p>
+        {{end}}
+      </div>
+
+      <div class="st-card">
+        <h2 class="st-card-title">📊 Subject Breakdown</h2>
+        {{if .SubjectBreakdown}}
+          {{range .SubjectBreakdown}}
+          <div style="margin-bottom: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600;">
+              <a href="/study-tracker?subject={{.Subject}}" style="color: inherit; text-decoration: none;">{{.Subject}}</a>
+              <span>{{.Completed}}/{{.Total}} ({{.Percentage}}%)</span>
+            </div>
+            <div class="st-bar-bg"><div class="st-bar-fill st-bar-fill-green" data-width="{{.Percentage}}"></div></div>
+          </div>
+          {{end}}
+          {{if .SubjectFilter}}
+          <a href="/study-tracker" style="font-size: 0.8rem; color: #4f46e5;">Clear subject filter</a>
+          {{end}}
+        {{else}}
+          <p style="font-size: 0.85rem; opacity: 0.7; margin: 0;">Add topics to view subject-wise progress.</p>
+        {{end}}
+      </div>
+    </div>
+
+    <div class="st-stack">
+      <div class="st-card">
+        <h2 class="st-card-title">➕ Add Syllabus Topic</h2>
+        <form action="/study-tracker/topics" method="POST" class="st-form-grid">
+          <input type="text" name="subject" class="st-input" placeholder="Subject (e.g., Physics)" required>
+          <input type="text" name="chapter_name" class="st-input st-span-2" placeholder="Chapter / Topic Name" required>
+          <select name="difficulty" class="st-select">
+            <option value="Medium">Medium</option>
+            <option value="Easy">Easy</option>
+            <option value="Weak">Hard / Weak</option>
+          </select>
+          <input type="text" name="notes" class="st-input st-span-3" placeholder="Optional revision note or formula reminder...">
+          <button type="submit" class="st-btn st-btn-primary" style="justify-content: center;">Add Topic</button>
+        </form>
+      </div>
+
+      <div class="st-card">
+        <h2 class="st-card-title">
+          <span>📋 Syllabus Checklist {{if .SubjectFilter}}({{.SubjectFilter}}){{end}}</span>
+          <span style="font-size: 0.8rem; opacity: 0.7;">{{len .Topics}} items</span>
+        </h2>
+        <div style="overflow-x: auto;">
+          <table class="st-table">
+            <thead>
+              <tr>
+                <th>Subject &amp; Chapter</th>
+                <th>Difficulty</th>
+                <th>Status</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{range .Topics}}
+              <tr>
+                <td>
+                  <div style="font-size: 0.75rem; font-weight: 700; color: #4f46e5;">{{.Subject}}</div>
+                  <div style="font-weight: 600;">{{.ChapterName}}</div>
+                  {{if .Notes}}<div style="font-size: 0.78rem; opacity: 0.7;">{{.Notes}}</div>{{end}}
+                </td>
+                <td>
+                  <form action="/study-tracker/topics/update" method="POST">
+                    <input type="hidden" name="topic_id" value="{{.ID}}">
+                    <select name="difficulty" class="st-pill" onchange="this.form.submit()">
+                      <option value="Easy" {{if eq .Difficulty "Easy"}}selected{{end}}>Easy</option>
+                      <option value="Medium" {{if eq .Difficulty "Medium"}}selected{{end}}>Medium</option>
+                      <option value="Weak" {{if eq .Difficulty "Weak"}}selected{{end}}>Weak</option>
+                    </select>
+                  </form>
+                </td>
+                <td>
+                  <form action="/study-tracker/topics/update" method="POST">
+                    <input type="hidden" name="topic_id" value="{{.ID}}">
+                    <select name="status" class="st-pill" onchange="this.form.submit()">
+                      <option value="Not Started" {{if eq .Status "Not Started"}}selected{{end}}>Not Started</option>
+                      <option value="In Progress" {{if eq .Status "In Progress"}}selected{{end}}>In Progress</option>
+                      <option value="Revised" {{if eq .Status "Revised"}}selected{{end}}>Revised</option>
+                    </select>
+                  </form>
+                </td>
+                <td style="text-align: right;">
+                  <form action="/study-tracker/topics/delete" method="POST" onsubmit="return confirm('Delete this topic?');">
+                    <input type="hidden" name="topic_id" value="{{.ID}}">
+                    <button type="submit" style="background: none; border: none; color: #dc2626; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {{else}}
+              <tr>
+                <td colspan="4" style="text-align: center; padding: 1.5rem; opacity: 0.65;">No syllabus topics added yet. Add your first chapter above!</td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="st-card">
+        <h2 class="st-card-title">⏱️ Log Study Session</h2>
+        <form action="/study-tracker/logs" method="POST" class="st-form-grid" style="margin-bottom: 0.85rem;">
+          <input type="text" name="subject" class="st-input" placeholder="Subject" required>
+          <input type="number" name="duration_mins" class="st-input" min="5" max="720" placeholder="Minutes (e.g., 60)" required>
+          <input type="text" name="focus_note" class="st-input" placeholder="What did you cover?">
+          <button type="submit" class="st-btn st-btn-green" style="justify-content: center;">Log Session</button>
+        </form>
+
+        {{if .RecentLogs}}
+          {{range .RecentLogs}}
+          <div class="st-log-row">
+            <div>
+              <strong>{{.Subject}}</strong>{{if .FocusNote}} — <span style="opacity: 0.8;">{{.FocusNote}}</span>{{end}}
+            </div>
+            <div style="font-size: 0.8rem; opacity: 0.75;">
+              <strong style="color: #059669;">{{.DurationMins}} mins</strong> · {{.StudiedAt.Format "02 Jan"}}
+            </div>
+          </div>
+          {{end}}
+        {{end}}
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.querySelectorAll(".st-bar-fill[data-width]").forEach(function (el) {
+    var pct = parseFloat(el.getAttribute("data-width")) || 0;
+    el.style.width = Math.min(100, Math.max(0, pct)) + "%";
+  });
+</script>
+
+{{template "footer" .}}
