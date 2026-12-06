@@ -66,6 +66,13 @@
             <div style="font-size:0.75rem; opacity:0.75;">📍 {{.FoundItem.Location}} · {{.FoundItem.ReporterName}}</div>
           </div>
         </div>
+        <form action="/lost-found/matches/approve" method="POST" style="margin-top:0.75rem;">
+          <input type="hidden" name="lost_id" value="{{.LostItem.ID}}">
+          <input type="hidden" name="found_id" value="{{.FoundItem.ID}}">
+          <button type="submit" class="lfa-btn lfa-btn-green" style="width:100%; justify-content:center;">
+            ✅ Approve Match &amp; Return Both
+          </button>
+        </form>
       </div>
       {{else}}
       <div style="opacity:0.65; font-size:0.86rem;">No automatic matches detected yet.</div>
