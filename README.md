@@ -1,597 +1,607 @@
 # Bidya Pathsala
 
-> A complete school management system built with Go.
+A full-stack school management platform built with Go, Gin, GORM, and PostgreSQL.
 
-**Bidya Pathsala** is a full-stack web application that simplifies the daily operations of a school — from student enrollment and attendance to exams, results, and fee management.
+![Go Version](https://img.shields.io/badge/Go-1.23-00ADD8?style=flat-square&logo=go)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B-336791?style=flat-square&logo=postgresql)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Live Demo](https://img.shields.io/badge/Demo-Online-brightgreen?style=flat-square)
+
+---
+
+## Live Demo
+
+- **URL:** [https://bidya-pathsala-1.onrender.com](https://bidya-pathsala-1.onrender.com)
+- **Hosting Note:** Hosted on Render free tier. If the service has been idle, the first request may take approximately 30 seconds to wake up.
+
+### Demo Accounts (Evaluation Only)
+
+Demo accounts are seeded for evaluation purposes only. Replace `<demo-password>` with the configured password from your `.env` or seeder output.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin (`admin`) | `admin@bidyapathsala.com` | `<demo-password>` |
+| Teacher (`teacher`) | `teacher1@bidyapathsala.com` | `<demo-password>` |
+| Student (`student`) | `student1001@bidyapathsala.com` | `<demo-password>` |
+| Gate Staff (`gate_staff`) | `gate1@vidyapathsala.edu.bd` | `<demo-password>` |
+
+---
+
+## Overview
+
+Bidya Pathsala centralizes daily academic, administrative, and campus operations for K-10 schools in a single web application. It replaces fragmented spreadsheets and paper workflows with automated 5.0-scale GPA calculation, QR-based gate attendance, exam hall seating allocation, fee billing with digital receipts, and verifiable PDF documents. The platform serves four authenticated roles—administrators, teachers, students, and gate staff—while keeping parents informed through automated low-attendance and overdue-fee alerts.
+
+---
+
+## Screenshots
+
+Screenshots are stored under [`docs/screenshots/`](docs/screenshots/README.md).
+
+| Module | Preview |
+| --- | --- |
+| Dashboard | ![Dashboard](docs/screenshots/dashboard.png) |
+| Gate Scanner | ![Gate Scanner](docs/screenshots/gate-scanner.png) |
+| Seating Plan | ![Seating Plan](docs/screenshots/seating-plan.png) |
+| Fee Payment | ![Fee Payment](docs/screenshots/fee-payment.png) |
+| Result Analytics | ![Result Analytics](docs/screenshots/result-analytics.png) |
+| Transcript | ![Transcript](docs/screenshots/transcript.png) |
+
+---
+
+## Team and Contributions
+
+| Name | Registration No. |
+| --- | --- |
+| Koushik Kumar Chakraborty | 2023331042 |
+| Badhon Das | 2023331068 |
+
+### Koushik Kumar Chakraborty (2023331042)
+
+| Module | Description | Status |
+| --- | --- | --- |
+| Gate QR Scanner | HMAC-signed student QR check-in scanner with late thresholds and cooldown protection. | Implemented |
+| ID Cards | Single and batch printable PDF student ID cards with embedded QR tokens. | Implemented |
+| Visitor Pass | Time-bound `VPVIS1:` QR visitor passes with A6 PDF export and overstay tracking. | Implemented |
+| AI Assistant | Role-scoped assistant with OpenAI tool-calling, image vision, document parsing, and fallback mode. | Implemented |
+| Transcript and Certificate PDF | Official PDF transcripts, testimonials, and bonafide certificates with SHA256 verification. | Implemented |
+| Fee Management | Tuition fee structures, invoice generation, simulated online checkout, cash receipts, and PDF export. | Implemented |
+| Peer Tutor | Same-class peer tutor opt-in, request workflow, and class-wise `#1 <-> #N` rank pairing PDF export. | Implemented |
+| Exam Seating Plan | Multi-hall exam seating allocation with roll shuffling, grid view, CSV export, and print PDF. | Implemented |
+| Grade Forecaster | Baseline GPA forecast, what-if score simulator across all exam types, and target GPA calculator. | Implemented |
+| Parent Alerts | Scheduled and on-demand low-attendance and overdue-fee notifications via email, SMS, or log. | Implemented |
+| Feedback Box | Unlinkable anonymous feedback submission, HMAC rate-limiting, admin moderation, and dual-view demo. | Implemented |
+| Exams and Results | Exam creation, subject marks entry, and automated 5.0-scale GPA calculation. | Implemented |
+| Homework and Assignments | Dual-view assignment tracker with image uploads, student submissions, and teacher grading. | Implemented |
+| Yearly Report | Multi-section annual executive summary with interactive charts and A4 PDF export. | Implemented |
+| Database Backup | Scheduled and manual `pg_dump` and uploads archives with SHA256 verification and retention cleanup. | Implemented |
+| Merit List and Result Analytics | Class/section rankings with tie flags, PDF/CSV export, pass rates, and subject difficulty charts. | Implemented |
+| Student and Teacher Directory | CRUD management, class/section enrollment, and teacher subject assignments. | Implemented |
+
+### Badhon Das (2023331068)
+
+| Module | Description | Status |
+| --- | --- | --- |
+| Face Verification with Location and Wi-Fi | Face registration and check-in verified against campus location and Wi-Fi checkpoint metadata. | Implemented |
+| Attendance Margin Calculator | Live 75% attendance eligibility tracking and classes needed or safely missable calculation. | Implemented |
+| Smart Canteen | Digital canteen ordering, due payments, daily spending limits, and student PIN security. | Implemented |
+| Doubt Board / Doubt Desk | Student doubt posting with similarity matching and teacher reply/resolution workflow. | Implemented |
+| Question Vault | Past exam papers and suggestion archive with approval controls and AI-generated study hints. | Implemented |
+| Smart Library and My Library | Book catalog, issuing, return requests, reservations, renewals, lost-book handling, and fines. | Implemented |
+| Academic Calendar | Unified schedule for exams, holidays, and school events with `.ics` calendar export. | Implemented |
+| Smart Proxy | Automated substitute teacher assignment for absent faculty with accept/decline notifications. | Implemented |
+| Clubs and Events | Club directory, join requests, event RSVPs, achievements, and member polls. | Implemented |
+| Notice Board | Official school announcements with pinning, role targeting, and read receipts. | Implemented |
+| Lost and Found | Item reporting, claim submission, admin review, return tracking, and match suggestions. | Implemented |
+
+### Shared Foundation
+
+Project initialization, JWT authentication, role-based middleware, PostgreSQL/GORM database connection and model registry, shared base layout, dashboard shell, and navigation were built collaboratively by both contributors.
+
+### Unassigned, to be confirmed
+
+| Module | Description | Route | Status |
+| --- | --- | --- | --- |
+| Study Streaks and Badges | Attendance streaks, milestone badges, opt-in class leaderboard, and daily scheduler. | `/achievements` | Implemented (navigation links hidden) |
+| Study and Exam Tracker | Legacy exam goal, syllabus topic tracking, and study session logging forms. | `/study-tracker` | Implemented (superseded in UI by Homework) |
+
+### Collaboration
+
+Development followed a parallel feature-branch workflow with isolated model, service, handler, route, and template files per feature, using GORM's self-registering model registry in [`internal/database/`](internal/database) to minimize merge conflicts.
+
+---
 
 ## Features
 
-### Core (Foundation)
+### Core and Administration
 
-- [x] **Authentication & Roles** — JWT-based login with Admin, Teacher, Student, and Gate Staff roles
-- [x] **Model Registry & Auto-Migration** — Self-registering models for zero-merge-conflict parallel development
-- [x] **Dashboard Shell** — Responsive interface with overview cards and navigation for all modules
-- [ ] **Student Management** — Enrollment, profiles, class/section assignment (`/api/students`)
-- [ ] **Teacher Management** — Profiles and subject assignment (`/api/teachers`)
-- [x] **Exam & Result Management** — Marks entry, grade sheets, GPA calculation on 5.0 scale (`/results`)
-- [x] **Fee Management & Receipts** — Monthly tuition billing, simulated online payment gateway, official PDF receipts, and public QR verification (`/fees`)
+| Feature | Description | Main Route | Owner |
+| --- | --- | --- | --- |
+| Authentication and RBAC | JWT login with `admin`, `teacher`, `student`, and `gate_staff` access control. | `/login` | Shared |
+| Dashboard | Role-aware overview with KPI cards, highlighted core features, and bilingual UI toggle. | `/dashboard` | Shared |
+| Student Directory | Student enrollment, class/section placement, guardian contacts, and soft-delete CRUD. | `/students` | Koushik Kumar Chakraborty |
+| Teacher Directory | Faculty profiles, qualifications, and class-subject assignment management. | `/teachers` | Koushik Kumar Chakraborty |
 
-### Koushik's Modules
+### Academics and Examinations
 
-- [x] **Grade Forecaster (What-If GPA Simulator)** — Predict final GPA from current & expected marks; run what-if scenarios
-- [x] **Exam Seating Plan Generator** — Auto hall allocation with shuffled roll numbers, printable seating charts
-- [x] **Auto Transcript & Certificate Generator** — One-click official PDF transcripts, testimonials, and bonafide certificates with SHA256 snapshot hashing and digital QR verification
-- [x] **Parent Alert Engine** — Automatic email/SMS to parents on low attendance (<75%) or overdue fees
-- [x] **Smart Gate Check-In (QR Attendance)** — Students scan their ID-card QR at the gate; attendance auto-marked, parents get instant arrival alerts
+| Feature | Description | Main Route | Owner |
+| --- | --- | --- | --- |
+| Exams and Results | Exam creation, marks entry, and 5.0-scale GPA calculation. | `/results` | Koushik Kumar Chakraborty |
+| Merit List | Automated class/section rankings with tie flags, publish toggle, and CSV/PDF export. | `/merit` | Koushik Kumar Chakraborty |
+| Result Analytics | Pass rates, grade distribution, subject difficulty, and section trends with 60s caching. | `/analytics` | Koushik Kumar Chakraborty |
+| Grade Forecaster | What-if score simulator across all exam types and target GPA calculator. | `/forecast` | Koushik Kumar Chakraborty |
+| Exam Seating Plan | Multi-hall roll shuffling, visual seat grid, CSV export, and printable door/attendance sheets. | `/seating` | Koushik Kumar Chakraborty |
+| Transcripts and Certificates | Official PDF transcripts, testimonials, and bonafide certificates with public QR verification. | `/transcripts` | Koushik Kumar Chakraborty |
+| Homework and Assignments | Dual-view assignment management with image uploads, submissions, and grading. | `/homework` | Koushik Kumar Chakraborty |
+| Peer Tutor | Opt-in same-class mentoring requests and class-wise `#1 <-> #N` rank pairing PDF export. | `/peer-tutor` | Koushik Kumar Chakraborty |
+| Question Vault | Filterable past question papers and suggestions with approval and AI hint generation. | `/question-bank` | Badhon Das |
+| Doubt Board / Doubt Desk | Student Q&A with similarity detection and teacher resolution desk. | `/doubt` | Badhon Das |
+| Academic Calendar | School exams, holidays, and events schedule with `.ics` export. | `/calendar` | Badhon Das |
+| Smart Proxy | Automated substitute teacher matching and notification workflow. | `/proxy` | Badhon Das |
 
-### Smart Campus Suite
+### Attendance and Gate
 
-- [x] **Merit List & Rank Generator** — Automated class/section rankings, tie flags, subject-wise highest scorers, publish toggle, and PDF/CSV exports
-- [x] **Result Analytics** — Pass rates, hardest-to-easiest subject difficulty, GPA & grade distributions, section comparison, and exam/session trends with 60s caching
-- [x] **Peer Tutor Matching** — Privacy-first same-class peer tutoring with opt-in mentors, anonymous pending requests, and aggregate staff stats
-- [x] **Visitor Gate Pass** — Domain-separated `VPVIS1:` QR visitor passes, masked IDs, A6 printable PDFs, cooldown-protected check-in/out scans, and overstay alerts
-- [x] **Activity Backups** — Scheduled and on-demand gzipped `pg_dump` database backups and uploads zips with SHA256 verification and retention control
-- [x] **Yearly School Report** — Multi-section annual executive report aggregating enrollment, attendance/QR arrivals, published academics, fees, alerts, and safety into interactive charts and downloadable A4 PDF
+| Feature | Description | Main Route | Owner |
+| --- | --- | --- | --- |
+| Gate QR Scanner | Instant student arrival logging using HMAC-signed QR tokens and late cutoffs. | `/gate` | Koushik Kumar Chakraborty |
+| ID Cards | Printable single and batch student QR ID cards in PDF format. | `/gate/cards` | Koushik Kumar Chakraborty |
+| Visitor Pass | `VPVIS1:` QR visitor passes with check-in/out scanning, A6 PDF, and overstay alerts. | `/visitors` | Koushik Kumar Chakraborty |
+| Face Verification Attendance | Student face registration and check-in with location and Wi-Fi verification. | `/margin` | Badhon Das |
+| Attendance Margin Calculator | Real-time 75% eligibility tracking and classes-to-attend or safe-miss counts. | `/margin` | Badhon Das |
 
-### Campus Plus Suite
+### Campus Life
 
-- [x] **Study Streaks & Badges** — Attendance & exam streaks, 7 milestone badges, class opt-in leaderboard, and night scheduler (`/achievements`)
-- [x] **Anonymous Feedback Box** — Unlinkable anonymous teacher/subject/facility feedback with HMAC throttling and admin moderation (`/feedback`)
-- [x] **AI Chatbot Assistant** — Role-scoped campus assistant with tool-calling AI mode, zero-dependency rule-based fallback, and daily rate limits (`/assistant`)
+| Feature | Description | Main Route | Owner |
+| --- | --- | --- | --- |
+| Smart Library and My Library | Book inventory, issue/return workflow, reservations, renewals, and fine payments. | `/library` | Badhon Das |
+| Smart Canteen | Cashless canteen checkout, balance/due settlement, daily limits, and PIN protection. | `/canteen` | Badhon Das |
+| Notice Board | Official announcements with pinning and read receipts. | `/notices` | Badhon Das |
+| Lost and Found | Lost/found item reporting, claim reviews, and match suggestions. | `/lost-found` | Badhon Das |
+| Clubs and Events | Extracurricular clubs, memberships, event RSVPs, achievements, and polls. | `/clubs` | Badhon Das |
 
-### Badhon's Modules
+### Engagement and AI
 
-- [ ] **Attendance Margin Calculator (Safe Bunk Tracker)** — Live calculation of classes needed to keep 75%, or safely missable classes
-- [ ] **Unified Academic Calendar** — Assignments, class tests, and term finals in one calendar view
-- [ ] **Smart Proxy Engine** — Auto-assign free teachers as substitutes and notify them when a teacher is absent
-- [ ] **Clubs & Extracurricular Events Hub** — Club registration, member history, event feed sorted by date
-- [ ] **Question Bank & Suggestion Vault** — Past exam papers (PDF/Image) filterable by subject, session, and exam type
+| Feature | Description | Main Route | Owner |
+| --- | --- | --- | --- |
+| AI Assistant | Role-scoped assistant with OpenAI tool-calling, image vision, and document Q&A. | `/assistant` | Koushik Kumar Chakraborty |
+| Anonymous Feedback Box | Unlinkable anonymous feedback with HMAC throttling, moderation, and side-by-side demo view. | `/feedback` | Koushik Kumar Chakraborty |
+| Study Streaks and Badges | Streak tracking, milestone badges, and class leaderboard (direct route only). | `/achievements` | Unassigned, to be confirmed |
+
+### Operations
+
+| Feature | Description | Main Route | Owner |
+| --- | --- | --- | --- |
+| Fee Management | Fee structures, monthly invoice generation, simulated payment gateway, and QR receipts. | `/fees` | Koushik Kumar Chakraborty |
+| Parent Alerts | Automated email/SMS/log alerts for low attendance and overdue fees. | `/alerts` | Koushik Kumar Chakraborty |
+| Activity Backups | Scheduled and on-demand `pg_dump` and uploads archives with SHA256 checks. | `/backups` | Koushik Kumar Chakraborty |
+| Yearly School Report | Annual multi-domain analytics summary with charts and A4 PDF export. | `/yearly-report` | Koushik Kumar Chakraborty |
+
+---
+
+## Planned / In Progress
+
+All features assigned in the team roster are implemented in the codebase. Planned follow-up enhancements are tracked in the [Roadmap](#roadmap) section.
+
+---
 
 ## Tech Stack
 
 | Layer | Technology |
 | --- | --- |
-| Backend | Go 1.22+ (Gin framework) |
-| Database | PostgreSQL |
-| ORM | GORM |
-| Auth | JWT (`golang-jwt/jwt/v5`), bcrypt (`golang.org/x/crypto`) |
-| Frontend | HTML5, CSS3, JavaScript (Vanilla ES6) |
+| Language | Go 1.23 (`go 1.23` in [`go.mod`](go.mod)) |
+| Web Framework | Gin (`github.com/gin-gonic/gin v1.10.1`) |
+| Database | PostgreSQL (via `pgx/v5`) |
+| ORM | GORM (`gorm.io/gorm v1.25.12`) |
+| Authentication | JWT (`golang-jwt/jwt/v5 v5.3.1`), bcrypt (`golang.org/x/crypto`) |
+| PDF and QR | `github.com/go-pdf/fpdf v0.9.0`, `github.com/skip2/go-qrcode` |
+| Scheduling | `github.com/robfig/cron/v3 v3.0.1` |
+| Frontend | Go HTML templates, CSS3, Vanilla ES6 JavaScript, Chart.js |
+| Configuration | `github.com/joho/godotenv v1.5.1` |
 
-## Project Structure
+---
+
+## System Architecture
+
+Bidya Pathsala follows a layered monolithic architecture where Gin routes dispatch requests through JWT and role middleware into domain handlers, business services, and GORM models backed by PostgreSQL.
+
+```mermaid
+flowchart LR
+    Browser["Browser / Client"] --> Routes["Gin Router (internal/routes)"]
+    Routes --> Middleware["JWT & RequireRole Middleware"]
+    Middleware --> Handlers["HTTP Handlers (internal/handlers)"]
+    Handlers --> Services["Business Services (internal/services)"]
+    Services --> Models["GORM Models (internal/models)"]
+    Models --> Postgres["PostgreSQL Database"]
+```
+
+### Repository Structure
 
 ```text
 bidya-pathsala/
 ├── cmd/
-│   └── server/
-│       └── main.go          # Application entry point, CLI flags, graceful shutdown
+│   ├── server/              # Application entrypoint (-migrate, -seed flags, HTTP server)
+│   └── seed-*/              # 16 domain-specific CLI seeders (school, gate, fees, etc.)
+├── docs/
+│   ├── API.md               # Complete HTTP endpoint reference
+│   └── screenshots/         # Screenshot placeholder guide and assets
 ├── internal/
-│   ├── config/              # Environment config loader with godotenv
-│   ├── database/            # PostgreSQL connection & self-registering model registry
-│   ├── models/              # Base data models (User, Class, Student, Result, etc.)
-│   ├── handlers/            # HTTP handlers (Auth, etc.)
-│   ├── middleware/          # JWT AuthRequired and RequireRole middleware
-│   ├── services/            # Business logic (AuthService, etc.)
-│   ├── routes/              # Modular route groups for all 14 features
-│   └── utils/               # JWT helper, bcrypt password hashing, 5.0 grade calculator
+│   ├── config/              # Core environment loader (.env via godotenv)
+│   ├── database/            # PostgreSQL connection and self-registering model registry
+│   ├── handlers/            # HTTP request parsing, role context, response formatting
+│   ├── middleware/          # AuthRequired (JWT) and RequireRole RBAC enforcement
+│   ├── models/              # GORM schema structs and auto-registration init hooks
+│   ├── routes/              # Modular route registration and static/template wiring
+│   ├── services/            # Domain logic, schedulers, PDF/QR generation, tests
+│   └── utils/               # Password hashing, JWT helpers, 5.0-scale grade calculator
 ├── web/
-│   ├── static/              # Clean responsive CSS and auth JS client helper
-│   │   ├── css/style.css
-│   │   └── js/auth.js
-│   └── templates/           # Shared layout, login page, and dashboard shell
-│       ├── layout.html
-│       ├── login.html
-│       └── dashboard.html
-├── .env.example             # Example environment variables
-├── .gitignore
-├── go.mod
-└── README.md
+│   ├── static/              # Module CSS, Vanilla JS clients, images, EN/BN i18n
+│   └── templates/           # Shared layout shell and module HTML templates
+├── .env.example             # Sample environment configuration
+├── go.mod                   # Go 1.23 module definition and dependencies
+├── LICENSE                  # MIT License
+└── README.md                # Project documentation
 ```
+
+### How a Request Flows
+
+Example: Gate QR Check-In (`POST /api/attendance/scan`):
+
+1. **Router:** [`internal/routes/gate.go`](internal/routes/gate.go) matches `POST /api/attendance/scan` inside the authenticated `/api` group.
+2. **Middleware:** `AuthRequired` validates the JWT (`Authorization` header or `bp_token` cookie) and `RequireRole("admin", "gate_staff")` verifies staff authorization.
+3. **Handler:** [`GateHandler.ScanAttendance`](internal/handlers/gate.go) binds the JSON payload (`qr_token`) and extracts the scanner's `user_id`.
+4. **Service:** [`GateService.ScanAttendance`](internal/services/gate.go) verifies the HMAC-SHA256 QR signature, checks cooldown windows and late-arrival cutoffs (`GATE_LATE_AFTER`), and records the attendance entry.
+5. **Database:** GORM persists the attendance row in PostgreSQL and returns a structured JSON arrival status to the browser.
+
+---
+
+## Roles and Permissions
+
+Role checks are enforced server-side using `middleware.RequireRole(...)` and handler-level ownership guards.
+
+| Module | `admin` | `teacher` | `student` | `gate_staff` | Public |
+| --- | --- | --- | --- | --- | --- |
+| Auth & Dashboard | Full | Full | Full | Full | Login / Health |
+| Students Directory | CRUD | Read / List | Own Profile | Denied | Denied |
+| Teachers Directory | CRUD & Assign | Read / List | Read / List | Denied | Denied |
+| Exams & Results | CRUD | Create / Upsert | Read Own / Summary | Denied | Denied |
+| Merit List | Publish & Read | Read & Export | Own Rank | Denied | Denied |
+| Result Analytics | Read & Export | Read & Export | Denied | Denied | Denied |
+| Grade Forecaster | Simulate Any | Simulate Any | Simulate Own | Denied | Denied |
+| Exam Seating Plan | Full & Publish | Read Plan | Own Seat | Denied | Denied |
+| Transcripts & Certificates | Issue & Revoke | Denied | Own Transcript | Denied | QR Verify (`/verify/:cert_number`) |
+| Fee Management & Receipts | Structures & Cash | Denied | Own Fees & Pay | Denied | Sim Pay & Receipt Verify |
+| Gate QR & ID Cards | Full & Cards | Denied | Own QR / Card | Scan & Today | Denied |
+| Visitor Gate Pass | Full & CSV | Denied | Denied | Issue & Scan | Denied |
+| Attendance Margin & Face | Mark & Verify | Mark & Verify | Own Margin & Face | Denied | Denied |
+| Homework & Assignments | Full & Grade | Full & Grade | List & Submit | Denied | Denied |
+| Peer Tutor | Stats & Rank Pairs | Stats & Rank Pairs | Opt-in & Requests | Denied | Denied |
+| Anonymous Feedback Box | Moderate & Stats | Summary & Demo | Submit & Responses | Denied | Denied |
+| AI Assistant | Full | Full | Full | Denied | Denied |
+| Parent Alerts | Full & Trigger | Denied | Denied | Denied | Denied |
+| Activity Backups | Full & Download | Denied | Denied | Denied | Denied |
+| Yearly School Report | Full & PDF | Denied | Denied | Denied | Denied |
+
+Note: Campus Life modules (`/library`, `/canteen`, `/notices`, `/lost-found`, `/clubs`, `/doubt`, `/question-bank`, `/proxy`, `/calendar`) authenticate via JWT cookie/header inside their route groups and handlers.
+
+---
 
 ## Getting Started
 
 ### Prerequisites
 
-- **Go 1.22+**
-- **PostgreSQL 14+**
+- **Go:** 1.23 or newer (per [`go.mod`](go.mod))
+- **PostgreSQL:** 15 or newer
+- **pg_dump:** Optional, required only for on-demand/scheduled database backups
 
-### 1. Clone the repository
+### Local Setup
+
+1. Clone the repository:
 
 ```bash
-git clone https://github.com/koushik2k04kkc/bidya-pathsala.git
+git clone <repository-url>
 cd bidya-pathsala
 ```
 
-### 2. Install dependencies
-
-```bash
-go mod download
-```
-
-### 3. Create PostgreSQL Database
-
-Create the database in your local PostgreSQL instance:
-
-```bash
-createdb bidya_pathsala
-# Or via psql:
-# psql -U postgres -c "CREATE DATABASE bidya_pathsala;"
-```
-
-### 4. Configure environment
-
-Copy the example environment file and customize values:
+2. Create `.env` from `.env.example` and update database credentials and secrets:
 
 ```bash
 cp .env.example .env
 ```
 
-Ensure `.env` contains your database connection string and secret keys:
-
-```env
-PORT=8080
-APP_ENV=development
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/bidya_pathsala?sslmode=disable
-JWT_SECRET=supersecretkey_change_in_production_bidyapathsala
-JWT_EXPIRY_HOURS=72
-ADMIN_EMAIL=admin@bidyapathsala.com
-ADMIN_PASSWORD=Admin123456!
-```
-
-### 5. Run Database Migrations
-
-Run database migrations to auto-create all tables:
+3. Create the PostgreSQL database:
 
 ```bash
-go run cmd/server/main.go -migrate
+createdb bidya_pathsala
 ```
 
-### 6. Seed Default Administrator (Optional)
-
-The application automatically seeds the default administrator on startup if none exists. You can also seed explicitly via CLI flag:
+4. Run database migrations:
 
 ```bash
-go run cmd/server/main.go -seed
+go run ./cmd/server -migrate
 ```
 
-Default credentials:
-- **Email:** `admin@bidyapathsala.com`
-- **Password:** `Admin123456!`
-
-### 7. Start the Server
+5. Seed the initial administrator account:
 
 ```bash
-go run cmd/server/main.go
+go run ./cmd/server -seed
 ```
 
-The server starts at `http://localhost:8080`:
-- **Web UI:** `http://localhost:8080/login`
-- **Dashboard:** `http://localhost:8080/dashboard`
-- **Health Check:** `http://localhost:8080/health`
-
----
-
-## Branching & Git Workflow
-
-To support parallel development across 10+ modules by multiple developers without merge conflicts, adhere to the following workflow:
-
-### Zero-Shared-File Architecture
-
-- **Models:** Each feature adds its models in `internal/models/<feature>.go` and registers them via `database.RegisterModel(&MyModel{})` in `init()`. Never edit a shared migration file.
-- **Routes:** Each feature owns its pre-wired route file in `internal/routes/<feature>.go`. The router group is already wired under `/api` with `AuthRequired()`. Never edit `internal/routes/routes.go`.
-- **Services & Handlers:** Create separate feature files in `internal/services/<feature>.go` and `internal/handlers/<feature>.go`.
-
-### Workflow Rules
-
-1. **One branch per feature:**
-   Branch off latest `main`:
-   ```bash
-   git checkout main
-   git pull origin main
-   git checkout -b feature/<module-name>
-   ```
-
-2. **Commit discipline:**
-   Follow conventional commits:
-   - `feat(<scope>): ...`
-   - `fix(<scope>): ...`
-   - `test(<scope>): ...`
-   - `docs(<scope>): ...`
-
-3. **Rebase before push:**
-   Always rebase onto latest `origin/main` before opening a pull request:
-   ```bash
-   git fetch origin
-   git rebase origin/main
-   ```
-
-4. **Pull Request (PR) to main:**
-   Push your feature branch and open a PR targeting `main`.
-
-5. **Pre-PR Verification Checklist:**
-   ```bash
-   go build ./...
-   go vet ./...
-   go test -v ./...
-   ```
-
----
-
-## API Overview (Planned)
-
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| POST | /api/auth/login | Login, returns JWT |
-| GET | /api/auth/me | Authenticated user profile |
-| GET | /api/students | List students |
-| POST | /api/students | Enroll a student |
-| GET | /api/results | Exam results |
-| POST | /api/results | Submit marks |
-| GET | /api/fees | Fee status & dues |
-| GET | /api/forecast | Current GPA + subject breakdown + predicted GPA |
-| POST | /api/forecast/simulate | Simulate what-if expected marks and GPA changes |
-| GET | /api/forecast/target | Calculate minimum final exam marks needed for target GPA |
-| GET | /api/forecast/students | Search students for picker (teacher/admin only, max 20) |
-| GET | /api/exam-halls | List all exam halls (admin only) |
-| POST | /api/exam-halls | Create exam hall with rows & columns (admin only) |
-| PUT | /api/exam-halls/:id | Update exam hall dimensions/status (admin only) |
-| DELETE | /api/exam-halls/:id | Delete exam hall (admin only) |
-| GET | /api/seating-plan/lookups | Exams & classes options with student counts (admin only) |
-| POST | /api/seating-plan | Generate seating plan with snake interleaving (admin only) |
-| GET | /api/seating-plan?exam_id= | Find seating plan by exam (admin only) |
-| GET | /api/seating-plan/:id | Full plan with hall seat grids (admin & teacher) |
-| DELETE | /api/seating-plan/:id | Delete seating plan and seat assignments (admin only) |
-| POST | /api/seating-plan/:id/publish | Publish plan to students (admin only) |
-| GET | /api/seating-plan/mine?exam_id= | Student view of own assigned seat |
-| GET | /api/seating-plan/:id/export.csv | Export seating arrangement to CSV (admin only) |
-| GET | /api/alerts | List paginated alert logs with student details (admin only) |
-| GET | /api/alerts/stats | Counts of alerts today and 30-day breakdown (admin only) |
-| POST | /api/alerts/run | Manually trigger attendance & fee checks and deliveries (admin only) |
-| GET | /api/alerts/settings | Read-only active thresholds, schedule, and providers (admin only) |
-| POST | /api/alerts/resend/:id | Re-queue and deliver an alert (admin only) |
-| GET | /api/transcripts/:student_id | Stream official academic transcript PDF (Admin or Student own) |
-| GET | /api/transcripts/pdf | Stream authenticated student's own transcript PDF |
-| GET | /api/transcripts/students | Search students for transcript picker (admin only, max 20) |
-| GET | /api/transcripts/documents | Audit log of all issued documents with filters and pagination (admin only) |
-| POST | /api/transcripts/revoke/:id | Revoke an issued document with official cancellation reason (admin only) |
-| GET | /api/certificates/testimonial/:student_id | Issue and stream official testimonial certificate PDF (admin only) |
-| GET | /api/certificates/bonafide/:student_id | Issue and stream official bonafide student certificate PDF (admin only) |
-| GET | /api/verify/:cert_number | Public JSON endpoint to verify document authenticity & snapshot integrity (no auth) |
-| GET | /verify/:cert_number | Public HTML verification status badge and certificate lookup (no auth) |
-| GET | /transcripts | Web management UI for transcripts, certificates, and audit logs |
-| POST | /api/attendance/scan | Scan student QR pass, auto-mark attendance, dispatch arrival alert (gate_staff & admin) |
-| GET | /api/gate/today | Aggregate gate check-in metrics and student roster for today (gate_staff & admin) |
-| GET | /api/gate/cards | Batch student ID cards PDF with 8 cards/A4 page (admin only) |
-| GET | /api/gate/lookups | Class and section filter metadata for ID cards (admin only) |
-| POST | /api/gate/qr/:student_id/regenerate | Invalidate previous card & bump QR version (admin only) |
-| GET | /api/gate/qr/:student_id | Fetch student signed QR token or PNG (?format=png) (admin or student own) |
-| GET | /api/gate/card/:student_id | Single student CR80 ID card PDF (admin or student own) |
-| GET | /api/gate/photo/:student_id | Student photo file with traversal protection (gate_staff, admin, student own) |
-| GET | /gate | Gate scanner web UI with camera and manual token input (gate_staff & admin) |
-| GET | /gate/cards | Student ID card management, batch generation and QR download UI |
-| GET | /api/attendance/margin | Safe bunk margin |
-| POST | /api/proxy/assign | Assign substitute teacher |
-| GET | /api/events | Club & event feed |
-| GET | /api/question-bank | Past question papers |
-| GET | /api/merit/lookups | Classes, sections, sessions, exam types (admin/teacher/student) |
-| GET | /api/merit | Ranked merit list, failed list, incomplete list (admin/assigned teacher) |
-| GET | /api/merit/toppers | Top rankers for class/session/exam (admin/assigned teacher) |
-| GET | /api/merit/subject-highest | Subject-wise highest scorers with ties (admin/assigned teacher) |
-| GET | /api/merit/mine | Authenticated student's own published rank (student only) |
-| POST | /api/merit/publish | Publish merit list for students (admin only) |
-| DELETE | /api/merit/publish | Unpublish merit list for students (admin only) |
-| GET | /api/merit/export.csv | Download CSV merit sheet (admin/assigned teacher) |
-| GET | /api/merit/export.pdf | Download A4 PDF merit sheet (admin/assigned teacher) |
-| GET | /merit | Merit List & Rank Generator web UI |
-| GET | /api/analytics/lookups | Classes, sections, sessions, exam types (admin/teacher) |
-| GET | /api/analytics/overview | Pass/fail, avg GPA, avg %, highest/lowest total (admin/assigned teacher) |
-| GET | /api/analytics/subjects | Subject stats ranked hardest to easiest (admin/assigned teacher) |
-| GET | /api/analytics/distribution | GPA buckets & A+..F letter grade counts (admin/assigned teacher) |
-| GET | /api/analytics/sections | Section comparison metrics (admin/assigned teacher) |
-| GET | /api/analytics/trend | Exam progression (`class_test -> term -> final`) & previous session diff (admin/assigned teacher) |
-| GET | /api/analytics/export.csv | Download CSV result analytics summary (admin/assigned teacher) |
-| GET | /analytics | Result Analytics web UI |
-| GET | /api/peer/me | Authenticated student's weak/eligible subjects & opt-in status |
-| PUT | /api/peer/profile | Toggle peer tutor opt-in preference per subject (student) |
-| GET | /api/peer/suggestions | Suggested same-class opt-in tutors without marks exposure (student) |
-| GET | /api/peer/requests | List incoming or outgoing tutoring requests (requester hidden until accept) |
-| POST | /api/peer/requests | Create a peer tutoring request (student) |
-| POST | /api/peer/requests/:id/accept | Accept an incoming request (tutor student) |
-| POST | /api/peer/requests/:id/decline | Decline an incoming request (tutor student) |
-| POST | /api/peer/requests/:id/cancel | Cancel an outgoing pending request (requester student) |
-| POST | /api/peer/requests/:id/complete | Mark an accepted tutoring session completed (student) |
-| GET | /api/peer/stats | Anonymized aggregate tutoring stats (admin/teacher) |
-| GET | /peer-tutor | Peer Tutor Matching web UI |
-| POST | /api/visitors/passes | Issue a new visitor gate pass with masked ID (admin/gate_staff) |
-| GET | /api/visitors/passes | List visitor passes with filters (admin/gate_staff) |
-| GET | /api/visitors/passes/:id | Visitor pass details and audit scan logs (admin/gate_staff) |
-| POST | /api/visitors/passes/:id/cancel | Cancel a visitor pass (admin/gate_staff) |
-| POST | /api/visitors/passes/:id/regenerate | Bump pass version and invalidate previous QR (admin/gate_staff) |
-| GET | /api/visitors/passes/:id/qr | Fetch visitor signed token or PNG (`?format=png`) (admin/gate_staff) |
-| GET | /api/visitors/passes/:id/pdf | Download printable A6 visitor pass PDF (admin/gate_staff) |
-| POST | /api/visitors/scan | Scan `VPVIS1:` QR pass for check-in/out with cooldown (admin/gate_staff) |
-| GET | /api/visitors/today | Today's visitor metrics and recent scan logs (admin/gate_staff) |
-| GET | /api/visitors/inside | Currently checked-in visitors with overstay flags (admin/gate_staff) |
-| GET | /api/visitors/lookups | Host options and validity defaults (admin/gate_staff) |
-| GET | /api/visitors/export.csv | Download CSV of visitor passes (admin only) |
-| GET | /visitors | Visitor Gate Pass web UI |
-| POST | /api/backups | Trigger manual database (`.sql.gz`) or uploads (`.zip`) backup (admin only) |
-| GET | /api/backups | List backup archive records (admin only) |
-| GET | /api/backups/status | Scheduler, disk free space, `pg_dump` availability, and last backup status (admin only) |
-| POST | /api/backups/verify/:id | Recompute and verify archive SHA256 checksum (admin only) |
-| GET | /api/backups/:id/download | Download verified backup archive safely inside `BACKUP_DIR` (admin only) |
-| DELETE | /api/backups/:id | Delete archive file and backup record (admin only) |
-| GET | /backups | Activity Backups management web UI |
-| GET | /api/yearly-report/lookups | Distinct known academic sessions across modules (admin only) |
-| GET | /api/yearly-report | Full yearly report snapshot JSON (`?session=&force=&report_id=`, 60s cache) (admin only) |
-| GET | /api/yearly-report/history | Previously generated yearly report snapshots (admin only) |
-| GET | /api/yearly-report/pdf | Downloadable A4 yearly school report PDF (`?session=&force=&report_id=`) (admin only) |
-| GET | /yearly-report | Yearly School Report web UI |
-| GET | /api/fees/mine | Student's own tuition invoices & outstanding dues (BDT ৳) (student) |
-| POST | /api/payments | Initiate simulated online payment (`fee_ids`, `method`, 5/min/user limit) (student) |
-| GET | /api/payments/:ref | Poll payment status and receipt number (owner student/admin) |
-| GET | /api/payments/mine | Student's own payment attempts history (student) |
-| GET | /api/receipts/mine | Student's issued payment receipts (student) |
-| GET | /api/receipts/:number/pdf | Download official receipt PDF (`no-store`, QR verified) (owner student/admin) |
-| GET | /verify-receipt/:number | Public non-auth receipt verification page |
-| GET | /api/receipts/verify/:number | Public minimal JSON receipt status (`valid`/`void`/`not_found`, initials only) |
-| GET | /pay/sim/:ref | Neutral isolated Demo Payment Gateway checkout UI |
-| POST | /api/pay-sim/:ref/wallet | Submit BD mobile wallet (`01XXXXXXXXX`) in demo checkout |
-| POST | /api/pay-sim/:ref/otp | Verify demo OTP in constant time and trigger signed callback |
-| POST | /api/pay-sim/:ref/cancel | Cancel pending demo payment via signed callback |
-| GET/PUT | /api/fee-structures | List or configure class monthly tuition fee templates (admin only) |
-| POST | /api/fees/generate | Idempotently generate monthly fee invoices from class structure (admin only) |
-| GET | /api/fees | List paginated fees with class/section/status/search filters (admin only) |
-| POST | /api/payments/cash | Record desk cash payment and issue manual receipt (admin only) |
-| POST | /api/receipts/:number/void | Void receipt with required reason and reverse fee balances (admin only) |
-| GET | /api/fees/summary | Monthly billing, collection, and collection rate summary (admin only) |
-| GET | /api/fees/export.csv | Download CSV export of fee ledger rows (admin only) |
-| GET | /api/payments | List all online & cash payments with filters (admin only) |
-| GET | /fees | Fee Management, Checkout & Receipts web UI |
-| GET | /api/engage/me | Student's current/longest streak, 8-week calendar, badges & next progress (student) |
-| GET | /api/engage/badges | Full badge catalog with student's earned flags (student/teacher/admin) |
-| PUT | /api/engage/board-optin | Opt in or out of same-class streak leaderboard (student) |
-| GET | /api/engage/board | Opt-in same-class streak leaderboard without marks or absences (student) |
-| GET | /api/engage/overview | Aggregate streak/badge stats and weekly broken streaks (admin/assigned teacher) |
-| POST | /api/engage/recalculate | Batch recalculate all students' streaks & badges (admin only) |
-| GET | /achievements | Study Streaks & Badges web UI |
-| GET | /api/feedback/lookups | Class-scoped teachers & subjects for student feedback submission (student) |
-| POST | /api/feedback | Submit truly anonymous feedback (date-only, HMAC throttled 5/day & 1/teacher/week) (student) |
-| GET | /api/feedback/responses | Public "You said, we did" published responses (student/teacher/admin) |
-| GET | /api/feedback/teacher/summary | Own reviewed feedback count, average rating & monthly trend (teacher) |
-| GET | /api/feedback/teacher/comments | Own shuffled month-only reviewed comments when >= `FEEDBACK_MIN_RESPONSES` (teacher) |
-| GET | /api/feedback | Filtered admin moderation inbox ordered urgent-first (admin only) |
-| PATCH | /api/feedback/:id | Moderate feedback status, flags, internal notes & publish responses (admin only) |
-| GET | /api/feedback/stats | Aggregate feedback counts and per-teacher rating averages (admin only) |
-| GET | /api/feedback/export.csv | Download CSV export of feedback at date-only granularity (admin only) |
-| GET | /feedback | Anonymous Feedback Box web UI |
-| GET | /api/chat/status | AI Assistant mode (`ai`/`basic`), remaining daily quota & starter chips (student/teacher/admin) |
-| POST | /api/chat | Send prompt to AI Chatbot Assistant (role-scoped tools or basic fallback) (student/teacher/admin) |
-| GET | /assistant | AI Chatbot Assistant web UI |
-
----
-
-### Parent Alerts Configuration
-
-The Parent Alert Engine evaluates low attendance and overdue fees according to configurable environment variables:
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `ALERTS_ENABLED` | `true` | Master switch for the background alert scheduler |
-| `ALERTS_DRY_RUN` | `true` | When true (or when `APP_ENV != "production"`), logs alerts without external SMTP/SMS calls |
-| `ATTENDANCE_THRESHOLD_PERCENT` | `75` | Minimum required attendance percentage over the evaluation window |
-| `ATTENDANCE_WINDOW_DAYS` | `30` | Number of days in the rolling attendance evaluation window |
-| `MIN_SCHOOL_DAYS_FOR_ALERT` | `5` | Minimum attendance records required before alerting |
-| `FEE_OVERDUE_GRACE_DAYS` | `0` | Grace period in days past the fee due date before triggering alert |
-| `ALERT_MAX_ATTEMPTS` | `3` | Maximum delivery retry attempts for failed alerts |
-| `ALERT_CRON` | `0 9 * * *` | Standard cron schedule evaluated in `Asia/Dhaka` timezone |
-| `ALERT_LANG` | `en` | Alert message template language (`en` or `bn`) |
-| `SCHOOL_NAME` | `Bidya Pathsala` | Institution name included in alert messages |
-| `SMTP_HOST`, `SMTP_PORT` | `""`, `587` | SMTP server host and port with STARTTLS |
-| `SMTP_USER`, `SMTP_PASSWORD` | `""`, `""` | SMTP authentication credentials |
-| `SMTP_FROM` | `""` | Outgoing email sender address |
-| `SMS_PROVIDER` | `log` | SMS gateway provider (`log` or `http`) |
-| `SMS_API_URL` | `""` | Generic HTTP POST SMS gateway endpoint |
-| `SMS_API_KEY`, `SMS_SENDER_ID`| `""`, `""` | SMS gateway credentials |
-
----
-
-### Transcript & Certificates Configuration
-
-The Auto Transcript & Certificate Generator produces official PDF documents with SHA256 snapshot hashing and embedded QR verification codes:
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `TRANSCRIPT_SCHOOL_NAME` | `Bidya Pathsala` | Institution name printed on official transcript and certificate headers |
-| `TRANSCRIPT_SCHOOL_ADDRESS` | `Zindabazar, Sylhet-3100, Bangladesh` | Official institutional address on document header |
-| `TRANSCRIPT_SCHOOL_PHONE` | `+880 1700-000000` | Contact phone displayed on document headers |
-| `TRANSCRIPT_SCHOOL_LOGO_PATH` | `web/static/img/logo.png` | Relative or absolute path to PNG school crest/logo |
-| `TRANSCRIPT_PRINCIPAL_NAME` | `Headmaster / Principal` | Signatory name printed beneath the principal signature block |
-| `PUBLIC_BASE_URL` | `http://localhost:8080` | Base URL used to construct the digital QR verification link |
-| `FAIL_MAKES_GPA_ZERO` | `true` | When true, receiving an 'F' (0.0 GP) in any subject resets the exam and cumulative session GPA to 0.00 |
-
-#### Student Profile Integration
-The decoupled client-side widget in `web/static/js/transcript.js` automatically detects any element matching `#profile-actions[data-student-id]` and mounts an official "📜 Transcript" button that opens and downloads the student's official transcript.
-
----
-
-### Smart Gate Check-In Configuration
-
-The Smart Gate Check-In (QR Attendance) engine manages cryptographically signed student QR ID cards, rear-camera scanner check-in, arrival notifications, and batch card generation:
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `QR_SECRET` | Fallback to `JWT_SECRET` | HMAC-SHA256 secret key used to sign and verify QR tokens |
-| `GATE_TZ` | `Asia/Dhaka` | Timezone for gate opening hours, attendance dates, and check-in timestamps |
-| `GATE_LATE_AFTER` | `09:00` | Cutoff time (`HH:MM`) after which check-in is recorded as `late` instead of `present` |
-| `SCAN_COOLDOWN_SECONDS` | `5` | In-memory scan cooldown window to prevent redundant DB writes |
-| `GATE_HOURS_ENFORCED` | `false` | When true, rejects scan attempts outside operating gate hours with 409 Conflict |
-| `GATE_OPEN_FROM` | `07:00` | Gate morning opening time (`HH:MM`) |
-| `GATE_OPEN_UNTIL` | `18:00` | Gate evening closing time (`HH:MM`) |
-| `QR_PREFIX` | `VP` | Prefix for QR tokens (format: `<prefix>-<studentID>.<version>.<hmac20>`) |
-| `GATE_SCHOOL_NAME` | `Bidya Pathsala` | Institution name printed on student ID cards and headers |
-
-#### Demo Seeder
-Seed demo accounts (1 admin, 2 gate staff, Class 10 with 2 sections, and 15 students with various edge cases):
+6. Start the server:
 
 ```bash
-go run cmd/seed-gate/main.go
+go run ./cmd/server
 ```
 
-- **Admin Login:** `admin@vidyapathsala.edu.bd` / `Admin@123`
-- **Gate Staff Logins:** `gate1@vidyapathsala.edu.bd` / `Gate@123`, `gate2@vidyapathsala.edu.bd` / `Gate@123`
-- **Student Logins:** `student1001@vidyapathsala.edu.bd` .. `student1015@vidyapathsala.edu.bd` / `Student@123`
-
-#### Student Profile Integration
-The standalone widget in `web/static/js/qr-card.js` automatically detects `#profile-actions[data-student-id]` if present on the student profile page. It safely mounts a "🪪 Download ID Card" button (and a "🔄 Regenerate QR" button for admins) without editing any shared profile templates.
+7. Open [http://localhost:8080](http://localhost:8080) in your browser.
 
 ---
 
-### Merit List Configuration
+## Demo Data
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `MERIT_FAILED_EXCLUDED` | `true` | Exclude students with any `'F'` grade subject from merit rankings |
-| `MERIT_TOPPER_COUNT` | `3` | Number of top rank levels displayed in toppers cards |
+The [`cmd/`](cmd) directory contains 16 standalone seeders. All seeders read `.env` configuration automatically.
 
-Seeder: `go run ./cmd/seed-merit` (30 students in `Class 8 Merit`, tie ranks, subject tie, failed student, incomplete student).
+| Seeder Command | What It Creates |
+| --- | --- |
+| `go run ./cmd/seed-school` | Core admins, gate staff, Classes 1-10 (Sections A & B), 8 teachers, 500 students, exams, results, attendance, fees, halls, calendar events, clubs, and question bank entries. Supports `-reset` flag. |
+| `go run ./cmd/seed-gate` | Sample students, QR tokens, and gate attendance logs. |
+| `go run ./cmd/seed-visitors` | 5 sample visitor gate passes across issued, inside, overstay, checked-out, and cancelled states. |
+| `go run ./cmd/seed-fees` | Fee structures, student tuition invoices, and sample payments/receipts. |
+| `go run ./cmd/seed-forecast` | Teacher and 3 students with multi-exam marks for GPA forecasting. |
+| `go run ./cmd/seed-seating` | Exam halls, 75 students across Classes 8-10, and exam definitions. |
+| `go run ./cmd/seed-transcript` | Students with varied academic records for transcript and certificate PDFs. |
+| `go run ./cmd/seed-merit` | Class exam marks for merit ranking and tie-handling tests. |
+| `go run ./cmd/seed-analytics` | Multi-section exam dataset for analytics charts. |
+| `go run ./cmd/seed-peer` | Eligible peer tutors and tutoring request samples. |
+| `go run ./cmd/seed-alerts` | Low-attendance and overdue-fee records for alert testing. |
+| `go run ./cmd/seed-backups` | Sample backup metadata records. |
+| `go run ./cmd/seed-yearly` | Cross-module academic year data for the Yearly School Report. |
+| `go run ./cmd/seed-engage` | Sample attendance records for streak and badge evaluation. |
+| `go run ./cmd/seed-feedback` | Anonymous feedback entries and published campus responses. |
+| `go run ./cmd/seed-chatbot` | Sample records for AI Assistant tool queries. |
 
----
+### Recommended Order
 
-### Result Analytics Configuration
+For a clean, complete demonstration environment, run the master seeder with `-reset`, followed by optional module seeders if needed:
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `ANALYTICS_CACHE_TTL_SECONDS` | `60` | In-memory `sync.RWMutex` TTL cache duration (in seconds) for analytics responses |
-
-Seeder: `go run ./cmd/seed-analytics` (28 students across uneven sections in `Class 9 Analytics`, 2 sessions, `class_test -> term -> final`).
-
----
-
-### Peer Tutor Matching Configuration
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `STRONG_PERCENT` | `80` | Minimum average percentage required to become an eligible peer tutor |
-| `WEAK_PERCENT` | `50` | Threshold below which a student's own subject is flagged as focus area |
-| `MIN_RESULTS_FOR_ELIGIBILITY` | `2` | Minimum number of exam results needed in a subject for tutor eligibility |
-| `MAX_PENDING_REQUESTS` | `3` | Maximum simultaneous outgoing pending tutoring requests per student |
-
-Seeder: `go run ./cmd/seed-peer` (`Class 7 Peer` with learner, opted-in/out mentors, and sample requests).
-
----
-
-### Visitor Gate Pass Configuration
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `VISITOR_DEFAULT_VALID_HOURS` | `8` | Default visitor pass validity window in hours |
-| `VISITOR_MAX_STAY_HOURS` | `4` | Stay threshold in hours before flagging overstay |
-| `GATE_TZ` | `Asia/Dhaka` | Reused timezone for validity windows, scan timestamps, and daily counters |
-
-Seeder: `go run ./cmd/seed-visitors` (5 sample passes including overstay inside visitor).
-
----
-
-### Activity Backups Configuration & Restore
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `BACKUP_DIR` | `backups` | Directory for compressed archives (outside `web/static`, gitignored) |
-| `BACKUP_RETENTION_DAYS` | `14` | Retention age in days for scheduled backups |
-| `BACKUP_KEEP_MIN` | `3` | Minimum number of newest successful backups always kept |
-| `BACKUP_CRON` | `0 2 * * *` | Cron schedule evaluated in `Asia/Dhaka` timezone |
-| `BACKUPS_ENABLED` | `true` | Enable or disable recurring backup scheduler |
-| `BACKUP_INCLUDE_UPLOADS` | `true` | Also archive regular files from `uploads/` during scheduled runs |
-| `PG_DUMP_PATH` | `pg_dump` | Executable path/name for `pg_dump` |
-| `BACKUP_MAX_RUN_SECONDS` | `300` | Execution timeout for backup jobs |
-
-Manual Restore (CLI only — web restore is intentionally disabled):
 ```bash
-gunzip -c backups/vp_YYYYMMDDTHHMMSSZ_xxxxxxxx.sql.gz | psql "$DATABASE_URL"
-unzip backups/vp_YYYYMMDDTHHMMSSZ_xxxxxxxx_uploads.zip -d uploads/
+go run ./cmd/server -migrate
+go run ./cmd/seed-school -reset
 ```
 
-Seeder: `go run ./cmd/seed-backups`.
+---
+
+## Environment Variables
+
+Variables are loaded from `.env` or the process environment. Secrets are marked in the **Secret** column.
+
+### Core Server, Database, and Auth
+
+| Name | Required | Default | Secret | Description |
+| --- | --- | --- | --- | --- |
+| `PORT` | Optional | `8080` | No | HTTP server listen port. |
+| `APP_ENV` | Optional | `development` | No | Set to `production` to enable Gin release mode. |
+| `DATABASE_URL` | Required | - | Yes | PostgreSQL connection string. |
+| `JWT_SECRET` | Required | - | Yes | Signing key for JWT authentication tokens. |
+| `JWT_EXPIRY_HOURS` | Optional | `72` | No | JWT token lifetime in hours. |
+| `ADMIN_EMAIL` | Optional | `admin@bidyapathsala.com` | No | Default seeded administrator email. |
+| `ADMIN_PASSWORD` | Optional | `Admin123456!` | Yes | Default seeded administrator password. |
+
+### Gate Check-In and Visitor Pass
+
+| Name | Required | Default | Secret | Description |
+| --- | --- | --- | --- | --- |
+| `QR_SECRET` | Optional | Fallback to `JWT_SECRET` | Yes | HMAC-SHA256 secret for QR tokens. |
+| `GATE_TZ` | Optional | `Asia/Dhaka` | No | Timezone used across gate, alerts, and schedulers. |
+| `GATE_LATE_AFTER` | Optional | `09:00` | No | Cutoff time after which gate arrivals are marked late. |
+| `SCAN_COOLDOWN_SECONDS` | Optional | `5` | No | Duplicate scan cooldown in seconds. |
+| `GATE_HOURS_ENFORCED` | Optional | `false` | No | Enforces open/close gate window when `true`. |
+| `GATE_OPEN_FROM` | Optional | `07:00` | No | Gate opening time (`HH:MM`). |
+| `GATE_OPEN_UNTIL` | Optional | `18:00` | No | Gate closing time (`HH:MM`). |
+| `QR_PREFIX` | Optional | `VP` | No | Prefix for student QR tokens. |
+| `GATE_SCHOOL_NAME` | Optional | `Bidya Pathsala` | No | School name printed on gate ID cards. |
+| `VISITOR_DEFAULT_VALID_HOURS` | Optional | `8` | No | Default visitor pass validity duration. |
+| `VISITOR_MAX_STAY_HOURS` | Optional | `4` | No | Threshold after which active visitors are flagged overstay. |
+| `VISITOR_SCAN_COOLDOWN_SECONDS` | Optional | `SCAN_COOLDOWN_SECONDS` | No | Cooldown for visitor pass scans. |
+
+### Fees and Simulated Payments
+
+| Name | Required | Default | Secret | Description |
+| --- | --- | --- | --- | --- |
+| `PAYMENT_MODE` | Optional | `simulated` | No | Payment mode (`simulated`). |
+| `PAYMENT_SIM_OTP` | Optional | `123456` | Yes | Sandbox OTP accepted by `/pay/sim/:ref`. |
+| `PAYMENT_SESSION_MINUTES` | Optional | `15` | No | Pending payment session timeout. |
+| `ALLOW_PARTIAL_PAYMENT` | Optional | `false` | No | Enables partial invoice payments when `true`. |
+| `PAYMENT_WEBHOOK_SECRET` | Optional | Fallback to `JWT_SECRET` | Yes | Secret for payment webhook/session verification. |
+| `LATE_FINE_PER_DAY` | Optional | `0` | No | Daily overdue fine amount. |
+
+### Transcripts, Merit, Analytics, Peer Tutor, Yearly Report
+
+| Name | Required | Default | Secret | Description |
+| --- | --- | --- | --- | --- |
+| `SCHOOL_NAME` / `TRANSCRIPT_SCHOOL_NAME` | Optional | `Bidya Pathsala` | No | Institution name on PDFs and alerts. |
+| `SCHOOL_ADDRESS` / `TRANSCRIPT_SCHOOL_ADDRESS` | Optional | `Zindabazar, Sylhet-3100, Bangladesh` | No | Address printed on transcripts and certificates. |
+| `TRANSCRIPT_SCHOOL_PHONE` | Optional | `+880 1700-000000` | No | Phone printed on transcripts. |
+| `SCHOOL_LOGO_PATH` / `TRANSCRIPT_SCHOOL_LOGO_PATH` | Optional | `web/static/img/logo.png` | No | Logo path embedded in PDFs. |
+| `PRINCIPAL_NAME` / `TRANSCRIPT_PRINCIPAL_NAME` | Optional | `Headmaster / Principal` | No | Signatory name on official PDFs. |
+| `PUBLIC_BASE_URL` | Optional | `http://localhost:8080` | No | Base URL embedded in verification QR codes. |
+| `FAIL_MAKES_GPA_ZERO` | Optional | `true` | No | Sets overall GPA to `0.00` if any subject fails. |
+| `MERIT_FAILED_EXCLUDED` | Optional | `true` | No | Excludes failed students from merit rank positions. |
+| `MERIT_TOPPER_COUNT` | Optional | `3` | No | Number of top rankers highlighted. |
+| `ANALYTICS_CACHE_TTL_SECONDS` | Optional | `60` | No | In-memory cache TTL for analytics endpoints. |
+| `YEARLY_REPORT_CACHE_SECONDS` | Optional | `60` | No | In-memory cache TTL for yearly report endpoints. |
+| `STRONG_PERCENT` / `PEER_STRONG_PERCENT` | Optional | `80` | No | Minimum subject average to qualify as a peer tutor. |
+| `WEAK_PERCENT` / `PEER_WEAK_PERCENT` | Optional | `50` | No | Threshold used to suggest tutoring support. |
+| `MIN_RESULTS_FOR_ELIGIBILITY` | Optional | `2` | No | Minimum exam results required for peer matching. |
+| `MAX_PENDING_REQUESTS` | Optional | `3` | No | Maximum concurrent pending tutoring requests per student. |
+
+### Parent Alerts, Backups, Feedback, AI Chatbot, Engagement
+
+| Name | Required | Default | Secret | Description |
+| --- | --- | --- | --- | --- |
+| `ALERTS_ENABLED` | Optional | `true` | No | Enables scheduled parent alert checks. |
+| `ALERTS_DRY_RUN` | Optional | `true` | No | Logs alerts without dispatching external messages when `true`. |
+| `ATTENDANCE_THRESHOLD_PERCENT` | Optional | `75` | No | Low-attendance alert threshold. |
+| `ATTENDANCE_WINDOW_DAYS` | Optional | `30` | No | Rolling window in days for attendance alert checks. |
+| `MIN_SCHOOL_DAYS_FOR_ALERT` | Optional | `5` | No | Minimum recorded days before triggering attendance alerts. |
+| `FEE_OVERDUE_GRACE_DAYS` | Optional | `0` | No | Grace period before overdue-fee alerts trigger. |
+| `ALERT_MAX_ATTEMPTS` | Optional | `3` | No | Maximum retry attempts for failed alerts. |
+| `ALERT_CRON` | Optional | `0 9 * * *` | No | Cron schedule for parent alert runs. |
+| `ALERT_LANG` | Optional | `en` | No | Default alert message language (`en` or `bn`). |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_FROM` | Optional | - | No | SMTP relay settings for email alerts. |
+| `SMTP_PASSWORD` | Optional | - | Yes | SMTP account password. |
+| `SMS_PROVIDER` | Optional | `log` | No | SMS transport (`log` or webhook/provider). |
+| `SMS_API_URL`, `SMS_SENDER_ID` | Optional | - | No | SMS gateway endpoint and sender ID. |
+| `SMS_API_KEY` | Optional | - | Yes | SMS gateway API key. |
+| `BACKUPS_ENABLED` | Optional | `true` | No | Enables scheduled backup cron job. |
+| `BACKUP_DIR` | Optional | `backups` | No | Directory where backup archives are written. |
+| `BACKUP_UPLOADS_DIR` | Optional | `uploads` | No | Uploads directory archived when `BACKUP_INCLUDE_UPLOADS=true`. |
+| `BACKUP_RETENTION_DAYS` | Optional | `14` | No | Retention age for automated pruning. |
+| `BACKUP_KEEP_MIN` | Optional | `3` | No | Minimum recent backups always retained. |
+| `BACKUP_CRON` | Optional | `0 2 * * *` | No | Cron schedule for backups. |
+| `BACKUP_INCLUDE_UPLOADS` | Optional | `true` | No | Includes uploaded files in backup archives. |
+| `PG_DUMP_PATH` | Optional | `pg_dump` | No | Path to PostgreSQL `pg_dump` binary. |
+| `BACKUP_MAX_RUN_SECONDS` | Optional | `300` | No | Timeout for backup execution. |
+| `BACKUP_MIN_FREE_BYTES` | Optional | `104857600` | No | Minimum free disk space required before running backup. |
+| `FEEDBACK_MIN_RESPONSES` | Optional | `5` | No | Minimum responses required before showing teacher comments. |
+| `FEEDBACK_MAX_PER_DAY` | Optional | `5` | No | Daily anonymous submission cap per student. |
+| `FEEDBACK_THROTTLE_SECRET` | Optional | Fallback to `JWT_SECRET` | Yes | HMAC secret for unlinkable rate-limit tokens. |
+| `FEEDBACK_ABUSIVE_KEYWORDS`, `FEEDBACK_URGENT_KEYWORDS` | Optional | - | No | Extra comma-separated moderation keywords. |
+| `CHATBOT_ENABLED` | Optional | `true` | No | Enables `/api/chat` endpoints. |
+| `OPENAI_API_KEY` | Optional | - | Yes | Enables OpenAI LLM and Vision mode when set; otherwise uses rule-based fallback. |
+| `CHATBOT_MODEL` | Optional | `gpt-4o-mini` | No | OpenAI model used by AI Assistant. |
+| `CHATBOT_DAILY_LIMIT`, `CHATBOT_PER_MINUTE` | Optional | `30`, `6` | No | Per-user daily and per-minute chat rate limits. |
+| `CHATBOT_MAX_INPUT_CHARS`, `CHATBOT_MAX_TOKENS` | Optional | `500`, `600` | No | Prompt length and completion token caps. |
+| `CHATBOT_TIMEOUT_SECONDS`, `CHATBOT_MAX_TOOL_ROUNDS`, `CHATBOT_HISTORY_MESSAGES` | Optional | `20`, `4`, `10` | No | LLM HTTP timeout, tool-calling round limit, and history window. |
+| `GEMINI_API_KEY` | Optional | - | Yes | Used by Question Vault AI hint generation when configured. |
+| `ENGAGE_ENABLED`, `ENGAGE_CRON`, `SCHOOL_DAY_MIN_COVERAGE`, `STREAK_COUNTS_LATE`, `EARLY_BIRD_BEFORE` | Optional | `true`, `30 0 * * *`, `0.3`, `true`, `08:00` | No | Configuration for the Study Streaks and Badges scheduler. |
 
 ---
 
-### Yearly School Report Configuration
+## API Overview
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `YEARLY_REPORT_CACHE_SECONDS` | `60` | Snapshot cache window in seconds per academic session (bypassed with `?force=true`) |
-| `SCHOOL_NAME` | `Bidya Pathsala` | Institution heading printed on the A4 cover page and report header |
-| `PRINCIPAL_NAME` | `Headmaster / Principal` | Signatory name printed on the cover sheet and official PDF signature block |
+The complete endpoint reference is documented in [docs/API.md](docs/API.md). Below is a summary of key API groups:
 
-Seeder: `go run ./cmd/seed-yearly`.
-
----
-
-### Fee Receipts & Online Payment Configuration
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `PAYMENT_MODE` | `simulated` | Active payment mode (`simulated` isolated demo gateway) |
-| `PAYMENT_SIM_OTP` | `123456` | Demo OTP checked in constant time on `/pay/sim/:ref` (3 wrong tries = failed) |
-| `PAYMENT_SESSION_MINUTES` | `15` | Expiry window in minutes for open payment checkouts |
-| `ALLOW_PARTIAL_PAYMENT` | `false` | Permit manual partial fee settlements when true |
-| `PAYMENT_WEBHOOK_SECRET` | `""` | HMAC-SHA256 callback signing key (derives with label from `JWT_SECRET` if unset) |
-| `LATE_FINE_PER_DAY` | `0` | Optional informational daily overdue fine in BDT |
-
-Seeder: `go run ./cmd/seed-fees`.
-
----
-
-### Study Streaks & Badges Configuration
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `SCHOOL_DAY_MIN_COVERAGE` | `0.3` | Minimum active-student attendance ratio for a date to count as a school day |
-| `STREAK_COUNTS_LATE` | `true` | Count `late` arrivals as attended when calculating streaks |
-| `EARLY_BIRD_BEFORE` | `08:00` | Local `GATE_TZ` arrival cutoff (`HH:MM`) for the Early Bird QR badge |
-| `ENGAGE_CRON` | `30 0 * * *` | Daily cron schedule in `GATE_TZ` (`Asia/Dhaka`) for badge evaluation |
-| `ENGAGE_ENABLED` | `true` | Enable or disable daily background streak evaluation |
-
-Seeder: `go run ./cmd/seed-engage`.
+| Method | Path | Roles | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/login` | Public | Authenticate user and issue JWT. |
+| `GET` | `/api/students`, `/api/teachers` | `admin`, `teacher` / All auth | List student and faculty directories. |
+| `POST` | `/api/results`, `/api/results/exams` | `admin`, `teacher` | Manage exams and marks entry. |
+| `GET` | `/api/merit`, `/api/merit/export.pdf` | `admin`, `teacher` | Compute and export merit rankings. |
+| `GET` | `/api/analytics/overview`, `/api/analytics/subjects` | `admin`, `teacher` | Aggregate pass rates and subject difficulty. |
+| `POST` | `/api/forecast/simulate` | Authenticated | Run what-if GPA forecast simulations. |
+| `POST` | `/api/seating-plan`, `/api/seating-plan/:id/publish` | `admin` | Generate and publish exam seating plans. |
+| `GET` | `/api/transcripts/:student_id`, `/verify/:cert_number` | Auth / Public | Export transcript PDF and verify QR hash. |
+| `POST` | `/api/payments`, `/api/pay-sim/:ref/otp` | `student` / Public | Initiate and complete fee payment sessions. |
+| `POST` | `/api/attendance/scan` | `admin`, `gate_staff` | Verify student QR token and log arrival. |
+| `POST` | `/api/visitors/passes`, `/api/visitors/scan` | `admin`, `gate_staff` | Issue and scan `VPVIS1:` visitor passes. |
+| `POST` | `/api/attendance/face/register`, `/api/attendance/face/checkin` | Authenticated | Register face data and verify check-in. |
+| `POST` | `/api/homework`, `/api/homework/:id/submit` | Staff / All non-gate | Create assignments and submit homework. |
+| `GET` | `/api/peer/rank-pairs`, `/api/peer/rank-pairs.pdf` | `admin`, `teacher` | Generate class-wise `#1 <-> #N` rank pairs. |
+| `POST` | `/api/feedback` | `student`, `teacher`, `admin` | Submit unlinkable anonymous feedback. |
+| `POST` | `/api/chat`, `/api/chat/parse-file` | `student`, `teacher`, `admin` | Chat with text, image vision, or documents. |
+| `POST` | `/api/alerts/run`, `/api/backups` | `admin` | Trigger parent alert scan or database backup. |
 
 ---
 
-### Anonymous Feedback Box Configuration
+## Security
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `FEEDBACK_MIN_RESPONSES` | `5` | Minimum reviewed responses before comments appear to a teacher |
-| `FEEDBACK_MAX_PER_DAY` | `5` | Maximum daily submissions per user via unlinkable HMAC throttle tokens |
-| `FEEDBACK_THROTTLE_SECRET` | `""` | HMAC-SHA256 secret for rate-limit tokens (derives from `JWT_SECRET` if unset) |
-
-Seeder: `go run ./cmd/seed-feedback`.
-
----
-
-### AI Chatbot Assistant Configuration
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `CHATBOT_ENABLED` | `true` | Enable or disable `/api/chat` and `/assistant` (503 when disabled) |
-| `OPENAI_API_KEY` | `""` | Optional OpenAI API key; runs zero-dependency `basic` rule-based mode when empty |
-| `CHATBOT_MODEL` | `gpt-4o-mini` | OpenAI Chat Completions model identifier used in `ai` mode |
-| `CHATBOT_DAILY_LIMIT` | `30` | Maximum messages per user per Dhaka calendar day |
-| `CHATBOT_PER_MINUTE` | `6` | In-memory per-user burst rate limit per minute |
-| `CHATBOT_MAX_INPUT_CHARS` | `500` | Maximum characters accepted in a single user prompt |
-| `CHATBOT_MAX_TOKENS` | `600` | Maximum output tokens requested from the model |
-| `CHATBOT_TIMEOUT_SECONDS` | `20` | HTTP request timeout in seconds for OpenAI API calls |
-| `CHATBOT_MAX_TOOL_ROUNDS` | `4` | Maximum consecutive tool-call rounds before stopping |
-| `CHATBOT_HISTORY_MESSAGES` | `10` | Number of client-supplied prior turns accepted per request (chat text is never saved in PostgreSQL) |
-
-Seeder: `go run ./cmd/seed-chatbot`.
+- **Password Hashing:** User passwords are hashed with bcrypt via `golang.org/x/crypto/bcrypt`.
+- **JWT and RBAC Middleware:** Protected `/api/*` routes require a signed HS256 JWT (`Authorization: Bearer` or `bp_token` cookie) validated by `AuthRequired`, with role checks enforced by `RequireRole`.
+- **HMAC-Signed QR Tokens:** Student ID cards (`VP...`) and visitor passes (`VPVIS1:...`) use HMAC-SHA256 signatures (`QR_SECRET` with separate domain prefixes) to prevent token forgery.
+- **Server-Side Payment Integrity:** Fee payment totals are computed server-side from database invoice balances rather than trusting client-supplied amounts, and sandbox OTP completion updates invoices idempotently inside a transaction.
+- **Anonymous Feedback Design:** Feedback rows store only category, optional target ID, rating, text, and calendar date (`CreatedDay`), omitting user IDs, IP addresses, user agents, and exact timestamps; rate-limiting uses unlinkable HMAC tokens (`FEEDBACK_THROTTLE_SECRET`).
+- **Path-Traversal-Safe Backups:** Backup download and delete handlers validate archive paths against the configured `BACKUP_DIR` base directory.
+- **Rate Limiting and Cooldowns:** Gate scans, visitor scans, anonymous feedback submissions, and AI Assistant requests enforce per-user/per-token rate limits and cooldowns.
+- **Environment-Only Secrets:** Credentials and signing keys (`DATABASE_URL`, `JWT_SECRET`, `QR_SECRET`, `OPENAI_API_KEY`, `SMTP_PASSWORD`, `SMS_API_KEY`) are loaded exclusively from environment variables.
 
 ---
 
-## Authors
+## Testing
 
-- **Koushik** — Foundation & smart analytics modules (Grade Forecaster, Seating Planner, Transcript Generator, Parent Alert Engine, QR Gate Check-In)
-- **Badhon** — Foundation & smart operations modules (Bunk Tracker, Unified Calendar, Proxy Engine, Clubs Hub, Question Vault)
+The repository includes 46 Go test files covering unit, service, handler, middleware, model, and route tests (`*_test.go` across `internal/config`, `internal/database`, `internal/handlers`, `internal/middleware`, `internal/models`, `internal/routes`, `internal/services`, and `internal/utils`).
+
+Run all tests:
+
+```bash
+go test ./...
+```
+
+Run tests with the race detector:
+
+```bash
+go test -race ./...
+```
+
+Run tests for a specific module:
+
+```bash
+go test -race -count=1 ./internal/services/... ./internal/handlers/...
+```
 
 ---
 
-*Vidya Pathsala — bringing schools into the digital age.*
+## Deployment
+
+### Render Deployment
+
+1. Create a PostgreSQL database on Render and copy its connection string (`DATABASE_URL`).
+2. Create a Web Service connected to the repository:
+   - **Build Command:** `go build -o server ./cmd/server`
+   - **Start Command:** `./server`
+3. Configure required environment variables in Render:
+   - `APP_ENV=production`
+   - `DATABASE_URL=<render-postgres-url>`
+   - `JWT_SECRET=<strong-random-secret>`
+   - `QR_SECRET=<strong-random-secret>`
+   - `PUBLIC_BASE_URL=https://bidya-pathsala-1.onrender.com`
+   - Optional: `OPENAI_API_KEY` for live AI Vision and LLM chat.
+4. From the Render Shell, run migrations and seed demo data:
+
+```bash
+./server -migrate
+go run ./cmd/seed-school -reset
+```
+
+### Known Limitations on Free Hosting
+
+- **Service Sleep:** Free Render web services spin down after inactivity, causing an approximate 30-second cold start on the next request.
+- **Ephemeral Disk:** Local filesystem writes under `uploads/` (homework images, question bank files, student photos) and `backups/` (`pg_dump` archives) are lost when the container restarts or redeploys.
+- **Background Schedulers:** Cron jobs (parent alerts, automated backups, payment session cleanup, feedback token purge) do not execute while the container is asleep.
+
+---
+
+## Known Limitations
+
+- **Simulated Payment Gateway:** Online tuition checkout (`/pay/sim/:ref`) is a sandbox wallet/OTP simulator (`PAYMENT_MODE=simulated`), not connected to a live payment processor.
+- **Default Log-Only SMS:** `SMS_PROVIDER` defaults to `log` and `ALERTS_DRY_RUN` defaults to `true`, so alerts are logged unless SMTP/SMS credentials are configured.
+- **AI Fallback Mode:** Without `OPENAI_API_KEY`, the AI Assistant operates in rule-based fallback mode without vision or LLM tool-calling; Question Vault AI hints similarly require `GEMINI_API_KEY`.
+- **Backup Binary Dependency:** Database backups require `pg_dump` to be installed and reachable at `PG_DUMP_PATH`.
+
+---
+
+## Git Workflow
+
+- Create one branch per feature from `main` (for example, `feat/exam-seating`, `fix/gate-cooldown`).
+- Rebase on `main` before pushing feature branches, and open a pull request to merge into `main`.
+- Follow Conventional Commits format:
+  - `feat(scope): ...` for new features
+  - `fix(scope): ...` for bug fixes
+  - `docs(scope): ...` for documentation updates
+  - `chore(scope): ...` for maintenance and configuration
+  - `test(scope): ...` for test additions and updates
+
+---
+
+## Roadmap
+
+- Persist uploaded media (homework images, student photos, question bank files) and backup archives to external object storage (S3-compatible) for stateless hosting.
+- Integrate a live Bangladeshi payment gateway (SSLCommerz / bKash) behind the existing `PaymentGateway` interface.
+- Add live SMS gateway provider integration and delivery webhook tracking for parent alerts.
+- Consolidate or archive legacy `/study-tracker` and `/achievements` routes based on final curriculum scope.
+
+---
+
+## License and Acknowledgements
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Koushik Kumar Chakraborty and Badhon Das.
