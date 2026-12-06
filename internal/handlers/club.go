@@ -22,8 +22,22 @@ func NewClubHandler(db *gorm.DB) *ClubHandler {
 }
 
 func clubCurrentUserID(c *gin.Context) uint {
-	val, exists := c.Get("user_id")
-	if exists {
+	// 1. Check form submission user_id (sent from logged-in frontend user)
+	if raw := c.PostForm("user_id"); raw != "" {
+		if parsed, err := strconv.ParseUint(raw, 10, 64); err == nil && parsed > 0 {
+			return uint(parsed)
+		}
+	}
+
+	// 2. Check query parameter user_id if present
+	if raw := c.Query("user_id"); raw != "" {
+		if parsed, err := strconv.ParseUint(raw, 10, 64); err == nil && parsed > 0 {
+			return uint(parsed)
+		}
+	}
+
+	// 3. Check Gin context (if JWT middleware is attached)
+	if val, exists := c.Get("user_id"); exists {
 		if v, ok := val.(uint); ok && v > 0 {
 			return v
 		}
@@ -34,6 +48,7 @@ func clubCurrentUserID(c *gin.Context) uint {
 			return uint(v)
 		}
 	}
+
 	return 1
 }
 
@@ -123,11 +138,6 @@ func (h *ClubHandler) RequestJoinForm(c *gin.Context) {
 		return
 	}
 	userID := clubCurrentUserID(c)
-	if rawUID := c.PostForm("user_id"); rawUID != "" {
-		if parsed, err := strconv.ParseUint(rawUID, 10, 64); err == nil && parsed > 0 {
-			userID = uint(parsed)
-		}
-	}
 	note := c.PostForm("note")
 
 	if err := h.service.RequestJoin(uint(clubID64), userID, note); err != nil {
