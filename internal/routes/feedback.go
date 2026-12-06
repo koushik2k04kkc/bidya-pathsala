@@ -28,14 +28,12 @@ func RegisterFeedbackRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	cfg := services.LoadFeedbackConfig()
 	repo := services.NewGORMFeedbackRepository(db)
 	svc := services.NewFeedbackService(repo, cfg)
-	handler := handlers.NewFeedbackHandler(svc)
+	handler := handlers.NewFeedbackHandlerWithDB(svc, db)
 
 	// Static routes MUST be registered before /feedback/:id
-	studentOnly := rg.Group("", middleware.RequireRole(models.RoleStudent))
-	studentOnly.GET("/feedback/lookups", handler.GetLookups)
-	studentOnly.POST("/feedback", handler.Submit)
-
 	nonGate := rg.Group("", middleware.RequireRole(models.RoleStudent, models.RoleTeacher, models.RoleAdmin))
+	nonGate.GET("/feedback/lookups", handler.GetLookups)
+	nonGate.POST("/feedback", handler.Submit)
 	nonGate.GET("/feedback/responses", handler.ListResponses)
 
 	teacherOnly := rg.Group("", middleware.RequireRole(models.RoleTeacher))

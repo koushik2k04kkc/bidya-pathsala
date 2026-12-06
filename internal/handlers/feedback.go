@@ -5,20 +5,27 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/user/vidya-pathsala/internal/models"
 	"github.com/user/vidya-pathsala/internal/services"
+	"gorm.io/gorm"
 )
 
 // FeedbackHandler serves Anonymous Feedback Box endpoints.
 // IMPORTANT: Never log request bodies, feedback text, or JWTs inside these handlers.
 type FeedbackHandler struct {
 	svc *services.FeedbackService
+	db  *gorm.DB
 }
 
 func NewFeedbackHandler(svc *services.FeedbackService) *FeedbackHandler {
 	return &FeedbackHandler{svc: svc}
+}
+
+func NewFeedbackHandlerWithDB(svc *services.FeedbackService, db *gorm.DB) *FeedbackHandler {
+	return &FeedbackHandler{svc: svc, db: db}
 }
 
 func handleFeedbackServiceError(c *gin.Context, err error) {
@@ -42,8 +49,33 @@ func handleFeedbackServiceError(c *gin.Context, err error) {
 	}
 }
 
-// GetLookups handles GET /api/feedback/lookups (student: class teachers and subjects).
+// GetLookups handles GET /api/feedback/lookups (student: class teachers/subjects; staff demo: all active teachers/subjects).
 func (h *FeedbackHandler) GetLookups(c *gin.Context) {
+	role := c.GetString("role")
+	if (role == models.RoleAdmin || role == models.RoleTeacher) && h.db != nil {
+		var teachers []services.FeedbackTeacherOption
+		if err := h.db.Table("teachers t").
+			Select("t.id, u.name").
+			Joins("JOIN users u ON u.id = t.user_id AND u.deleted_at IS NULL AND u.is_active = TRUE").
+			Where("t.deleted_at IS NULL").
+			Order("u.name ASC").
+			Scan(&teachers).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		var subjects []services.FeedbackSubjectOption
+		if err := h.db.Model(&models.Subject{}).
+			Select("id, name, code").
+			Where("deleted_at IS NULL").
+			Order("name ASC").
+			Scan(&subjects).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusOK, services.FeedbackLookupsResponse{Teachers: teachers, Subjects: subjects})
+		return
+	}
+
 	userIDVal, _ := c.Get("user_id")
 	userID, _ := userIDVal.(uint)
 
@@ -55,7 +87,7 @@ func (h *FeedbackHandler) GetLookups(c *gin.Context) {
 	c.JSON(http.StatusOK, res)
 }
 
-// Submit handles POST /api/feedback (student only).
+// Submit handles POST /api/feedback (student, or staff in dual-view demo mode).
 func (h *FeedbackHandler) Submit(c *gin.Context) {
 	userIDVal, _ := c.Get("user_id")
 	userID, _ := userIDVal.(uint)
@@ -63,6 +95,61 @@ func (h *FeedbackHandler) Submit(c *gin.Context) {
 	var body services.SubmitFeedbackInput
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid feedback payload"})
+		return
+	}
+
+	role := c.GetString("role")
+	if (role == models.RoleAdmin || role == models.RoleTeacher) && h.db != nil {
+		cat := strings.ToLower(strings.TrimSpace(body.Category))
+		switch cat {
+		case models.FeedbackCategoryTeacher, models.FeedbackCategorySubject,
+			models.FeedbackCategoryFacility, models.FeedbackCategoryGeneral, models.FeedbackCategorySafety:
+		default:
+			c.JSON(http.StatusBadRequest, gin.H{"error": services.ErrFeedbackInvalidCategory.Error()})
+			return
+		}
+		text := strings.TrimSpace(body.Text)
+		if cat == models.FeedbackCategoryTeacher && (body.TargetTeacherID == nil || *body.TargetTeacherID == 0) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": services.ErrFeedbackTargetRequired.Error()})
+			return
+		}
+		if cat == models.FeedbackCategorySubject && (body.TargetSubjectID == nil || *body.TargetSubjectID == 0) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": services.ErrFeedbackTargetRequired.Error()})
+			return
+		}
+		if (cat == models.FeedbackCategoryTeacher || cat == models.FeedbackCategorySubject) &&
+			(body.Rating == nil || *body.Rating < 1 || *body.Rating > 5) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": services.ErrFeedbackInvalidRating.Error()})
+			return
+		}
+		if cat != models.FeedbackCategoryTeacher && cat != models.FeedbackCategorySubject && text == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": services.ErrFeedbackTextOrRating.Error()})
+			return
+		}
+		now := time.Now()
+		fb := models.Feedback{
+			Category:   cat,
+			Text:       text,
+			Status:     models.FeedbackStatusNew,
+			Urgent:     cat == models.FeedbackCategorySafety,
+			CreatedDay: time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC),
+		}
+		if cat == models.FeedbackCategoryTeacher {
+			fb.TargetTeacherID = body.TargetTeacherID
+			fb.Rating = body.Rating
+		} else if cat == models.FeedbackCategorySubject {
+			fb.TargetSubjectID = body.TargetSubjectID
+			fb.Rating = body.Rating
+		}
+		if err := h.db.Create(&fb).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusCreated, services.SubmitFeedbackResult{
+			Submitted: true,
+			Category:  cat,
+			Message:   "Submitted anonymously.",
+		})
 		return
 	}
 

@@ -76,15 +76,7 @@
           wireStudentForm();
           studentFormWired = true;
         }
-        if (user.role === "student") {
-          await loadStudentLookups();
-        } else {
-          const catEl = document.getElementById("fb-category");
-          if (catEl && (catEl.value === "teacher" || catEl.value === "subject")) {
-            catEl.value = "general";
-            catEl.dispatchEvent(new Event("change"));
-          }
-        }
+        await loadStudentLookups();
         await loadPublishedResponses("fb-student-responses");
       }
     };
