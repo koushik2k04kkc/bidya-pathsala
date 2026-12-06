@@ -1,0 +1,177 @@
+{{template "header" .}}
+<style>
+  .lib-wrap { max-width: 1040px; margin: 0 auto; }
+  .lib-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; background: #fff; box-shadow: var(--shadow-sm); }
+  .l-row { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: flex-end; }
+  .l-input { padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; background: #fff; }
+  .alert-ok { padding: 0.75rem 1rem; border-radius: 8px; background: #dcfce7; color: #166534; font-weight: 600; margin-bottom: 1rem; }
+  .alert-err { padding: 0.75rem 1rem; border-radius: 8px; background: #fee2e2; color: #991b1b; font-weight: 600; margin-bottom: 1rem; }
+  .cat-bar { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .cat-pill { padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid #cbd5e1; text-decoration: none; font-size: 0.85rem; font-weight: 600; color: #334155; background: #f8fafc; }
+  .cat-pill.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 0.85rem; }
+  .book-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.95rem; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 0.55rem; }
+  .book-card h4 { margin: 0.15rem 0; font-size: 0.96rem; color: #0f172a; }
+  .l-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .l-table th, .l-table td { padding: 0.6rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  .badge-ok { background: #dcfce7; color: #166534; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 600; font-size: 0.75rem; }
+  .badge-warn { background: #fef9c3; color: #854d0e; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 600; font-size: 0.75rem; }
+  .badge-pending { background: #ede9fe; color: #5b21b6; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 600; font-size: 0.75rem; }
+  .badge-err { background: #fee2e2; color: #991b1b; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 600; font-size: 0.75rem; }
+  .badge-class { background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; font-size: 0.78rem; }
+  .btn-sm { padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #e2e8f0; color: #0f172a; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+</style>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="lib-wrap">
+    <div class="bp-page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+      <div>
+        <h1>🎓 Student Library Panel</h1>
+        <p>View your borrowed books, request book return for librarian approval, or reserve out-of-stock books.</p>
+      </div>
+      <a href="/library?code={{.Code}}" class="btn-sm">🛠️ Switch to Librarian Desk</a>
+    </div>
+
+    {{if .Msg}}<div class="alert-ok">✅ {{.Msg}}</div>{{end}}
+    {{if .Err}}<div class="alert-err">⚠️ {{.Err}}</div>{{end}}
+
+    <!-- Student Roll / QR Lookup -->
+    <div class="lib-card">
+      <form method="GET" action="/library/student" class="l-row">
+        <input type="hidden" name="cat" value="{{.SelectedCat}}" />
+        <input type="hidden" name="q" value="{{.Query}}" />
+        <div style="flex:1; min-width:220px;">
+          <label for="code" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Student Roll Number / QR</label>
+          <input type="text" id="code" name="code" value="{{.Code}}" placeholder="e.g. 102 or VP-102" class="l-input" style="width:100%;" required />
+        </div>
+        <button type="submit" class="btn-primary">View My Books</button>
+      </form>
+    </div>
+
+    {{if .Student}}
+    <div class="lib-card">
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.25rem;">
+        <h2 style="margin:0; font-size:1.25rem;">{{.Student.StudentName}}</h2>
+        <span class="badge-class">Class: {{.Student.ClassName}}</span>
+      </div>
+      <small style="color:#64748b;">Roll: <strong>{{.Student.RollNumber}}</strong> &bull; Active Books: <strong>{{.Student.ActiveCount}} / 3</strong> &bull; Unpaid Fine: <strong style="color:#dc2626;">{{printf "%.0f" .Student.UnpaidFine}} BDT</strong></small>
+
+      <h3 style="margin:1rem 0 0.65rem; font-size:1rem;">📖 My Borrowed Books &amp; Return Requests</h3>
+      <div style="overflow-x:auto;">
+        <table class="l-table">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Issued / Due</th>
+              <th>Status</th>
+              <th>Fine</th>
+              <th>Student Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{if .Student.Loans}}
+              {{range .Student.Loans}}
+              <tr>
+                <td><strong>{{.Book.Title}}</strong><br /><small style="color:#64748b;">{{.Book.BookCode}} &bull; {{.Book.Category}}</small></td>
+                <td>{{.IssuedAt.Format "2006-01-02"}} &rarr; <strong>{{.DueDate.Format "2006-01-02"}}</strong></td>
+                <td>
+                  {{if eq .Status "issued"}}
+                    {{if gt .DaysOverdue 0}}
+                      <span class="badge-err">OVERDUE ({{.DaysOverdue}}d)</span>
+                    {{else}}
+                      <span class="badge-warn">ISSUED</span>
+                    {{end}}
+                  {{else if eq .Status "return_pending"}}
+                    <span class="badge-pending">RETURN PENDING (Librarian Approval)</span>
+                  {{else if eq .Status "lost"}}
+                    <span class="badge-err">LOST</span>
+                  {{else}}
+                    <span class="badge-ok">RETURNED</span>
+                  {{end}}
+                </td>
+                <td>
+                  {{if gt .LiveFine 0.0}}
+                    <strong style="color:#dc2626;">{{printf "%.0f" .LiveFine}} BDT</strong>
+                  {{else if eq .FineStatus "paid"}}
+                    <span class="badge-ok">PAID ({{printf "%.0f" .FineAmount}} ৳)</span>
+                  {{else}}
+                    0 BDT
+                  {{end}}
+                </td>
+                <td>
+                  {{if eq .Status "issued"}}
+                  <form method="POST" action="/library/request-return">
+                    <input type="hidden" name="code" value="{{$.Code}}" />
+                    <input type="hidden" name="return_path" value="/library/student" />
+                    <input type="hidden" name="loan_id" value="{{.ID}}" />
+                    <button type="submit" class="btn-primary" style="padding:0.35rem 0.65rem; font-size:0.8rem;">📤 Request Return</button>
+                  </form>
+                  {{else if eq .Status "return_pending"}}
+                    <small style="color:#5b21b6; font-weight:600;">Waiting for librarian...</small>
+                  {{else}}
+                    <small style="color:#64748b;">-</small>
+                  {{end}}
+                </td>
+              </tr>
+              {{end}}
+            {{else}}
+              <tr><td colspan="5" style="text-align:center; color:#64748b;">No books borrowed yet.</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {{end}}
+
+    <!-- Catalog for Browsing & Reserving -->
+    <div class="lib-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+        <h3 style="margin:0;">🗂️ Browse Catalog ({{len .Books}} books)</h3>
+        <form method="GET" action="/library/student" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <input type="hidden" name="code" value="{{.Code}}" />
+          <input type="hidden" name="cat" value="{{.SelectedCat}}" />
+          <input type="text" name="q" value="{{.Query}}" placeholder="Search book or author..." class="l-input" />
+          <button type="submit" class="btn-sm">Search</button>
+        </form>
+      </div>
+
+      <div class="cat-bar">
+        {{range .Categories}}
+          <a href="/library/student?cat={{.}}&q={{$.Query}}&code={{$.Code}}" class="cat-pill {{if eq $.SelectedCat .}}active{{end}}">{{.}}</a>
+        {{end}}
+      </div>
+
+      <div class="book-grid">
+        {{range .Books}}
+        <div class="book-card">
+          <div>
+            <small style="color:#64748b; font-weight:600;">{{.Category}} &bull; {{.BookCode}}</small>
+            <h4>{{.Title}}</h4>
+            <small style="color:#64748b;">by {{.Author}}</small>
+          </div>
+          <div>
+            <div style="margin-bottom:0.45rem; font-size:0.82rem;">
+              {{if gt .AvailableCopies 0}}
+                <span class="badge-ok">Available: {{.AvailableCopies}} / {{.TotalCopies}}</span>
+              {{else}}
+                <span class="badge-err">Out of Stock</span>
+              {{end}}
+            </div>
+            {{if and $.Student (le .AvailableCopies 0)}}
+            <form method="POST" action="/library/reserve">
+              <input type="hidden" name="code" value="{{$.Code}}" />
+              <input type="hidden" name="return_path" value="/library/student" />
+              <input type="hidden" name="student_id" value="{{$.Student.StudentID}}" />
+              <input type="hidden" name="book_id" value="{{.ID}}" />
+              <button type="submit" class="btn-sm" style="width:100%;">📌 Reserve Book</button>
+            </form>
+            {{end}}
+          </div>
+        </div>
+        {{end}}
+      </div>
+    </div>
+  </div>
+</main>
+{{template "footer" .}}
