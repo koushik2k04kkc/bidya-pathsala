@@ -51,14 +51,27 @@
     document.getElementById("btn-fb-refresh")?.addEventListener("click", reloadActiveRole);
 
     let studentFormWired = false;
+    const dualContainer = document.getElementById("fb-dual-container");
     const showRoleView = async (mode) => {
       document.querySelectorAll("#fb-role-switcher .fb-tab-btn").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-fb-roleview") === mode);
       });
-      document.getElementById("fb-student-view").style.display = mode === "student" ? "flex" : "none";
-      document.getElementById("fb-teacher-view").style.display = mode === "system" && user.role === "teacher" ? "flex" : "none";
-      document.getElementById("fb-admin-view").style.display = mode === "system" && user.role === "admin" ? "block" : "none";
-      if (mode === "student") {
+      const showStudent = mode === "student" || mode === "both";
+      const showSystem = mode === "system" || mode === "both";
+      if (dualContainer) {
+        if (mode === "both") {
+          dualContainer.style.display = "grid";
+          dualContainer.style.gridTemplateColumns = "repeat(auto-fit, minmax(420px, 1fr))";
+          dualContainer.style.gap = "1.25rem";
+          dualContainer.style.alignItems = "start";
+        } else {
+          dualContainer.style.display = "block";
+        }
+      }
+      document.getElementById("fb-student-view").style.display = showStudent ? "flex" : "none";
+      document.getElementById("fb-teacher-view").style.display = showSystem && user.role === "teacher" ? "flex" : "none";
+      document.getElementById("fb-admin-view").style.display = showSystem && user.role === "admin" ? "block" : "none";
+      if (showStudent) {
         if (!studentFormWired) {
           wireStudentForm();
           studentFormWired = true;
@@ -84,7 +97,7 @@
       document.querySelectorAll("#fb-role-switcher .fb-tab-btn").forEach((b) => {
         b.addEventListener("click", () => showRoleView(b.getAttribute("data-fb-roleview")));
       });
-      await showRoleView("system");
+      await showRoleView("both");
       await loadTeacherDashboard();
       await loadPublishedResponses("fb-teacher-responses");
     } else {
@@ -93,7 +106,7 @@
       document.querySelectorAll("#fb-role-switcher .fb-tab-btn").forEach((b) => {
         b.addEventListener("click", () => showRoleView(b.getAttribute("data-fb-roleview")));
       });
-      await showRoleView("system");
+      await showRoleView("both");
       wireAdminTabsAndModeration();
       await loadAdminDashboard();
       await loadPublishedResponses("fb-admin-responses");
@@ -107,9 +120,11 @@
     } else if (currentUser.role === "teacher") {
       await loadTeacherDashboard();
       await loadPublishedResponses("fb-teacher-responses");
+      await loadPublishedResponses("fb-student-responses");
     } else {
       await loadAdminDashboard();
       await loadPublishedResponses("fb-admin-responses");
+      await loadPublishedResponses("fb-student-responses");
     }
   }
 
@@ -174,6 +189,9 @@
         showMsg("fb-success-box", msg);
         txtEl.value = "";
         document.getElementById("fb-char-counter").textContent = "0 / 1000";
+        if (currentUser && currentUser.role !== "student") {
+          await reloadActiveRole();
+        }
       } catch (_) {
         showMsg("fb-error-box", "Network error submitting feedback.");
       } finally {
