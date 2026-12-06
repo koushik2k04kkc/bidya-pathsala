@@ -1,0 +1,183 @@
+{{template "header" .}}
+<link rel="stylesheet" href="/static/css/results.css?v=20261206">
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="bp-page-header">
+    <div>
+      <h1>📝 Exams &amp; Results</h1>
+      <p>Term exams, class tests, marks entry, and GPA calculations on a 5.0 scale.</p>
+    </div>
+    <div class="res-actions" id="res-staff-actions" style="display: none;">
+      <button type="button" id="btn-open-exam-modal" class="btn btn-outline">➕ Create Exam</button>
+      <button type="button" id="btn-open-marks-modal" class="btn-primary">📝 Enter Marks</button>
+    </div>
+  </div>
+
+  <div id="res-access-notice" class="alert-box alert-error" style="display: none;"></div>
+  <div id="res-toast" class="alert-box alert-info" style="display: none;"></div>
+
+  <div id="res-workspace">
+    <div class="kpi-grid" style="margin-bottom: 1.35rem;">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label" id="res-kpi1-label">Exams</div>
+          <div class="kpi-value" id="res-stat-exams">0</div>
+        </div>
+        <div class="kpi-icon" style="background: #eff6ff; color: #2563eb;">📝</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label" id="res-kpi2-label">Recorded Marks</div>
+          <div class="kpi-value" id="res-stat-records">0</div>
+        </div>
+        <div class="kpi-icon" style="background: #f0fdf4; color: #16a34a;">📊</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label" id="res-kpi3-label">Pass Rate</div>
+          <div class="kpi-value" id="res-stat-pass">0%</div>
+        </div>
+        <div class="kpi-icon" style="background: #fef3c7; color: #d97706;">✅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label" id="res-kpi4-label">Average GPA (5.0)</div>
+          <div class="kpi-value" id="res-stat-gpa">0.00</div>
+        </div>
+        <div class="kpi-icon" style="background: #f3e8ff; color: #7e22ce;">🎓</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="bp-toolbar">
+        <div class="bp-toolbar-filters">
+          <input type="text" id="res-search" class="form-input" style="max-width: 240px;" placeholder="Search student or roll...">
+          <select id="res-filter-class" class="form-input" style="max-width: 170px;">
+            <option value="">All Classes</option>
+          </select>
+          <select id="res-filter-exam" class="form-input" style="max-width: 200px;">
+            <option value="">All Exams</option>
+          </select>
+          <select id="res-filter-subject" class="form-input" style="max-width: 180px;">
+            <option value="">All Subjects</option>
+          </select>
+          <button type="button" id="res-btn-reset" class="btn btn-outline btn-sm">Reset</button>
+        </div>
+      </div>
+
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Roll</th>
+              <th>Exam</th>
+              <th>Subject</th>
+              <th>Marks</th>
+              <th>Grade</th>
+              <th>GPA (5.0)</th>
+              <th id="res-th-actions" style="text-align: right; display: none;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="res-table-body">
+            <tr>
+              <td colspan="8" class="empty-state">Loading exam results...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Create Exam Modal -->
+<div class="res-modal-backdrop" id="exam-modal-backdrop">
+  <div class="res-modal">
+    <div class="res-modal-header">
+      <h3 style="margin: 0;">Create Exam</h3>
+      <button type="button" class="btn btn-outline btn-sm" id="btn-close-exam-modal">✕</button>
+    </div>
+    <form id="exam-form">
+      <div class="res-form-grid">
+        <div class="form-group">
+          <label class="form-label" for="ex-name">Exam Name</label>
+          <input type="text" id="ex-name" class="form-input" required placeholder="e.g. Half-Yearly Exam 2026">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ex-type">Type</label>
+          <select id="ex-type" class="form-input" required>
+            <option value="term">Term Exam</option>
+            <option value="class_test">Class Test</option>
+            <option value="final">Final Exam</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ex-class">Class</label>
+          <select id="ex-class" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ex-session">Session</label>
+          <input type="text" id="ex-session" class="form-input" required value="2026">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ex-start">Start Date</label>
+          <input type="date" id="ex-start" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ex-end">End Date</label>
+          <input type="date" id="ex-end" class="form-input">
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem;">
+        <button type="button" class="btn btn-outline" id="btn-cancel-exam-modal">Cancel</button>
+        <button type="submit" class="btn-primary">Save Exam</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Enter Marks Modal -->
+<div class="res-modal-backdrop" id="marks-modal-backdrop">
+  <div class="res-modal">
+    <div class="res-modal-header">
+      <h3 style="margin: 0;">Enter / Update Marks (5.0 Scale)</h3>
+      <button type="button" class="btn btn-outline btn-sm" id="btn-close-marks-modal">✕</button>
+    </div>
+    <form id="marks-form">
+      <div class="res-form-grid">
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="mk-exam">Exam</label>
+          <select id="mk-exam" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mk-student">Student</label>
+          <select id="mk-student" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mk-subject">Subject</label>
+          <select id="mk-subject" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mk-obtained">Marks Obtained</label>
+          <input type="number" id="mk-obtained" class="form-input" min="0" step="0.5" required value="80">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mk-full">Full Marks</label>
+          <input type="number" id="mk-full" class="form-input" min="1" step="0.5" required value="100">
+        </div>
+      </div>
+      <div class="res-gpa-preview">
+        <span>Calculated Grade (5.0 Scale):</span>
+        <strong id="mk-preview-grade">A+ (5.00)</strong>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem;">
+        <button type="button" class="btn btn-outline" id="btn-cancel-marks-modal">Cancel</button>
+        <button type="submit" class="btn-primary">Save Marks</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/static/js/results.js?v=20261206"></script>
+{{template "footer" .}}
