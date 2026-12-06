@@ -109,4 +109,5 @@ func Register(r *gin.Engine, db *gorm.DB) {
 	RegisterFeedbackRoutes(api, db)
 	RegisterChatbotRoutes(api, db)
 	RegisterLibraryRoutes(r, db)
+	RegisterDoubtRoutes(r, db)
 }

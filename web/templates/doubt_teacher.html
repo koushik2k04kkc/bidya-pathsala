@@ -1,0 +1,180 @@
+{{template "header" .}}
+<style>
+  .db-wrap { max-width: 1080px; margin: 0 auto; }
+  .db-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; background: #fff; box-shadow: var(--shadow-sm); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
+  .stat-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; box-shadow: var(--shadow-sm); }
+  .stat-num { font-size: 1.5rem; font-weight: 800; margin-top: 0.2rem; color: #0f172a; }
+  .db-input { padding: 0.48rem 0.72rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff; box-sizing: border-box; }
+  .alert-ok { padding: 0.75rem 1rem; border-radius: 8px; background: #dcfce7; color: #166534; font-weight: 600; margin-bottom: 1rem; }
+  .alert-err { padding: 0.75rem 1rem; border-radius: 8px; background: #fee2e2; color: #991b1b; font-weight: 600; margin-bottom: 1rem; }
+  .pill-bar { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+  .pill { padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid #cbd5e1; text-decoration: none; font-size: 0.84rem; font-weight: 600; color: #334155; background: #f8fafc; }
+  .pill.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .doubt-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; margin-bottom: 0.95rem; background: #f8fafc; }
+  .badge-open { background: #fef9c3; color: #854d0e; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; }
+  .badge-ans { background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; }
+  .badge-res { background: #dcfce7; color: #166534; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; }
+  .badge-urg { background: #ede9fe; color: #5b21b6; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 600; font-size: 0.75rem; }
+  .badge-pop { background: #fee2e2; color: #991b1b; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; }
+  .accepted-box { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 0.75rem; border-radius: 8px; margin: 0.65rem 0; }
+  .reply-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.65rem 0.8rem; margin-top: 0.5rem; font-size: 0.88rem; }
+  .btn-sm { padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #e2e8f0; color: #0f172a; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn-accept { padding: 0.35rem 0.65rem; border-radius: 6px; border: none; background: #16a34a; color: #fff; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+</style>
+{{template "nav" .}}
+
+<main class="main-content">
+  <div class="db-wrap">
+    <div class="bp-page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+      <div>
+        <h1>👨‍🏫 Teacher Doubt Board Desk</h1>
+        <p>Spot high-demand topics via "Same Doubt" counts, post official answers, accept solutions, and resolve doubts.</p>
+      </div>
+      <a href="/doubt/student?code={{.Code}}" class="btn-sm">🎓 Open Student View</a>
+    </div>
+
+    {{if .Msg}}<div class="alert-ok">✅ {{.Msg}}</div>{{end}}
+    {{if .Err}}<div class="alert-err">⚠️ {{.Err}}</div>{{end}}
+
+    <!-- Live Doubt Stats -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div style="font-size:0.8rem; color:#64748b;">Total Doubts</div>
+        <div class="stat-num">{{.Stats.TotalDoubts}}</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:0.8rem; color:#64748b;">Open / Unanswered</div>
+        <div class="stat-num" style="color:#d97706;">{{.Stats.OpenDoubts}}</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:0.8rem; color:#64748b;">Answered</div>
+        <div class="stat-num" style="color:#2563eb;">{{.Stats.AnsweredDoubts}}</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:0.8rem; color:#64748b;">Resolved</div>
+        <div class="stat-num" style="color:#16a34a;">{{.Stats.ResolvedDoubts}}</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:0.8rem; color:#64748b;">Total "Same Doubt"</div>
+        <div class="stat-num" style="color:#dc2626;">{{.Stats.TotalSameDoubts}}</div>
+      </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="db-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.75rem;">
+        <h3 style="margin:0;">📋 Doubts Sorted by Class Demand ({{len .Doubts}})</h3>
+        <form method="GET" action="/doubt/teacher" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <input type="hidden" name="code" value="{{.Code}}" />
+          <input type="hidden" name="subject" value="{{.SelectedSubj}}" />
+          <input type="hidden" name="status" value="{{.SelectedStat}}" />
+          <input type="text" name="q" value="{{.Query}}" placeholder="Search topic, title..." class="db-input" style="width:210px;" />
+          <button type="submit" class="btn-sm">Filter</button>
+        </form>
+      </div>
+
+      <div class="pill-bar">
+        {{range .Subjects}}
+          <a href="/doubt/teacher?subject={{.}}&status={{$.SelectedStat}}&q={{$.Query}}&code={{$.Code}}" class="pill {{if eq $.SelectedSubj .}}active{{end}}">{{.}}</a>
+        {{end}}
+      </div>
+
+      <div class="pill-bar">
+        <a href="/doubt/teacher?subject={{.SelectedSubj}}&status=All&q={{.Query}}&code={{.Code}}" class="pill {{if eq .SelectedStat "All"}}active{{end}}">All</a>
+        <a href="/doubt/teacher?subject={{.SelectedSubj}}&status=unanswered&q={{.Query}}&code={{.Code}}" class="pill {{if eq .SelectedStat "unanswered"}}active{{end}}">Unanswered (Open)</a>
+        <a href="/doubt/teacher?subject={{.SelectedSubj}}&status=answered&q={{.Query}}&code={{.Code}}" class="pill {{if eq .SelectedStat "answered"}}active{{end}}">Answered</a>
+        <a href="/doubt/teacher?subject={{.SelectedSubj}}&status=resolved&q={{.Query}}&code={{.Code}}" class="pill {{if eq .SelectedStat "resolved"}}active{{end}}">Resolved</a>
+      </div>
+
+      {{if .Doubts}}
+        {{range .Doubts}}
+        <div class="doubt-item">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <span class="badge-urg">{{.Subject}} &bull; {{.Chapter}}</span>
+              <span class="badge-urg">{{.Urgency}}</span>
+              <span class="badge-pop">🙋 {{.SameDoubtCount}} Same Doubt</span>
+              {{if eq .Status "resolved"}}
+                <span class="badge-res">RESOLVED</span>
+              {{else if eq .Status "answered"}}
+                <span class="badge-ans">ANSWERED</span>
+              {{else}}
+                <span class="badge-open">OPEN</span>
+              {{end}}
+
+              <h4 style="margin:0.4rem 0 0.2rem; font-size:1.05rem;">{{.Title}}</h4>
+              <small style="color:#64748b;">Student: <strong>{{.DisplayAuthor}}</strong> ({{.DisplayMeta}})</small>
+            </div>
+
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              {{if ne .Status "resolved"}}
+              <form method="POST" action="/doubt/status">
+                <input type="hidden" name="code" value="{{$.Code}}" />
+                <input type="hidden" name="return_path" value="/doubt/teacher" />
+                <input type="hidden" name="doubt_id" value="{{.ID}}" />
+                <input type="hidden" name="status" value="resolved" />
+                <button type="submit" class="btn-accept">✔ Resolve Doubt</button>
+              </form>
+              {{else}}
+              <form method="POST" action="/doubt/status">
+                <input type="hidden" name="code" value="{{$.Code}}" />
+                <input type="hidden" name="return_path" value="/doubt/teacher" />
+                <input type="hidden" name="doubt_id" value="{{.ID}}" />
+                <input type="hidden" name="status" value="open" />
+                <button type="submit" class="btn-sm">Reopen</button>
+              </form>
+              {{end}}
+            </div>
+          </div>
+
+          <p style="margin:0.65rem 0; color:#1e293b; font-size:0.93rem;">{{.Body}}</p>
+
+          {{if .AcceptedReply}}
+          <div class="accepted-box">
+            <strong style="color:#166534; font-size:0.84rem;">✅ Accepted Answer by {{.AcceptedReply.AuthorName}} ({{.AcceptedReply.AuthorRole}}):</strong>
+            <p style="margin:0.25rem 0 0; font-size:0.9rem; color:#0f172a;">{{.AcceptedReply.Body}}</p>
+          </div>
+          {{end}}
+
+          {{range .Replies}}
+          <div class="reply-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+              <strong>{{.AuthorName}} <small style="color:#64748b;">({{.AuthorRole}})</small></strong>
+              {{if not .IsAccepted}}
+              <form method="POST" action="/doubt/accept-reply" style="display:inline;">
+                <input type="hidden" name="code" value="{{$.Code}}" />
+                <input type="hidden" name="return_path" value="/doubt/teacher" />
+                <input type="hidden" name="doubt_id" value="{{.ID}}" />
+                <input type="hidden" name="reply_id" value="{{.ID}}" />
+                <button type="submit" class="btn-sm">✓ Mark Accepted</button>
+              </form>
+              {{end}}
+            </div>
+            <p style="margin:0.3rem 0 0; color:#334155;">{{.Body}}</p>
+          </div>
+          {{end}}
+
+          <!-- Teacher Reply Form -->
+          <form method="POST" action="/doubt/reply" style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center; margin-top:0.75rem;">
+            <input type="hidden" name="code" value="{{$.Code}}" />
+            <input type="hidden" name="return_path" value="/doubt/teacher" />
+            <input type="hidden" name="doubt_id" value="{{.ID}}" />
+            <input type="hidden" name="author_role" value="teacher" />
+            <input type="text" name="author_name" placeholder="Teacher Name" class="db-input" style="width:160px; padding:0.38rem 0.6rem; font-size:0.85rem;" />
+            <input type="text" name="body" placeholder="Write teacher explanation or solution..." class="db-input" style="flex:1; min-width:220px; padding:0.38rem 0.6rem; font-size:0.85rem;" required />
+            <label style="display:flex; align-items:center; gap:0.3rem; font-size:0.82rem; font-weight:600; color:#166534;">
+              <input type="checkbox" name="mark_accepted" value="1" checked />
+              Accept Answer
+            </label>
+            <button type="submit" class="btn-primary" style="padding:0.4rem 0.75rem; font-size:0.84rem;">Post Answer</button>
+          </form>
+        </div>
+        {{end}}
+      {{else}}
+        <p style="text-align:center; color:#64748b; margin:1rem 0;">No doubts match the selected filter.</p>
+      {{end}}
+    </div>
+  </div>
+</main>
+{{template "footer" .}}
