@@ -1,4 +1,4 @@
-# Bidya Pathsala
+# বিদ্যা পাঠশালা
 
 A full-stack school management platform built with Go, Gin, GORM, and PostgreSQL.
 
