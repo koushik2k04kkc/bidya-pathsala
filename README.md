@@ -1,5 +1,9 @@
 # বিদ্যা পাঠশালা
 
+<p align="center">
+  <img src="web/static/img/logo.png" alt="বিদ্যা পাঠশালা Logo" width="140" />
+</p>
+
 A full-stack school management platform built with Go, Gin, GORM, and PostgreSQL.
 
 ![Go Version](https://img.shields.io/badge/Go-1.23-00ADD8?style=flat-square&logo=go)
