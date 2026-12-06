@@ -106,7 +106,6 @@ func Register(r *gin.Engine, db *gorm.DB) {
 	RegisterYearlyRoutes(api, db)
 	RegisterFeeRoutes(api, db)
 	RegisterFeePublicRoutes(r, db)
-	RegisterEngageRoutes(api, db)
 	RegisterFeedbackRoutes(api, db)
 	RegisterChatbotRoutes(api, db)
 	RegisterLibraryRoutes(r, db)

@@ -225,17 +225,10 @@ All `/api/*` endpoints (unless marked **Public**) require a valid JWT in the `Au
 | `GET` | `/clubs`, `/clubs/admin` | Web / API (`/api/clubs*`) | Renders Clubs & Events Hub and Admin management page. |
 | `POST` | `/clubs`, `/members`, `/members/:memberId/remove`, `/join-requests`, `/join-requests/:reqId/review`, `/events`, `/events/:eventId/status`, `/events/:eventId/rsvp`, `/achievements`, `/achievements/:achId/delete`, `/polls`, `/polls/:pollId/vote` | Web / API Handlers | Manages clubs, memberships, events, RSVPs, achievements, and polls. |
 
-## 9. Engagement, Anonymous Feedback, AI Chatbot, Alerts, Backups, Yearly Report
+## 9. Anonymous Feedback, AI Chatbot, Alerts, Backups, Yearly Report
 
 | Method | Path | Access / Roles | Description |
 | --- | --- | --- | --- |
-| `GET` | `/achievements` | Web Page | Renders Study Streaks & Badges page (direct URL). |
-| `GET` | `/api/engage/me` | `student` | Returns student streak summary and earned badges. |
-| `PUT` | `/api/engage/board-optin` | `student` | Updates opt-in status for class streak board. |
-| `GET` | `/api/engage/board` | `student` | Returns opted-in same-class streak leaderboard. |
-| `GET` | `/api/engage/badges` | `student`, `teacher`, `admin` | Lists available badge definitions. |
-| `GET` | `/api/engage/overview` | `admin`, `teacher` | Returns class streak overview metrics. |
-| `POST` | `/api/engage/recalculate` | `admin` | Triggers manual streak and badge recalculation. |
 | `GET` | `/feedback` | Web Page | Renders dual-view Anonymous Feedback Box page. |
 | `GET` | `/api/feedback/lookups` | `student`, `teacher`, `admin` | Returns teachers and subjects for feedback target selection. |
 | `POST` | `/api/feedback` | `student`, `teacher`, `admin` | Submits anonymous feedback (no user ID or exact timestamp stored). |

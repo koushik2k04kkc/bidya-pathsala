@@ -16,14 +16,14 @@ A full-stack school management platform built with Go, Gin, GORM, and PostgreSQL
 
 ### Demo Accounts (Evaluation Only)
 
-Demo accounts are seeded for evaluation purposes only. Replace `<demo-password>` with the configured password from your `.env` or seeder output.
+Demo accounts below are created by `cmd/seed-school` for evaluation purposes only.
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin (`admin`) | `admin@bidyapathsala.com` | `<demo-password>` |
-| Teacher (`teacher`) | `teacher1@bidyapathsala.com` | `<demo-password>` |
-| Student (`student`) | `student1001@bidyapathsala.com` | `<demo-password>` |
-| Gate Staff (`gate_staff`) | `gate1@vidyapathsala.edu.bd` | `<demo-password>` |
+| Admin (`admin`) | `admin@bidyapathsala.com` | `Admin123456!` |
+| Teacher (`teacher`) | `teacher1@bidyapathsala.com` | `Teacher@123` |
+| Student (`student`) | `student1001@bidyapathsala.com` | `Student@123` |
+| Gate Staff (`gate_staff`) | `gate1@vidyapathsala.edu.bd` | `Gate@123` |
 
 ---
 
@@ -40,10 +40,10 @@ Screenshots are stored under [`docs/screenshots/`](docs/screenshots/README.md).
 | Module | Preview |
 | --- | --- |
 | Dashboard | ![Dashboard](docs/screenshots/dashboard.png) |
-| Gate Scanner | ![Gate Scanner](docs/screenshots/gate-scanner.png) |
+| AI Assistant | ![AI Assistant](docs/screenshots/ai-assistant.png) |
+| Gate Scanner | ![Gate Scanner](docs/screenshots/gate_scanner.png) |
 | Seating Plan | ![Seating Plan](docs/screenshots/seating-plan.png) |
 | Fee Payment | ![Fee Payment](docs/screenshots/fee-payment.png) |
-| Result Analytics | ![Result Analytics](docs/screenshots/result-analytics.png) |
 | Transcript | ![Transcript](docs/screenshots/transcript.png) |
 
 ---
@@ -92,17 +92,11 @@ Screenshots are stored under [`docs/screenshots/`](docs/screenshots/README.md).
 | Clubs and Events | Club directory, join requests, event RSVPs, achievements, and member polls. | Implemented |
 | Notice Board | Official school announcements with pinning, role targeting, and read receipts. | Implemented |
 | Lost and Found | Item reporting, claim submission, admin review, return tracking, and match suggestions. | Implemented |
+| Study and Exam Tracker | Exam goal setup, syllabus topic tracking, and study session logging forms. | Implemented |
 
 ### Shared Foundation
 
 Project initialization, JWT authentication, role-based middleware, PostgreSQL/GORM database connection and model registry, shared base layout, dashboard shell, and navigation were built collaboratively by both contributors.
-
-### Unassigned, to be confirmed
-
-| Module | Description | Route | Status |
-| --- | --- | --- | --- |
-| Study Streaks and Badges | Attendance streaks, milestone badges, opt-in class leaderboard, and daily scheduler. | `/achievements` | Implemented (navigation links hidden) |
-| Study and Exam Tracker | Legacy exam goal, syllabus topic tracking, and study session logging forms. | `/study-tracker` | Implemented (superseded in UI by Homework) |
 
 ### Collaboration
 
@@ -137,6 +131,7 @@ Development followed a parallel feature-branch workflow with isolated model, ser
 | Doubt Board / Doubt Desk | Student Q&A with similarity detection and teacher resolution desk. | `/doubt` | Badhon Das |
 | Academic Calendar | School exams, holidays, and events schedule with `.ics` export. | `/calendar` | Badhon Das |
 | Smart Proxy | Automated substitute teacher matching and notification workflow. | `/proxy` | Badhon Das |
+| Study and Exam Tracker | Exam goal setup, syllabus topic tracking, and study session logging forms. | `/study-tracker` | Badhon Das |
 
 ### Attendance and Gate
 
@@ -164,7 +159,6 @@ Development followed a parallel feature-branch workflow with isolated model, ser
 | --- | --- | --- | --- |
 | AI Assistant | Role-scoped assistant with OpenAI tool-calling, image vision, and document Q&A. | `/assistant` | Koushik Kumar Chakraborty |
 | Anonymous Feedback Box | Unlinkable anonymous feedback with HMAC throttling, moderation, and side-by-side demo view. | `/feedback` | Koushik Kumar Chakraborty |
-| Study Streaks and Badges | Streak tracking, milestone badges, and class leaderboard (direct route only). | `/achievements` | Unassigned, to be confirmed |
 
 ### Operations
 
@@ -201,17 +195,79 @@ All features assigned in the team roster are implemented in the codebase. Planne
 
 ## System Architecture
 
-Bidya Pathsala follows a layered monolithic architecture where Gin routes dispatch requests through JWT and role middleware into domain handlers, business services, and GORM models backed by PostgreSQL.
+Bidya Pathsala follows a modular, layered monolithic architecture built on Go and Gin. HTTP requests pass through centralized JWT and RBAC middleware before reaching domain-specific handlers, stateless service modules, and a self-registering GORM data layer backed by PostgreSQL. Background cron workers run alongside the HTTP server for parent alerts, automated backups, payment session expiry, and feedback throttle cleanup.
 
 ```mermaid
-flowchart LR
-    Browser["Browser / Client"] --> Routes["Gin Router (internal/routes)"]
-    Routes --> Middleware["JWT & RequireRole Middleware"]
-    Middleware --> Handlers["HTTP Handlers (internal/handlers)"]
-    Handlers --> Services["Business Services (internal/services)"]
-    Services --> Models["GORM Models (internal/models)"]
-    Models --> Postgres["PostgreSQL Database"]
+flowchart TB
+    subgraph Client["Client Layer (Browser)"]
+        UI["Go HTML Templates + Vanilla JS + Chart.js"]
+        I18N["EN / BN i18n + Theme Engine"]
+    end
+
+    subgraph Security["Routing & Security Layer"]
+        Router["Gin Router (internal/routes)"]
+        AuthMW["AuthRequired (JWT Cookie / Bearer)"]
+        RoleMW["RequireRole (admin, teacher, student, gate_staff)"]
+    end
+
+    subgraph App["Domain Layer (Handlers & Services)"]
+        Acad["Academics: Results, Merit, Analytics, Forecast, Seating, Homework, Peer Tutor"]
+        Gate["Attendance & Gate: QR Scanner, ID Cards, Visitor Pass, Face & Margin"]
+        Fin["Finance & Ops: Fees, Sim Payment, PDF Receipts, Yearly Report, Backups"]
+        Campus["Campus & AI: Library, Canteen, Notices, Lost & Found, Clubs, Feedback, AI Chat"]
+    end
+
+    subgraph Jobs["Background Schedulers (cron/v3)"]
+        AlertCron["Parent Alert Engine"]
+        BackupCron["Automated pg_dump & Uploads Backup"]
+        CleanupCron["Fee Session & Feedback Token Purge"]
+    end
+
+    subgraph Infra["Data & External Integrations"]
+        Models["GORM Self-Registering Models (internal/models)"]
+        PG[("PostgreSQL Database")]
+        Disk["Local Storage (uploads/, backups/)"]
+        Ext["External Services (OpenAI Vision/LLM, Gemini, SMTP/SMS)"]
+    end
+
+    UI --> Router
+    I18N --> UI
+    Router --> AuthMW --> RoleMW
+    RoleMW --> Acad
+    RoleMW --> Gate
+    RoleMW --> Fin
+    RoleMW --> Campus
+
+    Acad --> Models
+    Gate --> Models
+    Fin --> Models
+    Campus --> Models
+    Models --> PG
+
+    Fin --> Disk
+    Campus --> Disk
+    Campus --> Ext
+    Acad --> Ext
+
+    AlertCron --> Models
+    AlertCron --> Ext
+    BackupCron --> PG
+    BackupCron --> Disk
+    CleanupCron --> Models
 ```
+
+### Layer Responsibilities
+
+| Layer | Package | Responsibility |
+| --- | --- | --- |
+| Entrypoint & CLI | [`cmd/server`](cmd/server) | Parses `-migrate` and `-seed` flags, loads config, wires Gin routes, and handles graceful shutdown. |
+| Configuration | [`internal/config`](internal/config) | Loads `.env` and validates required secrets (`DATABASE_URL`, `JWT_SECRET`, `PORT`). |
+| Database Registry | [`internal/database`](internal/database) | Connects to PostgreSQL via `pgx/v5` and auto-migrates models registered via `init()`. |
+| Middleware | [`internal/middleware`](internal/middleware) | Validates HS256 JWTs (`Authorization` header or `bp_token` cookie) and enforces `RequireRole`. |
+| Routes | [`internal/routes`](internal/routes) | Registers public, authenticated, and role-restricted route groups per module. |
+| Handlers | [`internal/handlers`](internal/handlers) | Binds HTTP payloads/queries, checks ownership, and returns JSON, HTML, CSV, or PDF responses. |
+| Services | [`internal/services`](internal/services) | Implements business rules, GPA math, HMAC QR tokens, `fpdf` PDF generation, and cron jobs. |
+| Models & Utils | [`internal/models`](internal/models), [`internal/utils`](internal/utils) | Defines GORM entities, bcrypt password hashing, JWT signing, and 5.0-scale grade helpers. |
 
 ### Repository Structure
 
