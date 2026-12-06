@@ -1,0 +1,120 @@
+{{template "header" .}}
+{{template "nav" .}}
+
+<main class="container" style="max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem;">
+  <style>
+    .nb-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .nb-title { font-size: 1.55rem; font-weight: 800; margin: 0; }
+    .nb-sub { font-size: 0.9rem; opacity: 0.75; margin: 0.25rem 0 0; }
+    .nb-alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 600; }
+    .nb-alert-ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #059669; }
+    .nb-alert-err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #dc2626; }
+    .nb-card { background: var(--card-bg, #ffffff); border: 1px solid rgba(128,128,128,0.18); border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; }
+    [data-theme="dark"] .nb-card { background: #1e293b; }
+    .nb-pinned { border-left: 4px solid #4f46e5; }
+    .nb-urgent { border-left: 4px solid #dc2626; }
+    .nb-btn { padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; border: 1px solid rgba(128,128,128,0.25); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; color: inherit; background: transparent; }
+    .nb-btn-primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .nb-btn-dark { background: #1e293b; color: #fff; border-color: #334155; }
+    .nb-chip { padding: 0.32rem 0.75rem; border-radius: 99px; font-size: 0.78rem; font-weight: 600; text-decoration: none; border: 1px solid rgba(128,128,128,0.28); color: inherit; }
+    .nb-chip.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .nb-input, .nb-select { padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); background: transparent; color: inherit; font-size: 0.85rem; font-family: inherit; }
+    .nb-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 99px; font-size: 0.72rem; font-weight: 700; background: rgba(79,70,229,0.12); color: #4f46e5; }
+    .nb-badge-red { background: rgba(220,38,38,0.12); color: #dc2626; }
+    .nb-badge-amber { background: rgba(217,119,6,0.12); color: #d97706; }
+    .nb-badge-green { background: rgba(5,150,105,0.12); color: #059669; }
+  </style>
+
+  <div class="nb-header">
+    <div>
+      <h1 class="nb-title">📢 Campus Notice Board</h1>
+      <p class="nb-sub">Official academic updates, exam schedules, holidays, and urgent campus announcements.</p>
+    </div>
+    <a href="/notices/admin" class="nb-btn nb-btn-dark">⚙️ Notice Admin Desk</a>
+  </div>
+
+  {{if .Success}}<div class="nb-alert nb-alert-ok">{{.Success}}</div>{{end}}
+  {{if .Error}}<div class="nb-alert nb-alert-err">{{.Error}}</div>{{end}}
+
+  <!-- Filter Bar -->
+  <div class="nb-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+    <div style="display:flex; gap:0.45rem;">
+      <a href="/notices?tab=active" class="nb-chip {{if eq .Tab "active"}}active{{end}}">🟢 Active Notices</a>
+      <a href="/notices?tab=archived" class="nb-chip {{if eq .Tab "archived"}}active{{end}}">📦 Archived / Past</a>
+    </div>
+    <form method="GET" action="/notices" style="display:flex; flex-wrap:wrap; gap:0.45rem; margin:0;">
+      <input type="hidden" name="tab" value="{{.Tab}}">
+      <input type="text" name="q" value="{{.SearchQuery}}" class="nb-input" placeholder="Search notices..." style="width:180px;">
+      <select name="category" class="nb-select" onchange="this.form.submit()">
+        <option value="">All Categories</option>
+        <option value="Academic" {{if eq .CategoryFilter "Academic"}}selected{{end}}>Academic</option>
+        <option value="Exam" {{if eq .CategoryFilter "Exam"}}selected{{end}}>Exam</option>
+        <option value="Holiday" {{if eq .CategoryFilter "Holiday"}}selected{{end}}>Holiday</option>
+        <option value="Event" {{if eq .CategoryFilter "Event"}}selected{{end}}>Event</option>
+        <option value="Urgent" {{if eq .CategoryFilter "Urgent"}}selected{{end}}>Urgent</option>
+      </select>
+      <button type="submit" class="nb-btn nb-btn-primary">Filter</button>
+    </form>
+  </div>
+
+  <!-- Notices List -->
+  {{range .Notices}}
+  <div class="nb-card {{if eq .Notice.Priority "Urgent"}}nb-urgent{{else if .Notice.IsPinned}}nb-pinned{{end}}">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:0.5rem;">
+      <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center;">
+        {{if .Notice.IsPinned}}<span class="nb-badge">📌 Pinned</span>{{end}}
+        <span class="nb-badge {{if eq .Notice.Priority "Urgent"}}nb-badge-red{{else if eq .Notice.Priority "High"}}nb-badge-amber{{end}}">{{.Notice.Priority}}</span>
+        <span class="nb-badge">{{.Notice.Category}}</span>
+        <span class="nb-badge nb-badge-green">For: {{.Notice.TargetAudience}}</span>
+      </div>
+      <span style="font-size:0.78rem; opacity:0.7;">🕒 {{.Notice.CreatedAt.Format "02 Jan 2006, 03:04 PM"}}</span>
+    </div>
+
+    <h2 style="margin:0.65rem 0 0.35rem; font-size:1.12rem;">{{.Notice.Title}}</h2>
+    <p style="margin:0 0 0.85rem; font-size:0.9rem; line-height:1.55; white-space:pre-line; opacity:0.9;">{{.Notice.Content}}</p>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; padding-top:0.65rem; border-top:1px solid rgba(128,128,128,0.15); font-size:0.8rem;">
+      <div style="opacity:0.75;">
+        Posted by <strong>{{.Notice.PostedBy}}</strong> · 👁️ Seen by {{.ReadCount}} user(s)
+        {{if .Notice.ExpiresAt}} · Valid until {{.Notice.ExpiresAt.Format "02 Jan 2006"}}{{end}}
+      </div>
+      <div>
+        {{if .HasRead}}
+          <span class="nb-badge nb-badge-green">✅ Acknowledged</span>
+        {{else}}
+          <form action="/notices/{{.Notice.ID}}/read" method="POST" style="margin:0;">
+            <button type="submit" class="nb-btn nb-btn-primary">✓ Mark as Read</button>
+          </form>
+        {{end}}
+      </div>
+    </div>
+  </div>
+  {{else}}
+  <div class="nb-card" style="text-align:center; padding:2rem; opacity:0.7;">
+    No notices found in this section.
+  </div>
+  {{end}}
+
+  <script>
+    (function () {
+      function attachUser(u) {
+        if (!u || !u.id) return;
+        document.querySelectorAll('form[action^="/notices/"]').forEach(function (f) {
+          var inp = f.querySelector('input[name="user_id"]');
+          if (!inp) {
+            inp = document.createElement("input");
+            inp.type = "hidden";
+            inp.name = "user_id";
+            f.appendChild(inp);
+          }
+          inp.value = u.id;
+        });
+      }
+      var cached = typeof Auth !== "undefined" ? Auth.getUser() : null;
+      if (cached) attachUser(cached);
+      else if (typeof Auth !== "undefined" && Auth.verifyAuth) Auth.verifyAuth().then(attachUser);
+    })();
+  </script>
+</main>
+
+{{template "footer" .}}
