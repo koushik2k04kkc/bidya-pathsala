@@ -288,6 +288,20 @@
                 <span class="bp-dd-desc">Instant answers on school records</span>
               </span>
             </a>
+            <a href="/notices" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">📢</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Notice Board</span>
+                <span class="bp-dd-desc">Official announcements &amp; read receipts</span>
+              </span>
+            </a>
+            <a href="/lost-found" class="bp-dropdown-link" data-roles="admin,teacher,student">
+              <span class="bp-dd-icon">🔎</span>
+              <span class="bp-dd-text">
+                <span class="bp-dd-title">Lost &amp; Found</span>
+                <span class="bp-dd-desc">Report items &amp; auto-match desk</span>
+              </span>
+            </a>
           </div>
         </li>
       </ul>
@@ -359,8 +373,8 @@
         <a href="/clubs" class="bp-mobile-link" data-roles="admin,teacher,student">🎭 Clubs</a>
         <a href="/yearly-report" class="bp-mobile-link" data-roles="admin">🗒️ Yearly Report</a>
         <a href="/backups" class="bp-mobile-link" data-roles="admin">💾 Backups</a>
-        <a href="/notices" class="bp-dropdown-link" data-roles="admin,teacher,student"><span class="bp-dd-icon">📢</span><span class="bp-dd-text"><span class="bp-dd-title">Notice Board</span><span class="bp-dd-desc">Official announcements &amp; read receipts</span></span></a>
-        <a href="/lost-found" class="bp-dropdown-link" data-roles="admin,teacher,student"><span class="bp-dd-icon">🔎</span><span class="bp-dd-text"><span class="bp-dd-title">Lost &amp; Found</span><span class="bp-dd-desc">Report items &amp; auto-match desk</span></span></a>
+        <a href="/notices" class="bp-mobile-link" data-roles="admin,teacher,student">📢 Notice Board</a>
+        <a href="/lost-found" class="bp-mobile-link" data-roles="admin,teacher,student">🔎 Lost &amp; Found</a>
         <a href="/feedback" class="bp-mobile-link" data-roles="admin,teacher,student">💬 Feedback Box</a>
         <a href="/assistant" class="bp-mobile-link" data-roles="admin,teacher,student">🤖 AI Assistant</a>
       </div>
@@ -502,6 +516,8 @@
       { title: "Backups", icon: "💾", group: "Campus", href: "/backups", roles: "admin" },
       { title: "Feedback Box", icon: "💬", group: "Campus", href: "/feedback", roles: "admin,teacher,student" },
       { title: "AI Assistant", icon: "🤖", group: "Campus", href: "/assistant", roles: "admin,teacher,student" },
+      { title: "Notice Board", icon: "📢", group: "Campus", href: "/notices", roles: "admin,teacher,student" },
+      { title: "Lost & Found", icon: "🔎", group: "Campus", href: "/lost-found", roles: "admin,teacher,student" },
     ];
 
     function renderCmd(q) {

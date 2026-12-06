@@ -92,6 +92,12 @@
     "Anonymous Feedback Box": "বেনামী মতামত বাক্স",
     "AI Assistant": "এআই অ্যাসিস্ট্যান্ট",
     "🤖 AI Assistant": "🤖 এআই অ্যাসিস্ট্যান্ট",
+    "Notice Board": "নোটিশ বোর্ড",
+    "📢 Notice Board": "📢 নোটিশ বোর্ড",
+    "Official announcements & read receipts": "অফিসিয়াল নোটিশ ও রিড রিসিপ্ট",
+    "Lost & Found": "হারানো ও প্রাপ্তি",
+    "🔎 Lost & Found": "🔎 হারানো ও প্রাপ্তি",
+    "Report items & auto-match desk": "হারানো-পাওয়া রিপোর্ট ও অটো-ম্যাচ ডেস্ক",
 
     // Dashboard KPIs & Badges
     "Active": "সক্রিয়",
