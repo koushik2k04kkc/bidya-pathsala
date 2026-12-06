@@ -36,14 +36,18 @@
 
     document.getElementById("btn-peer-refresh")?.addEventListener("click", () => {
       if (currentUser.role === "student") loadStudentWorkspace();
-      else if (currentUser.role === "admin" || currentUser.role === "teacher") loadStaffStats();
+      else if (currentUser.role === "admin" || currentUser.role === "teacher") {
+        loadStaffStats();
+        loadRankPairs();
+      }
     });
 
     if (user.role === "student") {
       initStudentWorkspace();
     } else if (user.role === "admin" || user.role === "teacher") {
       document.getElementById("peer-staff-view").style.display = "block";
-      await loadStaffStats();
+      initStaffRankPairs();
+      await Promise.all([loadStaffStats(), loadRankPairs()]);
     } else {
       const info = document.getElementById("peer-info-banner");
       if (info) {
@@ -396,6 +400,127 @@
       `).join("");
     } catch (err) {
       showError("Network error loading peer tutor statistics.");
+    }
+  }
+
+  function initStaffRankPairs() {
+    const filterEl = document.getElementById("rank-pair-class-filter");
+    const refreshBtn = document.getElementById("load-rank-pairs-btn");
+    const pdfBtn = document.getElementById("download-rank-pairs-pdf-btn");
+    filterEl?.addEventListener("change", loadRankPairs);
+    refreshBtn?.addEventListener("click", loadRankPairs);
+    pdfBtn?.addEventListener("click", downloadRankPairsPDF);
+  }
+
+  async function loadRankPairs() {
+    const container = document.getElementById("rank-pairs-container");
+    const filterEl = document.getElementById("rank-pair-class-filter");
+    if (!container) return;
+
+    const selectedClassID = filterEl?.value || "";
+    const qs = selectedClassID ? `?class_id=${encodeURIComponent(selectedClassID)}` : "";
+    try {
+      const res = await Auth.fetchWithAuth(`/api/peer/rank-pairs${qs}`);
+      const data = await res.json();
+      if (!res.ok) {
+        container.innerHTML = `<p class="empty-state">${esc(data.error || "Unable to load rank pairs.")}</p>`;
+        return;
+      }
+
+      const groups = Array.isArray(data.groups) ? data.groups : [];
+      if (filterEl && !selectedClassID && groups.length > 0) {
+        const opts = ['<option value="">All Classes</option>'];
+        groups.forEach((g) => {
+          opts.push(`<option value="${esc(String(g.class_id))}">${esc(g.class_name)} (${g.total_students} students)</option>`);
+        });
+        filterEl.innerHTML = opts.join("");
+      }
+
+      if (groups.length === 0) {
+        container.innerHTML = `<p class="empty-state">No classes or students found for rank pairing.</p>`;
+        return;
+      }
+
+      container.innerHTML = groups.map((g) => {
+        const pairs = Array.isArray(g.pairs) ? g.pairs : [];
+        const rowsHtml = pairs.length === 0
+          ? `<tr><td colspan="4" class="empty-state">No students in this class.</td></tr>`
+          : pairs.map((p) => {
+              const mentorText = `#${p.mentor_rank} ${esc(p.mentor_name)} (Roll ${esc(p.mentor_roll || "-")}) — ${Number(p.mentor_avg || 0).toFixed(1)}%`;
+              const menteeText = p.is_unpaired
+                ? `<span class="badge badge-warning">Middle Rank / Self-Study (Odd Count)</span>`
+                : `#${p.mentee_rank} ${esc(p.mentee_name)} (Roll ${esc(p.mentee_roll || "-")}) — ${Number(p.mentee_avg || 0).toFixed(1)}%`;
+              const gapText = p.is_unpaired
+                ? "-"
+                : `${Math.max(0, Number(p.mentor_avg || 0) - Number(p.mentee_avg || 0)).toFixed(1)}%`;
+              return `
+                <tr>
+                  <td><strong>Pair #${p.pair_number}</strong></td>
+                  <td>${mentorText}</td>
+                  <td>${menteeText}</td>
+                  <td>${gapText}</td>
+                </tr>
+              `;
+            }).join("");
+
+        return `
+          <div style="margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+              <h3 style="margin: 0; font-size: 1rem;">${esc(g.class_name)}</h3>
+              <span class="badge badge-info">${g.total_students} students · ${pairs.length} pairs</span>
+            </div>
+            <div class="bp-table-wrap">
+              <table class="bp-table">
+                <thead>
+                  <tr>
+                    <th>Pair</th>
+                    <th>Topper / Mentor (Rank, Roll, Avg)</th>
+                    <th>Paired Student / Mentee (Rank, Roll, Avg)</th>
+                    <th>Avg Gap</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join("");
+    } catch (err) {
+      container.innerHTML = `<p class="empty-state">Network error loading class-wise rank pairs.</p>`;
+    }
+  }
+
+  async function downloadRankPairsPDF() {
+    const filterEl = document.getElementById("rank-pair-class-filter");
+    const btn = document.getElementById("download-rank-pairs-pdf-btn");
+    const selectedClassID = filterEl?.value || "";
+    const qs = selectedClassID ? `?class_id=${encodeURIComponent(selectedClassID)}` : "";
+    if (btn) btn.disabled = true;
+    try {
+      const res = await Auth.fetchWithAuth(`/api/peer/rank-pairs.pdf${qs}`);
+      if (!res.ok) {
+        let msg = "Failed to generate PDF";
+        try {
+          const errData = await res.json();
+          if (errData.error) msg = errData.error;
+        } catch (_) {}
+        UI.showToast(msg, "error");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = selectedClassID ? `peer-rank-pairs-class-${selectedClassID}.pdf` : "peer-rank-pairs.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      UI.showToast("Rank Pairs PDF downloaded!", "success");
+    } catch (err) {
+      UI.showToast("Network error downloading PDF", "error");
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 })();

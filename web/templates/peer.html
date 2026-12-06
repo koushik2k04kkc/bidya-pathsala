@@ -165,6 +165,27 @@
         </table>
       </div>
     </div>
+
+    <div class="card" style="margin-top: 1.5rem;">
+      <div class="module-card-header" style="margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between;">
+        <div>
+          <h2 class="section-title" style="margin: 0;">🏆 Class-Wise Rank Pairing (Topper ↔ Last)</h2>
+          <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted);">
+            Pairs #1 topper with last-ranked student (#N), #2 with #(N−1), and so on per class.
+          </p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+          <select id="rank-pair-class-filter" class="form-input" style="min-width: 180px;">
+            <option value="">All Classes</option>
+          </select>
+          <button type="button" id="load-rank-pairs-btn" class="btn btn-outline">Refresh Pairs</button>
+          <button type="button" id="download-rank-pairs-pdf-btn" class="btn-primary">📄 Download Rank Pairs PDF</button>
+        </div>
+      </div>
+      <div id="rank-pairs-container">
+        <p class="empty-state">Loading class-wise rank pairs...</p>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -194,5 +215,5 @@
   </div>
 </div>
 
-<script src="/static/js/peer.js?v=20261205"></script>
+<script src="/static/js/peer.js?v=20261207"></script>
 {{template "footer" .}}

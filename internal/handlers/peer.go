@@ -8,16 +8,23 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/user/vidya-pathsala/internal/models"
 	"github.com/user/vidya-pathsala/internal/services"
+	"gorm.io/gorm"
 )
 
 // PeerHandler handles HTTP requests for Peer Tutor Matching.
 type PeerHandler struct {
 	svc *services.PeerService
+	db  *gorm.DB
 }
 
 // NewPeerHandler builds a PeerHandler.
 func NewPeerHandler(svc *services.PeerService) *PeerHandler {
 	return &PeerHandler{svc: svc}
+}
+
+// NewPeerHandlerWithDB builds a PeerHandler with DB access for rank-pair reports.
+func NewPeerHandlerWithDB(svc *services.PeerService, db *gorm.DB) *PeerHandler {
+	return &PeerHandler{svc: svc, db: db}
 }
 
 func handlePeerServiceError(c *gin.Context, err error) {
@@ -171,4 +178,73 @@ func (h *PeerHandler) ServePeerPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "peer.html", gin.H{
 		"title": "Peer Tutor Matching - বিদ্যা পাঠশালা",
 	})
+}
+
+// GetRankPairs handles GET /api/peer/rank-pairs?class_id=<optional>
+func (h *PeerHandler) GetRankPairs(c *gin.Context) {
+	role := c.GetString("role")
+	if role != "admin" && role != "teacher" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden: staff only"})
+		return
+	}
+	if h.db == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "database not configured"})
+		return
+	}
+
+	var classID uint
+	if raw := c.Query("class_id"); raw != "" {
+		parsed, err := strconv.ParseUint(raw, 10, 64)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid class_id"})
+			return
+		}
+		classID = uint(parsed)
+	}
+
+	groups, err := services.GetAllClassRankPairs(h.db, classID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"groups": groups})
+}
+
+// GetRankPairsPDF handles GET /api/peer/rank-pairs.pdf?class_id=<optional>
+func (h *PeerHandler) GetRankPairsPDF(c *gin.Context) {
+	role := c.GetString("role")
+	if role != "admin" && role != "teacher" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden: staff only"})
+		return
+	}
+	if h.db == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "database not configured"})
+		return
+	}
+
+	var classID uint
+	if raw := c.Query("class_id"); raw != "" {
+		parsed, err := strconv.ParseUint(raw, 10, 64)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid class_id"})
+			return
+		}
+		classID = uint(parsed)
+	}
+
+	groups, err := services.GetAllClassRankPairs(h.db, classID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	pdfBytes, err := services.RenderPeerRankPairsPDF(groups)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate PDF: " + err.Error()})
+		return
+	}
+
+	c.Header("Content-Disposition", `attachment; filename="peer-rank-pairs.pdf"`)
+	c.Header("Cache-Control", "no-store")
+	c.Data(http.StatusOK, "application/pdf", pdfBytes)
 }
