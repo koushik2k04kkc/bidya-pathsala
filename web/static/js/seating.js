@@ -637,12 +637,12 @@ function printHall(printAll = false) {
         if (cell.is_occupied) {
           gridRowsHtml += `
             <td class="print-seat-cell">
-              <strong>${cell.seat_label}</strong><br>
-              ${escapeHTML(cell.roll_number)}<br>
-              <small>${escapeHTML(cell.student_name)}</small>
+              <div class="print-seat-label">${escapeHTML(cell.seat_label)}</div>
+              <div class="print-seat-roll">${escapeHTML(cell.roll_number)}</div>
+              <div class="print-seat-name">${escapeHTML(cell.student_name)}</div>
             </td>`;
         } else {
-          gridRowsHtml += `<td class="print-seat-cell" style="color: #999;">${cell.seat_label}<br>Empty</td>`;
+          gridRowsHtml += `<td class="print-seat-cell" style="color: #999;"><div class="print-seat-label">${escapeHTML(cell.seat_label)}</div><div>Empty</div></td>`;
         }
       });
       gridRowsHtml += "</tr>";
@@ -654,7 +654,7 @@ function printHall(printAll = false) {
     sortedStudents.forEach((st) => {
       attRowsHtml += `
         <tr>
-          <td><strong>${st.seat_label}</strong></td>
+          <td><strong>${escapeHTML(st.seat_label)}</strong></td>
           <td>${escapeHTML(st.roll_number)}</td>
           <td>${escapeHTML(st.student_name)}</td>
           <td>${escapeHTML(st.class_name || "")}</td>
@@ -664,6 +664,7 @@ function printHall(printAll = false) {
 
     hallPage.innerHTML = `
       <div class="print-header">
+        <img src="/static/img/logo.png" alt="বিদ্যা পাঠশালা" style="height: 38px; margin-bottom: 4px;">
         <h1>বিদ্যা পাঠশালা &bull; Examination Seating Chart</h1>
         <p><strong>Hall:</strong> ${escapeHTML(h.hall_name)} | <strong>Exam:</strong> ${escapeHTML(examName)} | <strong>Session:</strong> ${session}</p>
       </div>
@@ -675,7 +676,7 @@ function printHall(printAll = false) {
 
       <div class="print-seat-grid-wrapper">
         <div style="text-align: center; font-size: 8pt; font-weight: bold; margin-bottom: 4px;">▲ FRONT OF HALL / BLACKBOARD ▲</div>
-        <table style="width: 100%; border-collapse: collapse;">
+        <table class="print-seat-table">
           ${gridRowsHtml}
         </table>
       </div>
