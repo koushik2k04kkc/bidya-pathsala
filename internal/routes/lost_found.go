@@ -17,5 +17,6 @@ func RegisterLostFoundRoutes(r *gin.Engine, db *gorm.DB) {
 		group.POST("/claim", h.SubmitClaimForm)
 		group.POST("/claims/:claimId/review", h.ReviewClaimForm)
 		group.POST("/items/:itemId/return", h.MarkReturnedForm)
+		group.POST("/matches/approve", h.ApproveMatchForm)
 	}
 }
