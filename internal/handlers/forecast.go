@@ -186,6 +186,6 @@ func (h *ForecastHandler) GetStudents(c *gin.Context) {
 // ServeForecastPage handles GET /forecast to render forecast.html.
 func (h *ForecastHandler) ServeForecastPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "forecast.html", gin.H{
-		"title": "Grade Forecaster - Bidya Pathsala",
+		"title": "Grade Forecaster - বিদ্যা পাঠশালা",
 	})
 }

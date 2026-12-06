@@ -301,7 +301,7 @@ func (h *TranscriptHandler) ServeVerifyPage(c *gin.Context) {
 	res, err := h.svc.VerifyDocument(certNumber)
 
 	c.HTML(http.StatusOK, "verify.html", gin.H{
-		"title":       "Verify Document - Bidya Pathsala",
+		"title":       "Verify Document - বিদ্যা পাঠশালা",
 		"cert_number": certNumber,
 		"result":      res,
 		"found":       err == nil,
@@ -311,6 +311,6 @@ func (h *TranscriptHandler) ServeVerifyPage(c *gin.Context) {
 // ServeTranscriptsPage handles GET /transcripts (authenticated web UI).
 func (h *TranscriptHandler) ServeTranscriptsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "transcripts.html", gin.H{
-		"title": "Academic Transcripts & Certificates - Bidya Pathsala",
+		"title": "Academic Transcripts & Certificates - বিদ্যা পাঠশালা",
 	})
 }

@@ -188,6 +188,6 @@ func (h *BackupHandler) Verify(c *gin.Context) {
 // ServeBackupsPage renders GET /backups.
 func (h *BackupHandler) ServeBackupsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "backups.html", gin.H{
-		"title": "Activity Backups - Bidya Pathsala",
+		"title": "Activity Backups - বিদ্যা পাঠশালা",
 	})
 }

@@ -274,6 +274,6 @@ func (h *VisitorHandler) ExportCSV(c *gin.Context) {
 // ServeVisitorsPage renders GET /visitors.
 func (h *VisitorHandler) ServeVisitorsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "visitors.html", gin.H{
-		"title": "Visitor Gate Pass - Bidya Pathsala",
+		"title": "Visitor Gate Pass - বিদ্যা পাঠশালা",
 	})
 }

@@ -664,7 +664,7 @@ function printHall(printAll = false) {
 
     hallPage.innerHTML = `
       <div class="print-header">
-        <h1>Bidya Pathsala &bull; Examination Seating Chart</h1>
+        <h1>বিদ্যা পাঠশালা &bull; Examination Seating Chart</h1>
         <p><strong>Hall:</strong> ${escapeHTML(h.hall_name)} | <strong>Exam:</strong> ${escapeHTML(examName)} | <strong>Session:</strong> ${session}</p>
       </div>
 

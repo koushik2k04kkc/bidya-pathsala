@@ -484,14 +484,14 @@ func (h *SeatingHandler) ExportCSV(c *gin.Context) {
 // ServeSeatingPage renders seating.html.
 func (h *SeatingHandler) ServeSeatingPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "seating.html", gin.H{
-		"title": "Exam Seating Plan Generator - Bidya Pathsala",
+		"title": "Exam Seating Plan Generator - বিদ্যা পাঠশালা",
 	})
 }
 
 // ServeHallsPage renders seating_halls.html.
 func (h *SeatingHandler) ServeHallsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "seating_halls.html", gin.H{
-		"title": "Exam Hall Management - Bidya Pathsala",
+		"title": "Exam Hall Management - বিদ্যা পাঠশালা",
 	})
 }
 

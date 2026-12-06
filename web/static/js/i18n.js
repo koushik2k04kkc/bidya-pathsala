@@ -12,6 +12,7 @@
   const BN_DICT = {
     // Brand & Shell
     "Bidya Pathsala": "বিদ্যা পাঠশালা",
+    "Welcome to বিদ্যা পাঠশালা": "বিদ্যা পাঠশালা-য় স্বাগতম",
     "SMART CAMPUS": "স্মার্ট ক্যাম্পাস",
     "© 2026 Bidya Pathsala. All rights reserved. Smart School Management Platform.": "© ২০২৬ বিদ্যা পাঠশালা। সর্বস্বত্ব সংরক্ষিত। স্মার্ট স্কুল ম্যানেজমেন্ট প্ল্যাটফর্ম।",
 

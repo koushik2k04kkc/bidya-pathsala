@@ -186,6 +186,6 @@ func (h *CalendarHandler) DeleteEvent(c *gin.Context) {
 // ServeCalendarPage renders GET /calendar
 func (h *CalendarHandler) ServeCalendarPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "calendar.html", gin.H{
-		"Title": "Unified Academic Calendar - Bidya Pathsala",
+		"Title": "Unified Academic Calendar - বিদ্যা পাঠশালা",
 	})
 }

@@ -502,13 +502,13 @@ func (h *GateHandler) GetPhoto(c *gin.Context) {
 // ServeGatePage serves GET /gate (the Gate Staff QR Scanner page).
 func (h *GateHandler) ServeGatePage(c *gin.Context) {
 	c.HTML(http.StatusOK, "gate.html", gin.H{
-		"title": "Smart Gate Check-In - Bidya Pathsala",
+		"title": "Smart Gate Check-In - বিদ্যা পাঠশালা",
 	})
 }
 
 // ServeGateCardsPage serves GET /gate/cards (the ID Cards generation & download page).
 func (h *GateHandler) ServeGateCardsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "gate_cards.html", gin.H{
-		"title": "Student ID Cards & QR - Bidya Pathsala",
+		"title": "Student ID Cards & QR - বিদ্যা পাঠশালা",
 	})
 }

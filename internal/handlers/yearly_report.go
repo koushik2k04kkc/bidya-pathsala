@@ -160,7 +160,7 @@ func (h *YearlyReportHandler) ExportPDF(c *gin.Context) {
 // ServeYearlyReportPage renders GET /yearly-report.
 func (h *YearlyReportHandler) ServeYearlyReportPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "yearly_report.html", gin.H{
-		"title": "Yearly School Report - Bidya Pathsala",
+		"title": "Yearly School Report - বিদ্যা পাঠশালা",
 	})
 }
 

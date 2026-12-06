@@ -358,6 +358,6 @@ func (h *MeritHandler) ExportPDF(c *gin.Context) {
 // ServeMeritPage renders GET /merit.
 func (h *MeritHandler) ServeMeritPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "merit.html", gin.H{
-		"title": "Merit List & Rank Generator - Bidya Pathsala",
+		"title": "Merit List & Rank Generator - বিদ্যা পাঠশালা",
 	})
 }

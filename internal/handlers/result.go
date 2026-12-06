@@ -146,6 +146,6 @@ func (h *ResultHandler) DeleteResult(c *gin.Context) {
 
 func (h *ResultHandler) ServeResultsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "results.html", gin.H{
-		"title": "Exams & Results - Bidya Pathsala",
+		"title": "Exams & Results - বিদ্যা পাঠশালা",
 	})
 }

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{if .title}}{{.title}}{{else if .Title}}{{.Title}}{{else}}Bidya Pathsala - Smart School Management{{end}}</title>
+  <title>{{if .title}}{{.title}}{{else if .Title}}{{.Title}}{{else}}বিদ্যা পাঠশালা - স্মার্ট স্কুল ম্যানেজমেন্ট{{end}}</title>
   <link rel="icon" type="image/png" href="/static/img/logo.png?v=20261206">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
       document.documentElement.setAttribute("data-theme", theme);
     })();
   </script>
-  <link rel="stylesheet" href="/static/css/style.css?v=20261207d">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261207e">
   <script src="/static/js/auth.js?v=20261206"></script>
 </head>
 <body>
@@ -27,8 +27,12 @@
 <header class="bp-topbar">
   <div class="bp-topbar-inner">
     <!-- Brand with Custom Logo -->
-    <a href="/dashboard" class="bp-brand" aria-label="Bidya Pathsala">
-      <img src="/static/img/logo.png?v=20261206" alt="Bidya Pathsala Logo" class="bp-brand-logo">
+    <a href="/dashboard" class="bp-brand" aria-label="বিদ্যা পাঠশালা">
+      <img src="/static/img/emblem.png?v=20261206" alt="বিদ্যা পাঠশালা" class="bp-brand-logo">
+      <div class="bp-brand-copy">
+        <span class="bp-brand-name">বিদ্যা পাঠশালা</span>
+        <span class="bp-brand-sub">জ্ঞানের আলোয় গড়ি ভবিষ্যৎ</span>
+      </div>
     </a>
 
     <!-- Spacious Single-Row Top Navigation -->
@@ -584,7 +588,7 @@
 
 {{define "footer"}}
 <footer class="footer">
-  <p>&copy; 2026 Bidya Pathsala. All rights reserved. Smart School Management Platform.</p>
+  <p>&copy; 2026 বিদ্যা পাঠশালা। সর্বস্বত্ব সংরক্ষিত। স্মার্ট স্কুল ম্যানেজমেন্ট প্ল্যাটফর্ম।</p>
 </footer>
 </body>
 </html>

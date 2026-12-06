@@ -199,6 +199,6 @@ func (h *FeedbackHandler) ExportCSV(c *gin.Context) {
 func (h *FeedbackHandler) ServeFeedbackPage(c *gin.Context) {
 	_ = models.FeedbackCategoryGeneral
 	c.HTML(http.StatusOK, "feedback.html", gin.H{
-		"title": "Anonymous Feedback Box - Bidya Pathsala",
+		"title": "Anonymous Feedback Box - বিদ্যা পাঠশালা",
 	})
 }

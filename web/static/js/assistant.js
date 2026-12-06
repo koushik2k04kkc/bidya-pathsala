@@ -122,7 +122,7 @@
     });
 
     await loadStatus();
-    addBubble("assistant", `Hello ${user.name || ""}! How can I help you with Bidya Pathsala today?`, []);
+    addBubble("assistant", `Hello ${user.name || ""}! How can I help you with বিদ্যা পাঠশালা today?`, []);
   });
 
   async function loadStatus() {

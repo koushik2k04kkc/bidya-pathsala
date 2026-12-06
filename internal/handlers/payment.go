@@ -203,7 +203,7 @@ func (h *PaymentHandler) ServeVerifyReceiptPage(c *gin.Context) {
 	number := strings.TrimSpace(c.Param("number"))
 	res := h.svc.VerifyReceiptPublic(number)
 	c.HTML(http.StatusOK, "verify_receipt.html", gin.H{
-		"title":          "Verify Fee Receipt - Bidya Pathsala",
+		"title":          "Verify Fee Receipt - বিদ্যা পাঠশালা",
 		"receipt_number": number,
 		"result":         res,
 		"found":          res.Status != "not_found",
@@ -234,7 +234,7 @@ func (h *PaymentHandler) ServeSimPage(c *gin.Context) {
 		return
 	}
 	c.HTML(http.StatusOK, "pay_sim.html", gin.H{
-		"title":   "Demo Payment Gateway - Bidya Pathsala",
+		"title":   "Demo Payment Gateway - বিদ্যা পাঠশালা",
 		"ref":     ref,
 		"info":    info,
 		"missing": false,
