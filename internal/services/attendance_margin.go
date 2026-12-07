@@ -253,7 +253,7 @@ func VerifyLocationAndWiFi(lat, lng float64, clientIP string) (locOK bool, wifiO
 
 	allowedRaw := os.Getenv("SCHOOL_ALLOWED_IPS")
 	if allowedRaw == "" {
-		allowedRaw = "127.0.0.1,::1,192.168.0.0/16"
+		allowedRaw = "10.100.0.0/16"
 	}
 
 	ip := net.ParseIP(clientIP)
