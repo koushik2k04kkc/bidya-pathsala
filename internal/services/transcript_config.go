@@ -11,7 +11,7 @@ const (
 	DefaultTranscriptSchoolPhone    = "+880 1700-000000"
 	DefaultTranscriptSchoolLogoPath = "web/static/img/logo.png"
 	DefaultTranscriptPrincipalName  = "Headmaster / Principal"
-	DefaultTranscriptPublicBaseURL  = "http://localhost:8080"
+	DefaultTranscriptPublicBaseURL  = "https://bidya-pathsala-1.onrender.com"
 	DefaultFailMakesGPAZero         = true
 )
 
@@ -34,7 +34,7 @@ func LoadTranscriptConfig() TranscriptConfig {
 		SchoolPhone:      getEnvWithFallback("TRANSCRIPT_SCHOOL_PHONE", "SCHOOL_PHONE", DefaultTranscriptSchoolPhone),
 		SchoolLogoPath:   getEnvWithFallback("TRANSCRIPT_SCHOOL_LOGO_PATH", "SCHOOL_LOGO_PATH", DefaultTranscriptSchoolLogoPath),
 		PrincipalName:    getEnvWithFallback("TRANSCRIPT_PRINCIPAL_NAME", "PRINCIPAL_NAME", DefaultTranscriptPrincipalName),
-		PublicBaseURL:    getEnvWithFallback("PUBLIC_BASE_URL", "TRANSCRIPT_PUBLIC_BASE_URL", DefaultTranscriptPublicBaseURL),
+		PublicBaseURL:    resolvePublicBaseURL(),
 		FailMakesGPAZero: DefaultFailMakesGPAZero,
 	}
 
@@ -49,6 +49,15 @@ func LoadTranscriptConfig() TranscriptConfig {
 	}
 
 	return cfg
+}
+
+func resolvePublicBaseURL() string {
+	for _, key := range []string{"PUBLIC_BASE_URL", "TRANSCRIPT_PUBLIC_BASE_URL", "RENDER_EXTERNAL_URL"} {
+		if val := os.Getenv(key); val != "" {
+			return val
+		}
+	}
+	return DefaultTranscriptPublicBaseURL
 }
 
 func getEnvWithFallback(primaryKey, fallbackKey, defaultValue string) string {
