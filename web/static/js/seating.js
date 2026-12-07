@@ -46,8 +46,16 @@ async function setupStudentView() {
         select.appendChild(opt);
       });
       if (exams.length > 0) {
-        select.value = exams[0].id;
-        await loadStudentSeat(exams[0].id);
+        // First try resolving the student's latest published seat across exams
+        const autoRes = await Auth.fetchWithAuth("/api/seating-plan/mine");
+        if (autoRes.ok) {
+          const seatData = await autoRes.json();
+          if (seatData.exam_id) select.value = String(seatData.exam_id);
+          renderStudentSeatCard(seatData);
+        } else {
+          select.value = exams[0].id;
+          await loadStudentSeat(exams[0].id);
+        }
       }
     }
   } catch {
@@ -62,6 +70,20 @@ async function setupStudentView() {
       document.getElementById("student-seat-empty").style.display = "none";
     }
   });
+}
+
+function renderStudentSeatCard(data) {
+  const displayCard = document.getElementById("student-seat-display");
+  const emptyCard = document.getElementById("student-seat-empty");
+  emptyCard.style.display = "none";
+  displayCard.style.display = "flex";
+
+  document.getElementById("student-display-exam-name").textContent = data.exam_name || "Examination";
+  document.getElementById("student-display-hall").textContent = data.hall_name || "Hall";
+  document.getElementById("student-display-seat").textContent = `Seat ${data.seat_label}`;
+  const secPart = data.section_name ? ` (${data.section_name})` : "";
+  document.getElementById("student-display-meta").textContent =
+    `Candidate: ${data.student_name || ""} | Roll: ${data.roll_number || "-"} | ${data.class_name || ""}${secPart}`;
 }
 
 async function loadStudentSeat(examID) {
@@ -83,13 +105,7 @@ async function loadStudentSeat(examID) {
     }
 
     const data = await res.json();
-    emptyCard.style.display = "none";
-    displayCard.style.display = "flex";
-
-    document.getElementById("student-display-exam-name").textContent = data.exam_name || "Examination";
-    document.getElementById("student-display-hall").textContent = data.hall_name || "Hall";
-    document.getElementById("student-display-seat").textContent = `Seat ${data.seat_label}`;
-    document.getElementById("student-display-meta").textContent = `Candidate: ${data.student_name} | Roll: ${data.roll_number} | ${data.class_name || ""}`;
+    renderStudentSeatCard(data);
   } catch (err) {
     showError(err.message);
   }

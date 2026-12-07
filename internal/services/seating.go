@@ -275,8 +275,10 @@ func (r *GORMSeatingRepository) GetPlanByExam(examID uint) (*models.SeatingPlan,
 func (r *GORMSeatingRepository) GetStudentSeat(planID uint, studentID uint) (*models.SeatAssignment, error) {
 	var assignment models.SeatAssignment
 	err := r.db.Preload("Hall").
+		Preload("Plan.Exam").
 		Preload("Student.User").
 		Preload("Student.Class").
+		Preload("Student.Section").
 		Where("plan_id = ? AND student_id = ?", planID, studentID).
 		First(&assignment).Error
 	if err != nil {

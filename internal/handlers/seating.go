@@ -218,12 +218,28 @@ func (h *SeatingHandler) DeleteHall(c *gin.Context) {
 // --- Seating Plan API Endpoints ---
 
 // GetLookups handles GET /api/seating-plan/lookups (admin only).
+// GetLookups handles GET /api/seating-plan/lookups (admin, teacher, and class-filtered for students).
 func (h *SeatingHandler) GetLookups(c *gin.Context) {
 	exams, classes, err := h.svc.GetLookups()
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+
+	if role := c.GetString("role"); role == models.RoleStudent {
+		userIDVal, _ := c.Get("user_id")
+		userID, _ := userIDVal.(uint)
+		if st, sErr := h.svc.GetStudentByUserID(userID); sErr == nil && st != nil {
+			filtered := make([]services.ExamLookupInfo, 0, len(exams))
+			for _, ex := range exams {
+				if ex.ClassID == st.ClassID {
+					filtered = append(filtered, ex)
+				}
+			}
+			exams = filtered
+		}
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"exams":   exams,
 		"classes": classes,
@@ -368,19 +384,8 @@ func (h *SeatingHandler) PublishPlan(c *gin.Context) {
 	})
 }
 
-// GetMySeat handles GET /api/seating-plan/mine?exam_id= (student only, only when published).
+// GetMySeat handles GET /api/seating-plan/mine?exam_id=<optional> (student sees their published seat).
 func (h *SeatingHandler) GetMySeat(c *gin.Context) {
-	examIDStr := c.Query("exam_id")
-	if examIDStr == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "exam_id query parameter is required"})
-		return
-	}
-	examID, err := strconv.ParseUint(examIDStr, 10, 32)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid exam_id format"})
-		return
-	}
-
 	userIDVal, _ := c.Get("user_id")
 	userID, _ := userIDVal.(uint)
 
@@ -390,40 +395,90 @@ func (h *SeatingHandler) GetMySeat(c *gin.Context) {
 		return
 	}
 
-	seat, err := h.svc.GetStudentSeat(uint(examID), student.ID)
-	if err != nil {
-		if strings.Contains(err.Error(), "not been published") {
-			c.JSON(http.StatusNotFound, gin.H{"error": "seating plan for this exam has not been published yet"})
+	examIDStr := c.Query("exam_id")
+	var examID uint64
+	var seat *services.SeatingService
+	_ = seat
+
+	var assignment *models.SeatAssignment
+	if examIDStr != "" {
+		examID, err = strconv.ParseUint(examIDStr, 10, 32)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid exam_id format"})
 			return
 		}
-		c.JSON(http.StatusNotFound, gin.H{"error": "no seat assigned for you in this exam"})
-		return
+		assignment, err = h.svc.GetStudentSeat(uint(examID), student.ID)
+		if err != nil {
+			if strings.Contains(err.Error(), "not been published") {
+				c.JSON(http.StatusNotFound, gin.H{"error": "seating plan for this exam has not been published yet"})
+				return
+			}
+			c.JSON(http.StatusNotFound, gin.H{"error": "no seat assigned for you in this exam"})
+			return
+		}
+	} else {
+		exams, _, lErr := h.svc.GetLookups()
+		if lErr != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": lErr.Error()})
+			return
+		}
+		for _, ex := range exams {
+			if ex.ClassID != student.ClassID {
+				continue
+			}
+			if found, sErr := h.svc.GetStudentSeat(ex.ID, student.ID); sErr == nil && found != nil {
+				assignment = found
+				examID = uint64(ex.ID)
+				break
+			}
+		}
+		if assignment == nil {
+			c.JSON(http.StatusNotFound, gin.H{"error": "no published seating plan found for your exams yet"})
+			return
+		}
 	}
 
 	hallName := ""
-	if seat.Hall != nil {
-		hallName = seat.Hall.Name
+	if assignment.Hall != nil {
+		hallName = assignment.Hall.Name
+	}
+	examName := ""
+	if assignment.Plan != nil && assignment.Plan.Exam != nil {
+		examName = assignment.Plan.Exam.Name
 	}
 	studentName := ""
-	if seat.Student != nil && seat.Student.User != nil {
-		studentName = seat.Student.User.Name
-	}
+	rollNumber := student.RollNumber
 	className := ""
-	if seat.Student != nil && seat.Student.Class != nil {
-		className = seat.Student.Class.Name
+	sectionName := ""
+	if assignment.Student != nil {
+		if assignment.Student.RollNumber != "" {
+			rollNumber = assignment.Student.RollNumber
+		}
+		if assignment.Student.User != nil {
+			studentName = assignment.Student.User.Name
+		}
+		if assignment.Student.Class != nil {
+			className = assignment.Student.Class.Name
+		}
+		if assignment.Student.Section != nil {
+			sectionName = assignment.Student.Section.Name
+		}
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"exam_id":     examID,
-		"hall_id":     seat.HallID,
-		"hall_name":   hallName,
-		"seat_label":  seat.SeatLabel,
-		"row_no":      seat.RowNo,
-		"col_no":      seat.ColNo,
-		"student_id":  seat.StudentID,
+		"exam_id":      examID,
+		"exam_name":    examName,
+		"hall_id":      assignment.HallID,
+		"hall_name":    hallName,
+		"seat_label":   assignment.SeatLabel,
+		"row_no":       assignment.RowNo,
+		"col_no":       assignment.ColNo,
+		"student_id":   assignment.StudentID,
+		"roll_number":  rollNumber,
 		"student_name": studentName,
-		"class_name":  className,
-		"status":      services.PlanStatusPublished,
+		"class_name":   className,
+		"section_name": sectionName,
+		"status":       services.PlanStatusPublished,
 	})
 }
 

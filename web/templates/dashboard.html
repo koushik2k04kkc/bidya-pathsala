@@ -56,6 +56,18 @@
     </div>
   </section>
 
+  <!-- Student Confirmed Exam Seat Banner -->
+  <section id="student-seat-banner" style="display: none; margin-bottom: 1.5rem;">
+    <div class="card" style="border: 2px solid #4f46e5; background: linear-gradient(135deg, rgba(79,70,229,0.07), rgba(37,99,235,0.02)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #4338ca;">🎫 Confirmed Exam Seating Assignment</div>
+        <h3 id="dash-seat-title" style="margin: 0.2rem 0 0.25rem; font-size: 1.15rem;"></h3>
+        <p id="dash-seat-meta" style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);"></p>
+      </div>
+      <a href="/seating" class="btn btn-sm btn-primary">View Exam Seating &rarr;</a>
+    </div>
+  </section>
+
   <!-- Highlighted Core Smart Features -->
   <section id="featured-modules-section">
     <h2 class="section-title">
@@ -625,6 +637,24 @@
       if (actList) {
         actList.innerHTML = `<li class="activity-item" style="color: var(--text-muted);">Unable to load recent activity.</li>`;
       }
+    }
+
+    if (user.role === "student") {
+      try {
+        const seatRes = await Auth.fetchWithAuth("/api/seating-plan/mine");
+        if (seatRes.ok) {
+          const sd = await seatRes.json();
+          const banner = document.getElementById("student-seat-banner");
+          if (banner && sd.seat_label) {
+            document.getElementById("dash-seat-title").textContent =
+              `${sd.hall_name || "Exam Hall"} — Seat ${sd.seat_label}`;
+            const sec = sd.section_name ? ` (${sd.section_name})` : "";
+            document.getElementById("dash-seat-meta").textContent =
+              `Exam: ${sd.exam_name || "Examination"} • Roll: ${sd.roll_number || "-"} • ${sd.class_name || ""}${sec}`;
+            banner.style.display = "block";
+          }
+        }
+      } catch (_) {}
     }
   });
 </script>

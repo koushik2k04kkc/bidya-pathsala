@@ -37,7 +37,7 @@ func RegisterSeatingRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	adminOnly.DELETE("/exam-halls/:id", handler.DeleteHall)
 
 	// Static seating-plan routes (MUST be registered before :id)
-	rg.GET("/seating-plan/lookups", middleware.RequireRole(models.RoleAdmin), handler.GetLookups)
+	rg.GET("/seating-plan/lookups", middleware.RequireRole(models.RoleAdmin, models.RoleTeacher, models.RoleStudent), handler.GetLookups)
 	rg.GET("/seating-plan/mine", handler.GetMySeat)
 	rg.GET("/seating-plan", middleware.RequireRole(models.RoleAdmin), handler.GetPlanByExam)
 	rg.POST("/seating-plan", middleware.RequireRole(models.RoleAdmin), handler.GeneratePlan)
