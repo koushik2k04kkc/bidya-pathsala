@@ -54,19 +54,25 @@
           </div>
           <div class="verify-field">
             <span class="label">Document Classification</span>
-            <span class="value">{{.result.Type}}</span>
+            <span class="value" style="text-transform: capitalize;">{{.result.Type}}</span>
           </div>
           <div class="verify-field">
             <span class="label">Registered Student</span>
             <span class="value">{{.result.StudentName}}</span>
           </div>
           <div class="verify-field">
-            <span class="label">Class & Academic Cohort</span>
-            <span class="value">{{.result.Class}}</span>
+            <span class="label">Class &amp; Roll Number</span>
+            <span class="value">{{.result.Class}}{{if .result.RollNumber}} (Roll {{.result.RollNumber}}){{end}}</span>
           </div>
-          <div class="verify-field" style="grid-column: span 2;">
+          {{if .result.GPA}}
+          <div class="verify-field" style="background: #f0fdf4; border-color: #bbf7d0;">
+            <span class="label" style="color: #166534;">Verified GPA (5.00 Scale)</span>
+            <span class="value" style="color: #15803d; font-size: 1.15rem; font-weight: 800;">{{.result.GPAFormatted}}{{if .result.Grade}} ({{.result.Grade}}){{end}}</span>
+          </div>
+          {{end}}
+          <div class="verify-field"{{if not .result.GPA}} style="grid-column: span 2;"{{end}}>
             <span class="label">Original Date of Issuance</span>
-            <span class="value">{{.result.IssueDate.Format "02 January 2006"}}</span>
+            <span class="value">{{.result.IssueDate.Format "02 January 2006"}}{{if .result.Session}} &bull; Session {{.result.Session}}{{end}}</span>
           </div>
         </div>
       {{else}}

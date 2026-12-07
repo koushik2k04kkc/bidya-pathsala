@@ -515,6 +515,9 @@
     }
 
     const issueStr = data.issue_date ? new Date(data.issue_date).toLocaleDateString() : "-";
+    const gpaText = (data.gpa !== undefined && data.gpa !== null)
+      ? `${Number(data.gpa).toFixed(2)} / 5.00${data.grade ? " (" + escapeHTML(data.grade) + ")" : ""}`
+      : "N/A (Not Applicable)";
     const integrityText = data.data_matches
       ? "✅ Snapshot Hash Matches Live Database Records"
       : "⚠️ Academic Records Modified After Issuance";
@@ -530,9 +533,10 @@
             <div><strong>Cert #:</strong> ${escapeHTML(data.cert_number)}</div>
             <div><strong>Type:</strong> ${escapeHTML((data.type || "").toUpperCase())}</div>
             <div><strong>Student:</strong> ${escapeHTML(data.student_name || "-")}</div>
-            <div><strong>Class:</strong> ${escapeHTML(data.class || "-")}</div>
-            <div><strong>Issued:</strong> ${escapeHTML(issueStr)}</div>
-            <div><strong>Integrity:</strong> ${integrityText}</div>
+            <div><strong>Class &amp; Roll:</strong> ${escapeHTML(data.class || "-")}${data.roll_number ? " (Roll " + escapeHTML(data.roll_number) + ")" : ""}</div>
+            <div><strong>Verified GPA:</strong> <span style="color: #15803d; font-weight: 800;">${gpaText}</span></div>
+            <div><strong>Issued:</strong> ${escapeHTML(issueStr)}${data.session ? " • Session " + escapeHTML(data.session) : ""}</div>
+            <div style="grid-column: 1 / -1;"><strong>Integrity:</strong> ${integrityText}</div>
           </div>
         </div>
       `;
@@ -544,7 +548,7 @@
             <a href="/verify/${encodeURIComponent(data.cert_number)}" target="_blank" class="btn-action btn-action-secondary" style="width: auto; padding: 0.35rem 0.75rem; font-size: 0.8rem;">View Details &rarr;</a>
           </div>
           <p style="margin: 0.45rem 0 0; font-size: 0.88rem;">
-            <strong>${escapeHTML(data.cert_number)}</strong> (${escapeHTML(data.student_name || "-")}, ${escapeHTML(data.type || "-")}) was officially revoked.
+            <strong>${escapeHTML(data.cert_number)}</strong> (${escapeHTML(data.student_name || "-")}, ${escapeHTML(data.type || "-")}, GPA: ${gpaText}) was officially revoked.
             ${data.revoke_reason ? `Reason: ${escapeHTML(data.revoke_reason)}` : ""}
           </p>
         </div>
@@ -554,7 +558,7 @@
         <div style="padding: 1rem; border-radius: 8px; border: 2px solid #d97706; background: #fffbeb; color: #92400e;">
           <strong style="font-size: 1rem;">⚠️ VALID RECORD (RECORDS UPDATED)</strong>
           <p style="margin: 0.4rem 0 0; font-size: 0.88rem;">
-            ${escapeHTML(data.cert_number)} — ${escapeHTML(data.student_name || "-")} (${escapeHTML(data.type || "-")}). ${integrityText}
+            ${escapeHTML(data.cert_number)} — ${escapeHTML(data.student_name || "-")} (${escapeHTML(data.type || "-")}), Snapshot GPA: <strong>${gpaText}</strong>. ${integrityText}
           </p>
         </div>
       `;
