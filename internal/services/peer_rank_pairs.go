@@ -2,8 +2,11 @@ package services
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"math"
+	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -21,16 +24,18 @@ type RankedStudentItem struct {
 }
 
 type RankTutorPair struct {
-	PairNumber  int     `json:"pair_number"`
-	MentorRank  int     `json:"mentor_rank"`
-	MentorName  string  `json:"mentor_name"`
-	MentorRoll  string  `json:"mentor_roll"`
-	MentorAvg   float64 `json:"mentor_avg"`
-	MenteeRank  int     `json:"mentee_rank,omitempty"`
-	MenteeName  string  `json:"mentee_name"`
-	MenteeRoll  string  `json:"mentee_roll,omitempty"`
-	MenteeAvg   float64 `json:"mentee_avg,omitempty"`
-	IsUnpaired  bool    `json:"is_unpaired,omitempty"`
+	PairNumber      int     `json:"pair_number"`
+	MentorStudentID uint    `json:"mentor_student_id"`
+	MentorRank      int     `json:"mentor_rank"`
+	MentorName      string  `json:"mentor_name"`
+	MentorRoll      string  `json:"mentor_roll"`
+	MentorAvg       float64 `json:"mentor_avg"`
+	MenteeStudentID uint    `json:"mentee_student_id,omitempty"`
+	MenteeRank      int     `json:"mentee_rank,omitempty"`
+	MenteeName      string  `json:"mentee_name"`
+	MenteeRoll      string  `json:"mentee_roll,omitempty"`
+	MenteeAvg       float64 `json:"mentee_avg,omitempty"`
+	IsUnpaired      bool    `json:"is_unpaired,omitempty"`
 }
 
 type ClassRankPairGroup struct {
@@ -57,15 +62,17 @@ func BuildRankPairs(ranked []RankedStudentItem) []RankTutorPair {
 		m := ranked[left]
 		p := ranked[right]
 		pairs = append(pairs, RankTutorPair{
-			PairNumber: pairNo,
-			MentorRank: m.Rank,
-			MentorName: m.Name,
-			MentorRoll: m.RollNumber,
-			MentorAvg:  math.Round(m.AvgPercent*100) / 100,
-			MenteeRank: p.Rank,
-			MenteeName: p.Name,
-			MenteeRoll: p.RollNumber,
-			MenteeAvg:  math.Round(p.AvgPercent*100) / 100,
+			PairNumber:      pairNo,
+			MentorStudentID: m.StudentID,
+			MentorRank:      m.Rank,
+			MentorName:      m.Name,
+			MentorRoll:      m.RollNumber,
+			MentorAvg:       math.Round(m.AvgPercent*100) / 100,
+			MenteeStudentID: p.StudentID,
+			MenteeRank:      p.Rank,
+			MenteeName:      p.Name,
+			MenteeRoll:      p.RollNumber,
+			MenteeAvg:       math.Round(p.AvgPercent*100) / 100,
 		})
 		left++
 		right--
@@ -74,16 +81,47 @@ func BuildRankPairs(ranked []RankedStudentItem) []RankTutorPair {
 	if left == right {
 		mid := ranked[left]
 		pairs = append(pairs, RankTutorPair{
-			PairNumber: pairNo,
-			MentorRank: mid.Rank,
-			MentorName: mid.Name,
-			MentorRoll: mid.RollNumber,
-			MentorAvg:  math.Round(mid.AvgPercent*100) / 100,
-			MenteeName: "(Middle / Unpaired — Odd Class Size)",
-			IsUnpaired: true,
+			PairNumber:      pairNo,
+			MentorStudentID: mid.StudentID,
+			MentorRank:      mid.Rank,
+			MentorName:      mid.Name,
+			MentorRoll:      mid.RollNumber,
+			MentorAvg:       math.Round(mid.AvgPercent*100) / 100,
+			MenteeName:      "(Middle / Unpaired — Odd Class Size)",
+			IsUnpaired:      true,
 		})
 	}
 	return pairs
+}
+
+func sortClassesNaturally(classes []models.Class) {
+	parseClassKey := func(name string) (num int, isPlain bool, raw string) {
+		trimmed := strings.TrimSpace(name)
+		rest := strings.TrimPrefix(trimmed, "Class ")
+		if rest != trimmed {
+			if n, err := strconv.Atoi(strings.TrimSpace(rest)); err == nil {
+				return n, true, trimmed
+			}
+			fields := strings.Fields(rest)
+			if len(fields) > 0 {
+				if n, err := strconv.Atoi(fields[0]); err == nil {
+					return n, false, trimmed
+				}
+			}
+		}
+		return 1_000_000, false, trimmed
+	}
+	sort.SliceStable(classes, func(i, j int) bool {
+		ni, pi, ri := parseClassKey(classes[i].Name)
+		nj, pj, rj := parseClassKey(classes[j].Name)
+		if ni != nj {
+			return ni < nj
+		}
+		if pi != pj {
+			return pi
+		}
+		return ri < rj
+	})
 }
 
 // GetAllClassRankPairs computes class-wise topper-to-last peer pairs ordered by exam average percentage.
@@ -96,6 +134,7 @@ func GetAllClassRankPairs(db *gorm.DB, classID uint) ([]ClassRankPairGroup, erro
 	if err := cq.Find(&classes).Error; err != nil {
 		return nil, err
 	}
+	sortClassesNaturally(classes)
 
 	var groups []ClassRankPairGroup
 	for _, cls := range classes {
@@ -225,4 +264,165 @@ func truncatePDF(s string, max int) string {
 		return s
 	}
 	return s[:max-2] + ".."
+}
+
+// StudentRankPairView represents a student's assigned class rank-pair partner.
+type StudentRankPairView struct {
+	HasPair       bool    `json:"has_pair"`
+	ClassID       uint    `json:"class_id"`
+	ClassName     string  `json:"class_name"`
+	TotalStudents int     `json:"total_students"`
+	PairNumber    int     `json:"pair_number"`
+	MyRank        int     `json:"my_rank"`
+	MyRoll        string  `json:"my_roll"`
+	MyAvgPercent  float64 `json:"my_avg_percent"`
+	MyRole        string  `json:"my_role"`
+	IsUnpaired    bool    `json:"is_unpaired,omitempty"`
+	PartnerName   string  `json:"partner_name,omitempty"`
+	PartnerRoll   string  `json:"partner_roll,omitempty"`
+	PartnerRank   int     `json:"partner_rank,omitempty"`
+	PartnerAvg    float64 `json:"partner_avg,omitempty"`
+	PartnerRole   string  `json:"partner_role,omitempty"`
+}
+
+// GetStudentRankPair looks up the logged-in student's own topper-to-last peer partner in their class.
+func GetStudentRankPair(db *gorm.DB, userID uint) (*StudentRankPairView, error) {
+	var st models.Student
+	if err := db.Preload("Class").Where("user_id = ? AND deleted_at IS NULL", userID).First(&st).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrPeerStudentNotFound
+		}
+		return nil, err
+	}
+
+	className := ""
+	if st.Class != nil {
+		className = st.Class.Name
+	}
+
+	groups, err := GetAllClassRankPairs(db, st.ClassID)
+	if err != nil {
+		return nil, err
+	}
+	if len(groups) == 0 {
+		return &StudentRankPairView{
+			HasPair:   false,
+			ClassID:   st.ClassID,
+			ClassName: className,
+			MyRoll:    st.RollNumber,
+		}, nil
+	}
+
+	grp := groups[0]
+	for _, p := range grp.Pairs {
+		if p.MentorStudentID == st.ID {
+			view := &StudentRankPairView{
+				HasPair:       true,
+				ClassID:       grp.ClassID,
+				ClassName:     grp.ClassName,
+				TotalStudents: grp.TotalStudents,
+				PairNumber:    p.PairNumber,
+				MyRank:        p.MentorRank,
+				MyRoll:        p.MentorRoll,
+				MyAvgPercent:  p.MentorAvg,
+				IsUnpaired:    p.IsUnpaired,
+			}
+			if p.IsUnpaired {
+				view.MyRole = "Self-Study (Middle Rank)"
+			} else {
+				view.MyRole = "Topper Mentor"
+				view.PartnerRole = "Study Partner (Mentee)"
+				view.PartnerName = p.MenteeName
+				view.PartnerRoll = p.MenteeRoll
+				view.PartnerRank = p.MenteeRank
+				view.PartnerAvg = p.MenteeAvg
+			}
+			return view, nil
+		}
+		if !p.IsUnpaired && p.MenteeStudentID == st.ID {
+			return &StudentRankPairView{
+				HasPair:       true,
+				ClassID:       grp.ClassID,
+				ClassName:     grp.ClassName,
+				TotalStudents: grp.TotalStudents,
+				PairNumber:    p.PairNumber,
+				MyRank:        p.MenteeRank,
+				MyRoll:        p.MenteeRoll,
+				MyAvgPercent:  p.MenteeAvg,
+				MyRole:        "Study Partner (Mentee)",
+				PartnerRole:   "Topper Mentor",
+				PartnerName:   p.MentorName,
+				PartnerRoll:   p.MentorRoll,
+				PartnerRank:   p.MentorRank,
+				PartnerAvg:    p.MentorAvg,
+			}, nil
+		}
+	}
+
+	return &StudentRankPairView{
+		HasPair:   false,
+		ClassID:   grp.ClassID,
+		ClassName: grp.ClassName,
+		MyRoll:    st.RollNumber,
+	}, nil
+}
+
+// ActivateClassTopperTutors enrolls eligible strong students (>= StrongPercent across >= MinResultsForEligibility)
+// in opted-in TutorProfiles without overriding existing explicit tutor profile rows.
+func ActivateClassTopperTutors(db *gorm.DB, classID uint, cfg PeerConfig) (int, error) {
+	type topperRow struct {
+		StudentID uint
+		SubjectID uint
+	}
+	q := db.Table("students s").
+		Select("s.id AS student_id, r.subject_id AS subject_id").
+		Joins("JOIN users u ON u.id = s.user_id AND u.deleted_at IS NULL AND u.is_active = TRUE").
+		Joins("JOIN results r ON r.student_id = s.id AND r.deleted_at IS NULL").
+		Joins("JOIN subjects sub ON sub.id = r.subject_id AND sub.deleted_at IS NULL AND sub.class_id = s.class_id").
+		Where("s.deleted_at IS NULL").
+		Group("s.id, r.subject_id").
+		Having("COUNT(r.id) >= ? AND AVG(CASE WHEN r.full_marks > 0 THEN (r.marks_obtained / r.full_marks) * 100.0 ELSE 0 END) >= ?", cfg.MinResultsForEligibility, cfg.StrongPercent)
+	if classID > 0 {
+		q = q.Where("s.class_id = ?", classID)
+	}
+
+	var rows []topperRow
+	if err := q.Scan(&rows).Error; err != nil {
+		return 0, err
+	}
+	if len(rows) == 0 {
+		return 0, nil
+	}
+
+	var existing []models.TutorProfile
+	if err := db.Select("student_id, subject_id").Find(&existing).Error; err != nil {
+		return 0, err
+	}
+	exists := make(map[string]struct{}, len(existing))
+	for _, ex := range existing {
+		exists[fmt.Sprintf("%d:%d", ex.StudentID, ex.SubjectID)] = struct{}{}
+	}
+
+	var toInsert []models.TutorProfile
+	for _, row := range rows {
+		key := fmt.Sprintf("%d:%d", row.StudentID, row.SubjectID)
+		if _, ok := exists[key]; ok {
+			continue
+		}
+		exists[key] = struct{}{}
+		toInsert = append(toInsert, models.TutorProfile{
+			StudentID:     row.StudentID,
+			SubjectID:     row.SubjectID,
+			OptedIn:       true,
+			AvailableDays: "Sun, Tue, Thu",
+			Note:          "Subject topper available for peer study support",
+		})
+	}
+	if len(toInsert) == 0 {
+		return 0, nil
+	}
+	if err := db.CreateInBatches(&toInsert, 100).Error; err != nil {
+		return 0, err
+	}
+	return len(toInsert), nil
 }

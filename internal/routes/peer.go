@@ -21,7 +21,11 @@ import (
 // POST /api/peer/requests/:id/decline  - Decline incoming request (tutor student)
 // POST /api/peer/requests/:id/cancel   - Cancel outgoing request (requester student)
 // POST /api/peer/requests/:id/complete - Mark accepted session completed (student)
+// GET  /api/peer/my-rank-pair          - Assigned class rank-pair partner for student (student)
 // GET  /api/peer/stats                 - Aggregate peer tutoring statistics (admin, teacher)
+// GET  /api/peer/rank-pairs            - Class-wise topper-to-last rank pairs (admin, teacher)
+// GET  /api/peer/rank-pairs.pdf        - Printable PDF report of class rank pairs (admin, teacher)
+// POST /api/peer/activate-toppers      - Auto-enroll eligible >=80% toppers as opted-in tutors (admin, teacher)
 // GET  /peer-tutor                     - Peer Tutor Matching web page
 func RegisterPeerRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	cfg := services.LoadPeerConfig()
@@ -39,11 +43,13 @@ func RegisterPeerRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 	studentOnly.POST("/peer/requests/:id/decline", handler.DeclineRequest)
 	studentOnly.POST("/peer/requests/:id/cancel", handler.CancelRequest)
 	studentOnly.POST("/peer/requests/:id/complete", handler.CompleteRequest)
+	studentOnly.GET("/peer/my-rank-pair", handler.GetMyRankPair)
 
 	staffOnly := rg.Group("", middleware.RequireRole(models.RoleAdmin, models.RoleTeacher))
 	staffOnly.GET("/peer/stats", handler.GetStats)
 	staffOnly.GET("/peer/rank-pairs", handler.GetRankPairs)
 	staffOnly.GET("/peer/rank-pairs.pdf", handler.GetRankPairsPDF)
+	staffOnly.POST("/peer/activate-toppers", handler.ActivateToppers)
 
 	engine := getEngine(rg)
 	if engine != nil {

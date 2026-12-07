@@ -712,4 +712,17 @@ func TestFeePayment_CashPartialVoidAndGenerationIdempotency(t *testing.T) {
 	if err != nil || g2.CreatedCount != 0 || g2.SkippedCount != 2 {
 		t.Fatalf("second idempotent generation mismatch: %+v err=%v", g2, err)
 	}
+
+	// Updating fee structure + update_unpaid updates unpaid fees for students who already had a row that month
+	_, _ = feeSvc.UpsertFeeStructure(FeeStructureInput{ClassID: 10, MonthlyAmount: 2000, DueDay: 10})
+	g3, err := feeSvc.GenerateMonthlyFees(GenerateFeesInput{ClassID: 10, Month: 6, Year: 2026, Mode: "update_unpaid"})
+	if err != nil || g3.UpdatedCount != 2 || g3.CreatedCount != 0 {
+		t.Fatalf("update_unpaid generation mismatch: %+v err=%v", g3, err)
+	}
+
+	// add_new creates additional invoice rows even when students already have a fee for that month
+	g4, err := feeSvc.GenerateMonthlyFees(GenerateFeesInput{ClassID: 10, Month: 6, Year: 2026, Mode: "add_new"})
+	if err != nil || g4.CreatedCount != 2 {
+		t.Fatalf("add_new generation mismatch: %+v err=%v", g4, err)
+	}
 }

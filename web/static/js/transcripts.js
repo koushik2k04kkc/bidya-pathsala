@@ -23,6 +23,8 @@
       rolePill.textContent = "Role: " + user.role.toUpperCase();
     }
 
+    initQRVerifier();
+
     // 2. View Switching Based on Role
     const adminView = document.getElementById("admin-view");
     const studentView = document.getElementById("student-view");
@@ -357,5 +359,209 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#039;");
+  }
+
+  /* -------------------------------------------------------------
+   * Built-In QR & Certificate Number Verifier
+   * ------------------------------------------------------------- */
+  function extractCertNumber(raw) {
+    const val = (raw || "").trim();
+    if (!val) return "";
+    // Support full URL like https://.../verify/VP-TR-2026-000001
+    const match = val.match(/\/verify\/([^/?#\s]+)/i);
+    if (match && match[1]) {
+      return decodeURIComponent(match[1]).trim();
+    }
+    return val;
+  }
+
+  function initQRVerifier() {
+    const inputEl = document.getElementById("tr-verify-input");
+    const btnVerify = document.getElementById("btn-tr-verify-now");
+    const btnCam = document.getElementById("btn-tr-cam-toggle");
+    const btnStop = document.getElementById("btn-tr-cam-stop");
+    const fileInput = document.getElementById("tr-qr-file-input");
+    const readerWrap = document.getElementById("tr-qr-reader-wrap");
+
+    if (!inputEl || !btnVerify) return;
+
+    let qrScanner = null;
+
+    const stopCamera = async () => {
+      if (qrScanner) {
+        try {
+          await qrScanner.stop();
+          await qrScanner.clear();
+        } catch (_) {}
+        qrScanner = null;
+      }
+      if (readerWrap) readerWrap.style.display = "none";
+    };
+
+    btnVerify.addEventListener("click", () => {
+      const cert = extractCertNumber(inputEl.value);
+      if (!cert) {
+        renderVerifyResult({ error: "Please enter a Certificate Number or scan a QR code first." }, 400, "");
+        return;
+      }
+      inputEl.value = cert;
+      verifyCertificate(cert);
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        btnVerify.click();
+      }
+    });
+
+    btnCam?.addEventListener("click", async () => {
+      if (typeof Html5Qrcode === "undefined") {
+        renderVerifyResult({ error: "QR scanner library failed to load. Please check internet connection or enter the Certificate # manually." }, 500, "");
+        return;
+      }
+      if (qrScanner) {
+        await stopCamera();
+        return;
+      }
+      readerWrap.style.display = "block";
+      qrScanner = new Html5Qrcode("tr-qr-reader");
+      try {
+        await qrScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async (decodedText) => {
+            const cert = extractCertNumber(decodedText);
+            inputEl.value = cert || decodedText;
+            await stopCamera();
+            if (cert) verifyCertificate(cert);
+          },
+          () => {}
+        );
+      } catch (err) {
+        await stopCamera();
+        renderVerifyResult({ error: "Camera access denied or unavailable. You can upload a QR image screenshot instead." }, 400, "");
+      }
+    });
+
+    btnStop?.addEventListener("click", stopCamera);
+
+    fileInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (typeof Html5Qrcode === "undefined") {
+        renderVerifyResult({ error: "QR image decoder library not available." }, 500, "");
+        return;
+      }
+      await stopCamera();
+      try {
+        const tempScanner = new Html5Qrcode("tr-qr-hidden-scan");
+        const decodedText = await tempScanner.scanFile(file, true);
+        tempScanner.clear();
+        const cert = extractCertNumber(decodedText);
+        inputEl.value = cert || decodedText;
+        if (cert) {
+          verifyCertificate(cert);
+        } else {
+          renderVerifyResult({ error: "Could not read a valid Certificate ID from this QR code." }, 400, "");
+        }
+      } catch (_) {
+        renderVerifyResult({ error: "No valid QR code detected in the uploaded image. Make sure the QR code is clear and cropped closely." }, 400, "");
+      } finally {
+        fileInput.value = "";
+      }
+    });
+  }
+
+  async function verifyCertificate(certNumber) {
+    const resBox = document.getElementById("tr-verify-result");
+    if (!resBox) return;
+    resBox.style.display = "block";
+    resBox.innerHTML = `<div style="padding: 0.75rem; color: #475569;">Checking institutional records for <strong>${escapeHTML(certNumber)}</strong>...</div>`;
+
+    try {
+      const res = await fetch(`/api/verify/${encodeURIComponent(certNumber)}`);
+      const data = await res.json().catch(() => ({}));
+      renderVerifyResult(data, res.status, certNumber);
+    } catch (_) {
+      renderVerifyResult({ error: "Network error verifying certificate." }, 500, certNumber);
+    }
+  }
+
+  function renderVerifyResult(data, status, certNumber) {
+    const resBox = document.getElementById("tr-verify-result");
+    if (!resBox) return;
+    resBox.style.display = "block";
+
+    if (status === 404) {
+      resBox.innerHTML = `
+        <div style="padding: 1rem; border-radius: 8px; border: 2px solid #dc2626; background: #fef2f2; color: #991b1b;">
+          <div style="font-size: 1rem; font-weight: 800;">❌ FAKE OR UNRECOGNIZED CERTIFICATE</div>
+          <p style="margin: 0.35rem 0 0; font-size: 0.88rem;">
+            No official document matching <strong>${escapeHTML(certNumber)}</strong> exists in বিদ্যা পাঠশালা records.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    if (status >= 400 || data.error) {
+      resBox.innerHTML = `
+        <div style="padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #f59e0b; background: #fffbeb; color: #92400e; font-size: 0.88rem;">
+          ${escapeHTML(data.error || "Unable to verify certificate.")}
+        </div>
+      `;
+      return;
+    }
+
+    const issueStr = data.issue_date ? new Date(data.issue_date).toLocaleDateString() : "-";
+    const gpaText = (data.gpa !== undefined && data.gpa !== null)
+      ? `${Number(data.gpa).toFixed(2)} / 5.00${data.grade ? " (" + escapeHTML(data.grade) + ")" : ""}`
+      : "N/A (Not Applicable)";
+    const integrityText = data.data_matches
+      ? "✅ Snapshot Hash Matches Live Database Records"
+      : "⚠️ Academic Records Modified After Issuance";
+
+    if (data.status === "valid" && data.data_matches) {
+      resBox.innerHTML = `
+        <div style="padding: 1rem; border-radius: 8px; border: 2px solid #16a34a; background: #f0fdf4; color: #166534;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <strong style="font-size: 1.02rem;">✅ AUTHENTIC &amp; VERIFIED CERTIFICATE</strong>
+            <a href="/verify/${encodeURIComponent(data.cert_number)}" target="_blank" class="btn-action btn-action-primary" style="width: auto; padding: 0.35rem 0.75rem; font-size: 0.8rem;">Open Official Page &rarr;</a>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.5rem; margin-top: 0.65rem; font-size: 0.86rem; color: #0f172a;">
+            <div><strong>Cert #:</strong> ${escapeHTML(data.cert_number)}</div>
+            <div><strong>Type:</strong> ${escapeHTML((data.type || "").toUpperCase())}</div>
+            <div><strong>Student:</strong> ${escapeHTML(data.student_name || "-")}</div>
+            <div><strong>Class &amp; Roll:</strong> ${escapeHTML(data.class || "-")}${data.roll_number ? " (Roll " + escapeHTML(data.roll_number) + ")" : ""}</div>
+            <div><strong>Verified GPA:</strong> <span style="color: #15803d; font-weight: 800;">${gpaText}</span></div>
+            <div><strong>Issued:</strong> ${escapeHTML(issueStr)}${data.session ? " • Session " + escapeHTML(data.session) : ""}</div>
+            <div style="grid-column: 1 / -1;"><strong>Integrity:</strong> ${integrityText}</div>
+          </div>
+        </div>
+      `;
+    } else if (data.status === "revoked") {
+      resBox.innerHTML = `
+        <div style="padding: 1rem; border-radius: 8px; border: 2px solid #dc2626; background: #fef2f2; color: #991b1b;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <strong style="font-size: 1.02rem;">⚠️ REVOKED / INVALID CERTIFICATE</strong>
+            <a href="/verify/${encodeURIComponent(data.cert_number)}" target="_blank" class="btn-action btn-action-secondary" style="width: auto; padding: 0.35rem 0.75rem; font-size: 0.8rem;">View Details &rarr;</a>
+          </div>
+          <p style="margin: 0.45rem 0 0; font-size: 0.88rem;">
+            <strong>${escapeHTML(data.cert_number)}</strong> (${escapeHTML(data.student_name || "-")}, ${escapeHTML(data.type || "-")}, GPA: ${gpaText}) was officially revoked.
+            ${data.revoke_reason ? `Reason: ${escapeHTML(data.revoke_reason)}` : ""}
+          </p>
+        </div>
+      `;
+    } else {
+      resBox.innerHTML = `
+        <div style="padding: 1rem; border-radius: 8px; border: 2px solid #d97706; background: #fffbeb; color: #92400e;">
+          <strong style="font-size: 1rem;">⚠️ VALID RECORD (RECORDS UPDATED)</strong>
+          <p style="margin: 0.4rem 0 0; font-size: 0.88rem;">
+            ${escapeHTML(data.cert_number)} — ${escapeHTML(data.student_name || "-")} (${escapeHTML(data.type || "-")}), Snapshot GPA: <strong>${gpaText}</strong>. ${integrityText}
+          </p>
+        </div>
+      `;
+    }
   }
 })();

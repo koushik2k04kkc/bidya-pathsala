@@ -122,6 +122,17 @@
     document.getElementById("btn-close-pay-modal")?.addEventListener("click", closeModal);
     document.getElementById("btn-cancel-pay-modal")?.addEventListener("click", closeModal);
     document.getElementById("btn-confirm-pay-modal")?.addEventListener("click", initiateStudentCheckout);
+
+    document.querySelectorAll(".fee-method-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const m = card.getAttribute("data-method");
+        const sel = document.getElementById("modal-pay-method");
+        if (sel && m) sel.value = m;
+        document.querySelectorAll(".fee-method-card").forEach((c) => {
+          c.classList.toggle("active", c === card);
+        });
+      });
+    });
   }
 
   function getSelectedFeeRows() {
@@ -613,11 +624,12 @@
     const sectionID = secVal ? Number(secVal) : 0;
     const month = Number(document.getElementById("gen-month").value);
     const year = Number(document.getElementById("gen-year").value);
+    const mode = document.getElementById("gen-mode")?.value || "update_unpaid";
 
     try {
       const res = await Auth.fetchWithAuth("/api/fees/generate", {
         method: "POST",
-        body: JSON.stringify({ class_id: classID, section_id: sectionID, month, year }),
+        body: JSON.stringify({ class_id: classID, section_id: sectionID, month, year, mode }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -625,7 +637,7 @@
         return;
       }
       box.className = "alert-box alert-success";
-      box.textContent = `Generated ${data.created_count} new invoice(s); skipped ${data.skipped_count} existing (Due ${data.due_date}).`;
+      box.textContent = `Created ${data.created_count} new, updated ${data.updated_count || 0} unpaid, skipped ${data.skipped_count} existing invoice(s) (Due ${data.due_date}).`;
       box.style.display = "block";
       await loadAdminFees();
       await loadAdminSummary();

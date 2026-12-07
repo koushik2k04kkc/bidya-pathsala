@@ -149,9 +149,11 @@ func TestPeerHandlers_RolesPrivacyAndActions(t *testing.T) {
 	st.POST("/peer/requests/:id/decline", h.DeclineRequest)
 	st.POST("/peer/requests/:id/cancel", h.CancelRequest)
 	st.POST("/peer/requests/:id/complete", h.CompleteRequest)
+	st.GET("/peer/my-rank-pair", h.GetMyRankPair)
 
 	staff := api.Group("", middleware.RequireRole(models.RoleAdmin, models.RoleTeacher))
 	staff.GET("/peer/stats", h.GetStats)
+	staff.POST("/peer/activate-toppers", h.ActivateToppers)
 
 	reqTok, _ := utils.GenerateToken(30, models.RoleStudent, testPeerSecret, 1)
 	tutTok, _ := utils.GenerateToken(31, models.RoleStudent, testPeerSecret, 1)
@@ -171,9 +173,15 @@ func TestPeerHandlers_RolesPrivacyAndActions(t *testing.T) {
 		return w
 	}
 
-	// Student blocked from /api/peer/stats (403); admin allowed (200)
+	// Student blocked from /api/peer/stats and /api/peer/activate-toppers (403); admin allowed /stats (200) & blocked from /my-rank-pair (403)
 	if w := do("GET", "/api/peer/stats", reqTok, ""); w.Code != http.StatusForbidden {
 		t.Errorf("expected 403 for student stats, got %d", w.Code)
+	}
+	if w := do("POST", "/api/peer/activate-toppers", reqTok, ""); w.Code != http.StatusForbidden {
+		t.Errorf("expected 403 for student activate-toppers, got %d", w.Code)
+	}
+	if w := do("GET", "/api/peer/my-rank-pair", adminTok, ""); w.Code != http.StatusForbidden {
+		t.Errorf("expected 403 for admin my-rank-pair, got %d", w.Code)
 	}
 	if w := do("GET", "/api/peer/stats", adminTok, ""); w.Code != http.StatusOK {
 		t.Errorf("expected 200 for admin stats, got %d", w.Code)

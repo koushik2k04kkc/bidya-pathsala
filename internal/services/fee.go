@@ -56,25 +56,27 @@ type FeeStructureInput struct {
 	IsActive      *bool   `json:"is_active"`
 }
 
-// GenerateFeesInput parameters for idempotent monthly fee generation.
+// GenerateFeesInput parameters for monthly fee generation.
 type GenerateFeesInput struct {
-	ClassID   uint `json:"class_id"`
-	SectionID uint `json:"section_id"`
-	Month     int  `json:"month"`
-	Year      int  `json:"year"`
+	ClassID   uint   `json:"class_id"`
+	SectionID uint   `json:"section_id"`
+	Month     int    `json:"month"`
+	Year      int    `json:"year"`
+	Mode      string `json:"mode"` // idempotent | update_unpaid | add_new
 }
 
-// GenerateFeesResult reports how many fees were newly created vs skipped.
+// GenerateFeesResult reports how many fees were created, updated, vs skipped.
 type GenerateFeesResult struct {
-	ClassID       uint   `json:"class_id"`
-	SectionID     uint   `json:"section_id,omitempty"`
-	Month         int    `json:"month"`
-	Year          int    `json:"year"`
+	ClassID       uint    `json:"class_id"`
+	SectionID     uint    `json:"section_id,omitempty"`
+	Month         int     `json:"month"`
+	Year          int     `json:"year"`
 	MonthlyAmount float64 `json:"monthly_amount"`
-	DueDate       string `json:"due_date"`
-	TotalStudents int    `json:"total_students"`
-	CreatedCount  int    `json:"created_count"`
-	SkippedCount  int    `json:"skipped_count"`
+	DueDate       string  `json:"due_date"`
+	TotalStudents int     `json:"total_students"`
+	CreatedCount  int     `json:"created_count"`
+	UpdatedCount  int     `json:"updated_count"`
+	SkippedCount  int     `json:"skipped_count"`
 }
 
 // FeeMonthSummary holds monthly SQL billing & collection totals.
@@ -845,15 +847,31 @@ func (s *FeeService) GenerateMonthlyFees(in GenerateFeesInput) (*GenerateFeesRes
 		TotalStudents: len(students),
 	}
 
+	mode := strings.ToLower(strings.TrimSpace(in.Mode))
 	if err := s.repo.RunInTransaction(func(tx FeeTxRepository) error {
 		for _, st := range students {
-			existing, err := tx.FindExistingFee(st.ID, in.Month, in.Year)
-			if err != nil {
-				return err
-			}
-			if existing != nil {
-				res.SkippedCount++
-				continue
+			if mode != "add_new" {
+				existing, err := tx.FindExistingFee(st.ID, in.Month, in.Year)
+				if err != nil {
+					return err
+				}
+				if existing != nil {
+					if mode == "update_unpaid" && existing.Status == models.FeeStatusDue && existing.PaidAmount == 0 {
+						dueMatch := existing.DueDate != nil && existing.DueDate.UTC().Format("2006-01-02") == dueDate.Format("2006-01-02")
+						if RoundTo2(existing.Amount) != RoundTo2(fs.MonthlyAmount) || !dueMatch {
+							dueCopy := dueDate
+							existing.Amount = fs.MonthlyAmount
+							existing.DueDate = &dueCopy
+							if err := tx.SaveFee(existing); err != nil {
+								return err
+							}
+							res.UpdatedCount++
+							continue
+						}
+					}
+					res.SkippedCount++
+					continue
+				}
 			}
 			dueCopy := dueDate
 			f := &models.Fee{

@@ -20,7 +20,11 @@ type VerifyResult struct {
 	CertNumber   string     `json:"cert_number"`
 	Type         string     `json:"type"`
 	StudentName  string     `json:"student_name"`
+	RollNumber   string     `json:"roll_number,omitempty"`
 	Class        string     `json:"class"`
+	Session      string     `json:"session,omitempty"`
+	GPA          *float64   `json:"gpa,omitempty"`
+	Grade        string     `json:"grade,omitempty"`
 	IssueDate    time.Time  `json:"issue_date"`
 	DataMatches  bool       `json:"data_matches"`
 	RevokedAt    *time.Time `json:"revoked_at,omitempty"`
@@ -29,10 +33,14 @@ type VerifyResult struct {
 
 type snapshotMeta struct {
 	Student struct {
-		Name      string `json:"name"`
-		ClassName string `json:"class_name"`
+		Name       string `json:"name"`
+		RollNumber string `json:"roll_number"`
+		ClassName  string `json:"class_name"`
 	} `json:"student"`
-	Session string `json:"session"`
+	Session        string   `json:"session"`
+	OverallGPA     *float64 `json:"overall_gpa,omitempty"`
+	OverallGrade   string   `json:"overall_grade,omitempty"`
+	LatestFinalGPA *float64 `json:"latest_final_gpa,omitempty"`
 }
 
 // IssueDocument generates or retrieves an official document, returning the database record and PDF bytes.
@@ -146,13 +154,30 @@ func (s *TranscriptService) VerifyDocument(certNumber string) (*VerifyResult, er
 	_ = json.Unmarshal([]byte(doc.Snapshot), &meta)
 
 	studentName := meta.Student.Name
+	rollNumber := meta.Student.RollNumber
 	className := meta.Student.ClassName
 	if doc.Student != nil {
 		if studentName == "" && doc.Student.User != nil {
 			studentName = doc.Student.User.Name
 		}
+		if rollNumber == "" {
+			rollNumber = doc.Student.RollNumber
+		}
 		if className == "" && doc.Student.Class != nil {
 			className = doc.Student.Class.Name
+		}
+	}
+
+	var gpaPtr *float64
+	gradeStr := meta.OverallGrade
+	if doc.Type == models.DocTypeTranscript && meta.OverallGPA != nil {
+		v := *meta.OverallGPA
+		gpaPtr = &v
+	} else if doc.Type == models.DocTypeTestimonial && meta.LatestFinalGPA != nil {
+		v := *meta.LatestFinalGPA
+		gpaPtr = &v
+		if gradeStr == "" {
+			gradeStr = gradeLetterForGPA(v)
 		}
 	}
 
@@ -187,7 +212,11 @@ func (s *TranscriptService) VerifyDocument(certNumber string) (*VerifyResult, er
 		CertNumber:   doc.CertNumber,
 		Type:         doc.Type,
 		StudentName:  studentName,
+		RollNumber:   rollNumber,
 		Class:        className,
+		Session:      meta.Session,
+		GPA:          gpaPtr,
+		Grade:        gradeStr,
 		IssueDate:    doc.IssuedAt,
 		DataMatches:  dataMatches,
 		RevokedAt:    doc.RevokedAt,
@@ -195,6 +224,33 @@ func (s *TranscriptService) VerifyDocument(certNumber string) (*VerifyResult, er
 	}
 
 	return res, nil
+}
+
+// GPAFormatted formats the verified GPA cleanly for HTML templates.
+func (r *VerifyResult) GPAFormatted() string {
+	if r == nil || r.GPA == nil {
+		return ""
+	}
+	return fmt.Sprintf("%.2f / 5.00", *r.GPA)
+}
+
+func gradeLetterForGPA(gpa float64) string {
+	switch {
+	case gpa >= 5.0:
+		return "A+"
+	case gpa >= 4.0:
+		return "A"
+	case gpa >= 3.5:
+		return "A-"
+	case gpa >= 3.0:
+		return "B"
+	case gpa >= 2.0:
+		return "C"
+	case gpa >= 1.0:
+		return "D"
+	default:
+		return "F"
+	}
 }
 
 // RevokeDocument revokes an issued document with an official justification reason.
