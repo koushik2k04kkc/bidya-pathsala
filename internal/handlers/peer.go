@@ -248,3 +248,53 @@ func (h *PeerHandler) GetRankPairsPDF(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
 	c.Data(http.StatusOK, "application/pdf", pdfBytes)
 }
+
+// GetMyRankPair handles GET /api/peer/my-rank-pair (student only).
+func (h *PeerHandler) GetMyRankPair(c *gin.Context) {
+	if h.db == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "database not configured"})
+		return
+	}
+	userIDVal, _ := c.Get("user_id")
+	userID, _ := userIDVal.(uint)
+
+	view, err := services.GetStudentRankPair(h.db, userID)
+	if err != nil {
+		handlePeerServiceError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, view)
+}
+
+// ActivateToppers handles POST /api/peer/activate-toppers?class_id=<optional> (admin/teacher only).
+func (h *PeerHandler) ActivateToppers(c *gin.Context) {
+	role := c.GetString("role")
+	if role != "admin" && role != "teacher" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden: staff only"})
+		return
+	}
+	if h.db == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "database not configured"})
+		return
+	}
+
+	var classID uint
+	if raw := c.Query("class_id"); raw != "" {
+		parsed, err := strconv.ParseUint(raw, 10, 64)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid class_id"})
+			return
+		}
+		classID = uint(parsed)
+	}
+
+	activated, err := services.ActivateClassTopperTutors(h.db, classID, services.LoadPeerConfig())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"activated_profiles": activated,
+		"class_id":           classID,
+	})
+}

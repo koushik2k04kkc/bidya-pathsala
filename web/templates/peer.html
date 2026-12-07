@@ -54,6 +54,17 @@
       </div>
     </div>
 
+    <!-- Assigned Rank-Based Peer Partner -->
+    <article id="peer-my-rank-pair-card" class="card" style="margin-bottom: 1.35rem;" aria-live="polite">
+      <div class="module-card-header" style="margin-bottom: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between;">
+        <h2 class="section-title" style="margin: 0;">🏆 My Assigned Peer Tutor / Study Partner</h2>
+        <span class="badge badge-info" id="my-pair-badge">Class Rank Pairing</span>
+      </div>
+      <div id="peer-my-rank-pair-body">
+        <div class="empty-state">Loading your assigned peer partner...</div>
+      </div>
+    </article>
+
     <!-- Step 1: Suggested Tutors Finder -->
     <div class="card" style="margin-bottom: 1.35rem;">
       <div class="module-card-header" style="margin-bottom: 0.75rem;">
@@ -145,18 +156,23 @@
 
     <div class="card">
       <div class="module-card-header" style="margin-bottom: 1rem;">
-        <h2 class="section-title" style="margin: 0;">📊 Subject Supply &amp; Tutoring Activity (Anonymized)</h2>
+        <div>
+          <h2 class="section-title" style="margin: 0;">📊 Subject Supply &amp; Tutoring Activity (Anonymized)</h2>
+          <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted);">
+            Lists subjects with opted-in tutors or tutoring requests. Use <strong>⚡ Activate Topper Tutors</strong> below to enroll eligible &ge;80% scorers for Class 10 or any class.
+          </p>
+        </div>
       </div>
       <div class="bp-table-wrap">
         <table class="bp-table">
           <thead>
             <tr>
-              <th>Subject</th>
-              <th>Class</th>
-              <th>Opted-In Tutors</th>
-              <th>Pending</th>
-              <th>Accepted</th>
-              <th>Completed</th>
+              <th scope="col">Subject</th>
+              <th scope="col">Class</th>
+              <th scope="col">Opted-In Tutors</th>
+              <th scope="col">Pending</th>
+              <th scope="col">Accepted</th>
+              <th scope="col">Completed</th>
             </tr>
           </thead>
           <tbody id="staff-peer-tbody">
@@ -175,9 +191,10 @@
           </p>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
-          <select id="rank-pair-class-filter" class="form-input" style="min-width: 180px;">
+          <select id="rank-pair-class-filter" class="form-input" style="min-width: 180px;" aria-label="Filter Class">
             <option value="">All Classes</option>
           </select>
+          <button type="button" id="activate-toppers-btn" class="btn btn-outline">⚡ Activate Topper Tutors</button>
           <button type="button" id="load-rank-pairs-btn" class="btn btn-outline">Refresh Pairs</button>
           <button type="button" id="download-rank-pairs-pdf-btn" class="btn-primary">📄 Download Rank Pairs PDF</button>
         </div>
@@ -215,5 +232,5 @@
   </div>
 </div>
 
-<script src="/static/js/peer.js?v=20261207"></script>
+<script src="/static/js/peer.js?v=20261207b"></script>
 {{template "footer" .}}

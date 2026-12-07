@@ -108,9 +108,82 @@
 
       renderSubjectSelectors(data);
       renderOptInSection(data.eligible_subjects || []);
-      await Promise.all([loadSuggestions(), loadRequests()]);
+      await Promise.all([loadMyRankPair(), loadSuggestions(), loadRequests()]);
     } catch (err) {
       showError("Network error loading peer tutor data.");
+    }
+  }
+
+  async function loadMyRankPair() {
+    const body = document.getElementById("peer-my-rank-pair-body");
+    const badge = document.getElementById("my-pair-badge");
+    if (!body) return;
+    try {
+      const res = await Auth.fetchWithAuth("/api/peer/my-rank-pair");
+      const data = await res.json();
+      if (!res.ok) {
+        body.innerHTML = `<div class="empty-state" style="color: var(--danger);">${esc(data.error || "Unable to load your assigned peer partner.")}</div>`;
+        return;
+      }
+      if (!data.has_pair) {
+        if (badge) badge.textContent = data.class_name ? `${data.class_name} · Pending` : "Not Paired Yet";
+        body.innerHTML = `<div class="empty-state">No class rank pair is available for ${esc(data.class_name || "your class")} yet. Once results are recorded, your topper-to-last peer partner appears here.</div>`;
+        return;
+      }
+
+      if (badge) {
+        badge.textContent = `Pair #${data.pair_number} · ${data.class_name || "Class"}`;
+      }
+
+      if (data.is_unpaired) {
+        body.innerHTML = `
+          <div style="padding: 0.85rem 1rem; border-radius: 10px; background: var(--bg-subtle, #f8fafc); border: 1px solid var(--border-color, #e2e8f0);">
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.4rem;">
+              <span class="badge badge-warning">${esc(data.my_role || "Self-Study (Middle Rank)")}</span>
+              <span>Rank #${data.my_rank} of ${data.total_students} &bull; Roll ${esc(data.my_roll || "-")} &bull; Avg ${Number(data.my_avg_percent || 0).toFixed(1)}%</span>
+            </div>
+            <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
+              Your class has an odd number of students, so your middle rank is assigned to independent study this cycle. You can still browse same-class tutors below.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const isMentor = data.my_role === "Topper Mentor";
+      const myRoleCls = isMentor ? "badge-success" : "badge-info";
+      const partnerRoleCls = isMentor ? "badge-info" : "badge-success";
+      const summaryNote = isMentor
+        ? `You are assigned as the Topper Mentor to support ${esc(data.partner_name)} in ${esc(data.class_name)}.`
+        : `${esc(data.partner_name)} is your assigned Topper Peer Tutor in ${esc(data.class_name)}.`;
+
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">
+          <div style="padding:0.9rem 1rem;border-radius:10px;background:var(--bg-subtle,#f8fafc);border:1px solid var(--border-color,#e2e8f0);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
+              <span style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);">Your Position</span>
+              <span class="badge ${myRoleCls}">${esc(data.my_role)}</span>
+            </div>
+            <div style="font-size:1.05rem;font-weight:700;">Rank #${data.my_rank} of ${data.total_students}</div>
+            <div style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.2rem;">
+              Roll ${esc(data.my_roll || "-")} &bull; Exam Avg ${Number(data.my_avg_percent || 0).toFixed(1)}%
+            </div>
+          </div>
+          <div style="padding:0.9rem 1rem;border-radius:10px;background:var(--primary-light,#eff6ff);border:1px solid #bfdbfe;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
+              <span style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:#1e40af;">Your Assigned Partner</span>
+              <span class="badge ${partnerRoleCls}">${esc(data.partner_role)}</span>
+            </div>
+            <div style="font-size:1.05rem;font-weight:700;color:#0f172a;">${esc(data.partner_name)}</div>
+            <div style="font-size:0.85rem;color:#1e3a8a;margin-top:0.2rem;">
+              Rank #${data.partner_rank} &bull; Roll ${esc(data.partner_roll || "-")} &bull; Avg ${Number(data.partner_avg || 0).toFixed(1)}%
+            </div>
+          </div>
+        </div>
+        <p style="margin:0.7rem 0 0;font-size:0.86rem;color:var(--text-secondary);">${summaryNote}</p>
+      `;
+    } catch (err) {
+      body.innerHTML = `<div class="empty-state" style="color:var(--danger);">Network error loading your assigned peer partner.</div>`;
     }
   }
 
@@ -405,11 +478,41 @@
 
   function initStaffRankPairs() {
     const filterEl = document.getElementById("rank-pair-class-filter");
+    const activateBtn = document.getElementById("activate-toppers-btn");
     const refreshBtn = document.getElementById("load-rank-pairs-btn");
     const pdfBtn = document.getElementById("download-rank-pairs-pdf-btn");
     filterEl?.addEventListener("change", loadRankPairs);
+    activateBtn?.addEventListener("click", activateClassToppers);
     refreshBtn?.addEventListener("click", loadRankPairs);
     pdfBtn?.addEventListener("click", downloadRankPairsPDF);
+  }
+
+  async function activateClassToppers() {
+    const filterEl = document.getElementById("rank-pair-class-filter");
+    const btn = document.getElementById("activate-toppers-btn");
+    const selectedClassID = filterEl?.value || "";
+    const qs = selectedClassID ? `?class_id=${encodeURIComponent(selectedClassID)}` : "";
+    if (btn) btn.disabled = true;
+    try {
+      const res = await Auth.fetchWithAuth(`/api/peer/activate-toppers${qs}`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        UI.showToast(data.error || "Failed to activate topper tutors", "error");
+        return;
+      }
+      const cnt = Number(data.activated_profiles || 0);
+      UI.showToast(
+        cnt > 0
+          ? `Activated ${cnt} eligible topper tutor profile(s)!`
+          : "All eligible toppers are already enrolled.",
+        "success"
+      );
+      await Promise.all([loadStaffStats(), loadRankPairs()]);
+    } catch (err) {
+      UI.showToast("Network error activating topper tutors", "error");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   async function loadRankPairs() {
