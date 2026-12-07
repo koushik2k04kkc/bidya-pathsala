@@ -482,7 +482,7 @@ Variables are loaded from `.env` or the process environment. Secrets are marked 
 | `TRANSCRIPT_SCHOOL_PHONE` | Optional | `+880 1700-000000` | No | Phone printed on transcripts. |
 | `SCHOOL_LOGO_PATH` / `TRANSCRIPT_SCHOOL_LOGO_PATH` | Optional | `web/static/img/logo.png` | No | Logo path embedded in PDFs. |
 | `PRINCIPAL_NAME` / `TRANSCRIPT_PRINCIPAL_NAME` | Optional | `Headmaster / Principal` | No | Signatory name on official PDFs. |
-| `PUBLIC_BASE_URL` | Optional | `http://localhost:8080` | No | Base URL embedded in verification QR codes. |
+| `PUBLIC_BASE_URL` | Optional | `https://bidya-pathsala-1.onrender.com` | No | Base URL embedded in verification QR codes (falls back to `RENDER_EXTERNAL_URL`). |
 | `FAIL_MAKES_GPA_ZERO` | Optional | `true` | No | Sets overall GPA to `0.00` if any subject fails. |
 | `MERIT_FAILED_EXCLUDED` | Optional | `true` | No | Excludes failed students from merit rank positions. |
 | `MERIT_TOPPER_COUNT` | Optional | `3` | No | Number of top rankers highlighted. |
