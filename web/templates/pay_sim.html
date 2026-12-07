@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{if .title}}{{.title}}{{else}}Demo Payment Gateway - বিদ্যা পাঠশালা{{end}}</title>
+  <title>{{if .title}}{{.title}}{{else}}Payment Gateway - বিদ্যা পাঠশালা{{end}}</title>
   <script>
     (function () {
       var saved = localStorage.getItem("bidya_theme");
@@ -12,41 +12,44 @@
     })();
   </script>
   <link rel="stylesheet" href="/static/css/style.css?v=20261207">
-  <link rel="stylesheet" href="/static/css/fees.css?v=20261205">
+  <link rel="stylesheet" href="/static/css/fees.css?v=20261207">
 </head>
 <body class="fee-sim-body">
-  <main class="fee-sim-card" id="sim-root" data-ref="{{.ref}}">
+  <main class="fee-sim-card brand-bkash" id="sim-root" data-ref="{{.ref}}" data-method="{{if not .missing}}{{.info.MethodLabel}}{{end}}" data-step="{{if not .missing}}{{.info.Step}}{{end}}">
     <div class="fee-sim-header">
-      <h1>Demo Payment Gateway</h1>
-      <p>Neutral sandbox checkout interface for বিদ্যা পাঠশালা fee simulation.</p>
+      <div class="gw-top-row">
+        <div>
+          <h1 id="gw-title">bKash Checkout</h1>
+          <p id="gw-subtitle">বিদ্যা পাঠশালা Tuition Payment Sandbox</p>
+        </div>
+        <span class="gw-brand-pill" id="gw-brand-pill">{{if not .missing}}{{.info.MethodLabel}}{{else}}Gateway{{end}}</span>
+      </div>
     </div>
 
     <div class="fee-sim-content">
       <div class="fee-sim-disclaimer" role="alert">
-        SIMULATION: no real money moves, never enter a real PIN or OTP.
+        SANDBOX SIMULATION: Demo mobile wallet checkout — no real money is charged.
       </div>
 
       {{if .missing}}
         <div class="alert-box alert-error">{{.error}}</div>
         <a href="/fees" class="btn btn-outline btn-sm">Return to Fee Management</a>
       {{else}}
-        <div class="fee-sim-meta">
-          <div class="fee-sim-meta-item">
-            <span class="lbl">Payment Reference</span>
-            <span class="val" id="sim-ref-val">{{.info.PaymentRef}}</span>
+        <div class="gw-merchant-box">
+          <div style="display: flex; align-items: center; gap: 0.65rem;">
+            <img src="/static/img/logo.png" alt="বিদ্যা পাঠশালা" style="height: 36px; width: 36px; object-fit: contain; border-radius: 8px; background: #fff; padding: 2px;">
+            <div>
+              <strong style="display: block; font-size: 0.92rem;">বিদ্যা পাঠশালা</strong>
+              <small class="text-muted">Ref: <span id="sim-ref-val">{{.info.PaymentRef}}</span> &bull; <span id="sim-status-val" style="text-transform: uppercase;">{{.info.Status}}</span></small>
+            </div>
           </div>
-          <div class="fee-sim-meta-item">
-            <span class="lbl">Method</span>
-            <span class="val" id="sim-method-val">{{.info.MethodLabel}}</span>
-          </div>
-          <div class="fee-sim-meta-item">
-            <span class="lbl">Payable Amount</span>
-            <span class="val">৳<span id="sim-amount-val">{{printf "%.2f" .info.Amount}}</span></span>
-          </div>
-          <div class="fee-sim-meta-item">
-            <span class="lbl">Session Status</span>
-            <span class="val" id="sim-status-val" style="text-transform: uppercase;">{{.info.Status}}</span>
-          </div>
+          <div class="gw-amount-highlight">৳<span id="sim-amount-val">{{printf "%.2f" .info.Amount}}</span></div>
+        </div>
+
+        <div class="gw-steps">
+          <div class="gw-step-pill" id="gw-step-1">1. Account</div>
+          <div class="gw-step-pill" id="gw-step-2">2. Verify OTP</div>
+          <div class="gw-step-pill" id="gw-step-3">3. Confirmed</div>
         </div>
 
         <div id="sim-alert" class="alert-box" style="display: none;"></div>
@@ -54,41 +57,45 @@
         <!-- Step 1: Wallet Number -->
         <form id="sim-wallet-form" style="display: {{if eq .info.Step "wallet"}}flex{{else}}none{{end}}; flex-direction: column; gap: 0.85rem;">
           <div>
-            <label for="sim-phone-input" class="form-label">Demo Mobile / Account Number (01XXXXXXXXX)</label>
-            <input type="text" id="sim-phone-input" class="form-input" placeholder="01712345678 or +8801712345678" required autocomplete="off">
-            <small class="text-muted">Test endings: <code>0000</code> insufficient balance, <code>1111</code> cancel, <code>9999</code> stays pending.</small>
+            <label for="sim-phone-input" class="form-label" id="gw-phone-label">Your Mobile Wallet Number</label>
+            <input type="text" id="sim-phone-input" class="form-input" placeholder="e.g. 01712345678" required autocomplete="off" style="font-size: 1rem; letter-spacing: 0.03em;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.45rem; flex-wrap: wrap; gap: 0.4rem;">
+              <button type="button" id="btn-fill-demo-wallet" class="gw-quick-btn">Fill Demo Number (01712345678)</button>
+              <small class="text-muted">Test endings: <code>0000</code> low balance, <code>1111</code> cancel</small>
+            </div>
           </div>
           <div style="display: flex; gap: 0.65rem;">
-            <button type="submit" id="btn-sim-wallet" class="btn-primary" style="flex: 1;">Continue</button>
-            <button type="button" id="btn-sim-cancel-1" class="btn btn-outline">Cancel Payment</button>
+            <button type="button" id="btn-sim-cancel-1" class="btn btn-outline" style="flex: 1;">Cancel</button>
+            <button type="submit" id="btn-sim-wallet" class="btn-primary gw-submit-btn" style="flex: 1.5;">Proceed &rarr;</button>
           </div>
         </form>
 
         <!-- Step 2: Demo OTP -->
         <form id="sim-otp-form" style="display: {{if eq .info.Step "otp"}}flex{{else}}none{{end}}; flex-direction: column; gap: 0.85rem;">
           <p class="text-muted" style="margin: 0; font-size: 0.88rem;">
-            Demo wallet: <strong id="sim-masked-phone">{{.info.PayerPhoneMasked}}</strong>. Enter demo OTP (check environment default e.g. <code>123456</code>).
+            Enter 6-digit verification code sent to <strong id="sim-masked-phone">{{.info.PayerPhoneMasked}}</strong>.
           </p>
           <div>
-            <label for="sim-otp-input" class="form-label">Demo OTP Code</label>
-            <input type="password" id="sim-otp-input" class="form-input" placeholder="6-digit demo OTP" required autocomplete="off">
+            <label for="sim-otp-input" class="form-label">Verification Code (OTP)</label>
+            <input type="password" id="sim-otp-input" class="form-input" placeholder="Enter 6-digit OTP (123456)" required autocomplete="off" style="font-size: 1rem; letter-spacing: 0.12em;">
+            <button type="button" id="btn-fill-demo-otp" class="gw-quick-btn" style="margin-top: 0.45rem;">Use Demo OTP (123456)</button>
           </div>
           <div style="display: flex; gap: 0.65rem;">
-            <button type="submit" id="btn-sim-otp" class="btn-primary" style="flex: 1;">Confirm Demo Payment</button>
-            <button type="button" id="btn-sim-cancel-2" class="btn btn-outline">Cancel</button>
+            <button type="button" id="btn-sim-cancel-2" class="btn btn-outline" style="flex: 1;">Cancel</button>
+            <button type="submit" id="btn-sim-otp" class="btn-primary gw-submit-btn" style="flex: 1.5;">Confirm Payment &#10003;</button>
           </div>
         </form>
 
         <!-- Done / Redirect State -->
-        <div id="sim-done-box" style="display: {{if eq .info.Step "done"}}flex{{else}}none{{end}}; flex-direction: column; gap: 0.75rem;">
-          <p id="sim-done-text" style="margin: 0; font-size: 0.92rem;">
-            Payment status: <strong>{{.info.Status}}</strong>{{if .info.FailureReason}} ({{.info.FailureReason}}){{end}}
+        <div id="sim-done-box" style="display: {{if eq .info.Step "done"}}flex{{else}}none{{end}}; flex-direction: column; gap: 0.75rem; text-align: center;">
+          <p id="sim-done-text" style="margin: 0; font-size: 0.95rem;">
+            Payment status: <strong style="text-transform: uppercase;">{{.info.Status}}</strong>{{if .info.FailureReason}} ({{.info.FailureReason}}){{end}}
           </p>
-          <a href="{{.info.RedirectURL}}" id="sim-return-link" class="btn-primary" style="text-align: center;">Return to Fee Portal</a>
+          <a href="{{.info.RedirectURL}}" id="sim-return-link" class="btn-primary gw-submit-btn" style="text-align: center;">Return to Fee Portal & Receipt</a>
         </div>
       {{end}}
     </div>
   </main>
-  <script src="/static/js/pay_sim.js?v=20261205"></script>
+  <script src="/static/js/pay_sim.js?v=20261207"></script>
 </body>
 </html>

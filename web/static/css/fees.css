@@ -176,3 +176,216 @@ html[data-theme="dark"] .fee-checkout-bar,
 html[data-theme="dark"] .fee-sim-meta {
   background: rgba(15, 23, 42, 0.55);
 }
+
+/* Method Selector Cards in Modal */
+.fee-method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.fee-method-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.75rem 0.5rem;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface, #fff);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.fee-method-card:hover {
+  transform: translateY(-2px);
+}
+
+.fee-method-badge {
+  font-weight: 800;
+  font-size: 0.98rem;
+}
+
+.fee-method-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.fee-method-card.bkash .fee-method-badge { color: #e2136e; }
+.fee-method-card.nagad .fee-method-badge { color: #ed1c24; }
+.fee-method-card.cardpay .fee-method-badge { color: #1d4ed8; }
+
+.fee-method-card.bkash.active {
+  border-color: #e2136e;
+  background: rgba(226, 19, 110, 0.08);
+  box-shadow: 0 4px 12px rgba(226, 19, 110, 0.16);
+}
+
+.fee-method-card.nagad.active {
+  border-color: #ed1c24;
+  background: rgba(237, 28, 36, 0.08);
+  box-shadow: 0 4px 12px rgba(237, 28, 36, 0.16);
+}
+
+.fee-method-card.cardpay.active {
+  border-color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.08);
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.16);
+}
+
+/* bKash / Nagad / Card Gateway Theme */
+.fee-sim-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  background: radial-gradient(circle at top right, rgba(226, 19, 110, 0.08), transparent 45%),
+              radial-gradient(circle at bottom left, rgba(37, 99, 235, 0.07), transparent 45%),
+              var(--bg-page, #f1f5f9);
+}
+
+.fee-sim-card {
+  width: 100%;
+  max-width: 470px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e2e8f0);
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.16);
+}
+
+.fee-sim-card.brand-bkash .fee-sim-header {
+  background: linear-gradient(135deg, #b80f58 0%, #e2136e 100%);
+  color: #fff;
+  border-bottom: none;
+}
+
+.fee-sim-card.brand-nagad .fee-sim-header {
+  background: linear-gradient(135deg, #c8191e 0%, #f7941d 100%);
+  color: #fff;
+  border-bottom: none;
+}
+
+.fee-sim-card.brand-card .fee-sim-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  color: #fff;
+  border-bottom: none;
+}
+
+.fee-sim-header h1,
+.fee-sim-header p {
+  color: inherit;
+}
+
+.gw-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.gw-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.fee-sim-card.brand-bkash .gw-brand-pill { color: #e2136e; }
+.fee-sim-card.brand-nagad .gw-brand-pill { color: #d92d20; }
+.fee-sim-card.brand-card .gw-brand-pill { color: #1d4ed8; }
+
+.gw-merchant-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: var(--bg-page, #f8fafc);
+  border: 1px solid var(--border);
+}
+
+.gw-amount-highlight {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.fee-sim-card.brand-bkash .gw-amount-highlight { color: #e2136e; }
+.fee-sim-card.brand-nagad .gw-amount-highlight { color: #d92d20; }
+.fee-sim-card.brand-card .gw-amount-highlight { color: #1d4ed8; }
+
+.gw-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.gw-step-pill {
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.38rem 0.3rem;
+  border-radius: 8px;
+  background: var(--bg-page, #f1f5f9);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.fee-sim-card.brand-bkash .gw-step-pill.active {
+  background: #e2136e;
+  color: #fff;
+  border-color: #e2136e;
+}
+
+.fee-sim-card.brand-nagad .gw-step-pill.active {
+  background: #ed1c24;
+  color: #fff;
+  border-color: #ed1c24;
+}
+
+.fee-sim-card.brand-card .gw-step-pill.active {
+  background: #1d4ed8;
+  color: #fff;
+  border-color: #1d4ed8;
+}
+
+.fee-sim-card.brand-bkash .gw-submit-btn {
+  background: #e2136e;
+  border-color: #e2136e;
+}
+
+.fee-sim-card.brand-nagad .gw-submit-btn {
+  background: #ed1c24;
+  border-color: #ed1c24;
+}
+
+.fee-sim-card.brand-card .gw-submit-btn {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.gw-quick-btn {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.gw-quick-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}

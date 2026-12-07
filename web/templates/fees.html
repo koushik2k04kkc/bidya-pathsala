@@ -1,5 +1,5 @@
 {{template "header" .}}
-<link rel="stylesheet" href="/static/css/fees.css?v=20261205">
+<link rel="stylesheet" href="/static/css/fees.css?v=20261207">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 {{template "nav" .}}
 
@@ -246,7 +246,15 @@
           <label for="gen-year" class="form-label">Year</label>
           <input type="number" id="gen-year" class="form-input" min="2020" max="2099" required>
         </div>
-        <button type="submit" class="btn-primary">Generate Idempotently</button>
+        <div>
+          <label for="gen-mode" class="form-label">Generation Mode</label>
+          <select id="gen-mode" class="form-input">
+            <option value="update_unpaid" selected>Create Missing + Update Unpaid</option>
+            <option value="add_new">Add New Invoice (All Students)</option>
+            <option value="idempotent">Skip Existing Only (Idempotent)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Generate / Assign Fees</button>
       </form>
       <div id="gen-result-box" class="alert-box" style="display: none; margin-top: 1rem;"></div>
     </div>
@@ -393,26 +401,40 @@
       <h3>Simulated Online Payment</h3>
       <button type="button" id="btn-close-pay-modal" class="modal-close" aria-label="Close">&times;</button>
     </div>
-    <div class="modal-body" style="display: flex; flex-direction: column; gap: 0.9rem;">
-      <p style="margin: 0;">You are paying <strong id="modal-pay-count">0</strong> invoice(s) totaling <strong id="modal-pay-total">৳0.00</strong>.</p>
+    <div class="modal-body" style="display: flex; flex-direction: column; gap: 0.95rem;">
+      <p style="margin: 0;">You are paying <strong id="modal-pay-count">0</strong> invoice(s) totaling <strong id="modal-pay-total" style="color: var(--primary); font-size: 1.05rem;">৳0.00</strong>.</p>
       <div>
-        <label for="modal-pay-method" class="form-label">Select Demo Payment Method</label>
-        <select id="modal-pay-method" class="form-input">
-          <option value="bkash">bKash (demo)</option>
+        <label class="form-label">Select Payment Gateway (Demo Sandbox)</label>
+        <div class="fee-method-grid">
+          <button type="button" class="fee-method-card active bkash" data-method="bkash">
+            <span class="fee-method-badge">bKash</span>
+            <span class="fee-method-sub">Mobile Wallet</span>
+          </button>
+          <button type="button" class="fee-method-card nagad" data-method="nagad">
+            <span class="fee-method-badge">Nagad</span>
+            <span class="fee-method-sub">Digital Wallet</span>
+          </button>
+          <button type="button" class="fee-method-card cardpay" data-method="card">
+            <span class="fee-method-badge">Card</span>
+            <span class="fee-method-sub">Visa / Master</span>
+          </button>
+        </div>
+        <select id="modal-pay-method" class="form-input" style="display: none;">
+          <option value="bkash" selected>bKash (demo)</option>
           <option value="nagad">Nagad (demo)</option>
           <option value="card">Card (demo)</option>
         </select>
       </div>
       <div class="fee-sim-disclaimer" style="margin: 0;">
-        You will be redirected to our isolated Demo Payment Gateway. No real money moves.
+        Demo sandbox checkout for বিদ্যা পাঠশালা. No real money moves.
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
         <button type="button" id="btn-cancel-pay-modal" class="btn btn-outline btn-sm">Cancel</button>
-        <button type="button" id="btn-confirm-pay-modal" class="btn-primary">Proceed to Demo Gateway</button>
+        <button type="button" id="btn-confirm-pay-modal" class="btn-primary">Proceed to Gateway &rarr;</button>
       </div>
     </div>
   </div>
 </div>
 
-<script src="/static/js/fees.js?v=20261205"></script>
+<script src="/static/js/fees.js?v=20261207"></script>
 {{template "footer" .}}
